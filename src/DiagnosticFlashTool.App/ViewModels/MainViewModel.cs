@@ -50,7 +50,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private const string ProjectBaudRateModeText = "跟随项目";
 
     private readonly AppConfigurationPaths _paths;
-    private readonly JsonApplicationDataLocationRepository _applicationDataLocationRepository;
+    private readonly JsonDataLocationRepository _dataLocationRepository;
     private readonly JsonProjectConfigRepository _projectRepository;
     private readonly JsonBootConfigRepository _bootConfigRepository;
     private readonly FirmwareLoader _firmwareLoader = new();
@@ -131,7 +131,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         _paths = paths;
         CommandErrorHandler.Current = HandleCommandException;
-        _applicationDataLocationRepository = new JsonApplicationDataLocationRepository(_paths);
+        _dataLocationRepository = new JsonDataLocationRepository(_paths);
         LoadAppSettings();
         InitializeApplicationData();
         _projectRepository = new JsonProjectConfigRepository(_paths);
@@ -162,11 +162,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         ToggleFrameCaptureCommand = new RelayCommand(ToggleFrameCapture, () => IsSystemAdministrator);
         ToggleFrameFilterCommand = new RelayCommand(ToggleFrameFilter, () => IsSystemAdministrator);
         ExportFramesCommand = new RelayCommand(ExportFrames, () => IsSystemAdministrator);
-        AddProjectCommand = AdministratorCommand(AddProject, () => _draftFlowProject is null);
-        DeleteProjectCommand = AdministratorCommand(
-            DeleteSelectedProject,
-            () => _draftFlowProject is null && SelectedProject is not null);
-        SaveProjectsCommand = AdministratorCommand(SaveProjects, () => _draftFlowProject is null);
         RefreshProjectsCommand = new RelayCommand(RefreshProjectList, () => !IsBusy);
         NewProjectCommand = AdministratorCommand(
             OpenNewProjectEditor, () => _draftFlowProject is null && !IsNewProjectDialogVisible);
@@ -280,9 +275,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public RelayCommand ToggleFrameCaptureCommand { get; }
     public RelayCommand ToggleFrameFilterCommand { get; }
     public RelayCommand ExportFramesCommand { get; }
-    public RelayCommand AddProjectCommand { get; }
-    public RelayCommand DeleteProjectCommand { get; }
-    public RelayCommand SaveProjectsCommand { get; }
     public RelayCommand RefreshProjectsCommand { get; }
     public RelayCommand NewProjectCommand { get; }
     public RelayCommand EditProjectCommand { get; }
@@ -1189,7 +1181,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public string LatestLogText => LatestLogEntry?.Text ?? "暂无日志";
     public string LogEntryCountText => HasLogEntries ? $"已记录 {WorkspaceLogEntries.Count} 条" : "暂无日志";
 
-    public string ConfigRootText => _paths.ConfigDirectory;
+    public string ConfigRootText => ApplicationDataDirectory;
     public string ApplicationDataDirectory => _paths.ApplicationDataDirectory;
     public DiagnosticStatusKind ApplicationDataDirectoryStatusKind => Directory.Exists(ApplicationDataDirectory)
         ? DiagnosticStatusKind.Neutral
@@ -1343,7 +1335,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         try
         {
-            _paths.ConfigDirectoryOverride = _applicationDataLocationRepository.Load();
+            _paths.ConfigDirectoryOverride = _dataLocationRepository.Load();
             var settingsFilePath = File.Exists(AppSettingsFilePath)
                 ? AppSettingsFilePath
                 : LegacyAppSettingsFilePath;
@@ -1532,7 +1524,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             switched = true;
             SaveAppSettings(throwOnError: true);
             Refresh();
-            _applicationDataLocationRepository.Save(path);
+            _dataLocationRepository.Save(path);
             CloseProjectEditor();
             SetStatus("应用数据目录已更改", DiagnosticStatusKind.Success);
         }
@@ -1579,7 +1571,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             CheckFileExists = true,
             InitialDirectory = Directory.Exists(Path.GetDirectoryName(ProjectConfigPath))
                 ? Path.GetDirectoryName(ProjectConfigPath)
-                : _paths.DefaultConfigDirectory
+                : _paths.DefaultApplicationDataDirectory
         };
 
         if (dialog.ShowDialog() == true)
@@ -1601,7 +1593,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             ? currentPath
             : Directory.Exists(Path.GetDirectoryName(currentPath))
                 ? Path.GetDirectoryName(currentPath)
-                : _paths.DefaultConfigDirectory;
+                : _paths.DefaultApplicationDataDirectory;
 
         var dialog = new OpenFolderDialog
         {
@@ -2371,7 +2363,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         {
             return;
         }
-        ProjectEditor.BeginNew(BootConfigFiles.FirstOrDefault() ?? string.Empty);
+        ProjectEditor.Load(new ProjectConfigEntry
+        {
+            BootConfigFile = BootConfigFiles.FirstOrDefault() ?? string.Empty
+        });
         UpdateProjectEditorFirmwareRequirements();
         SetProjectEditorMode(null, creatingProject: true);
     }
@@ -2528,72 +2523,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         OnPropertyChanged(nameof(IsProjectEditorVisible));
         OnPropertyChanged(nameof(CanDeleteEditedProject));
         RaiseProjectEditorCommandStates();
-    }
-
-    private void AddProject()
-    {
-        var project = new ProjectConfigEntry
-        {
-            ProjectName = CreateDefaultProjectName(),
-            CanProtocol = "CAN",
-            BaudRate = "500K",
-            PhysicalRequestId = "0x18DA5535",
-            FunctionalRequestId = "0x18DA55FF",
-            ResponseAddressId = "0x18DA3555",
-            BootConfigFile = BootConfigFiles.FirstOrDefault() ?? string.Empty
-        };
-
-        Projects.Add(project);
-        SelectedProject = project;
-        AppendLog($"Project added: {project.ProjectName}");
-    }
-
-    private string CreateDefaultProjectName()
-    {
-        var index = Projects.Count + 1;
-        while (Projects.Any(project => string.Equals(
-                   project.ProjectName,
-                   $"New Project {index}",
-                   StringComparison.OrdinalIgnoreCase)))
-        {
-            index++;
-        }
-
-        return $"New Project {index}";
-    }
-
-    private void DeleteSelectedProject()
-    {
-        if (SelectedProject is null || ReferenceEquals(SelectedProject, _draftFlowProject))
-        {
-            return;
-        }
-
-        var index = Projects.IndexOf(SelectedProject);
-        AppendLog($"Project deleted: {SelectedProject.ProjectName}");
-        Projects.Remove(SelectedProject);
-        SelectedProject = Projects.ElementAtOrDefault(Math.Clamp(index, 0, Math.Max(0, Projects.Count - 1)));
-    }
-
-    private void SaveProjects()
-    {
-        if (_draftFlowProject is not null)
-        {
-            SetStatus("请先在流程配置页保存空白项目", DiagnosticStatusKind.Warning);
-            return;
-        }
-
-        var validation = ValidateProjects(Projects);
-        if (!string.IsNullOrWhiteSpace(validation))
-        {
-            SetStatus("Project validation failed", DiagnosticStatusKind.Error);
-            AppendLog(validation);
-            return;
-        }
-
-        _projectRepository.SaveAll(Projects);
-        SetStatus("Projects saved", DiagnosticStatusKind.Success);
-        AppendLog($"Projects saved: {Projects.Count}");
     }
 
     private static string ValidateProjects(IEnumerable<ProjectConfigEntry> projects)
@@ -4131,9 +4060,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         ProbeCanDeviceCommand.RaiseCanExecuteChanged();
         StartFlashCommand.RaiseCanExecuteChanged();
         CancelFlashCommand.RaiseCanExecuteChanged();
-        DeleteProjectCommand.RaiseCanExecuteChanged();
-        SaveProjectsCommand.RaiseCanExecuteChanged();
-        AddProjectCommand.RaiseCanExecuteChanged();
         RaiseProjectEditorCommandStates();
         LoadFlowCommand.RaiseCanExecuteChanged();
         SaveFlowCommand.RaiseCanExecuteChanged();

@@ -21,7 +21,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="resources\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="resources\**\*.*" Exclude="resources\download.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- WPF 从程序集读取窗口图标，托盘从发布目录读取同一份文件。 -->
+    <Resource Include="resources\download.ico" />
+    <None Update="resources\download.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

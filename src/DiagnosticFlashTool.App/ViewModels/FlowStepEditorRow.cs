@@ -20,7 +20,7 @@ public sealed class FlowStepEditorRow : ObservableObject
     private string _algorithmParamsText = string.Empty;
 
     public Dictionary<string, string> Receive { get; private set; } = [];
-    public JsonStringList Verify { get; private set; } = [];
+    public List<string> Verify { get; private set; } = [];
     public string? BlockSize { get; private set; }
     public string? EraseRoutine { get; private set; }
 
@@ -286,15 +286,9 @@ public sealed class FlowStepEditorRow : ObservableObject
         OnPropertyChanged(nameof(AlgorithmDisplayText));
     }
 
-    private static JsonStringList ToStringList(string value)
+    private static List<string> ToStringList(string value)
     {
-        var list = new JsonStringList();
-        foreach (var item in value.Split([',', ';'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-        {
-            list.Add(item);
-        }
-
-        return list;
+        return [.. value.Split([',', ';'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
     }
 
     private static string? EmptyToNull(string value)

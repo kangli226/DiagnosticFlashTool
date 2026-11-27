@@ -2,17 +2,14 @@ using System.Text.Json.Serialization;
 
 namespace DiagnosticFlashTool.Core.Configuration;
 
-/// <summary>
-/// 一条 BOOT 刷写流程配置，对应 resources/configs/BOOT/*.json 下的单个文件
-/// （由 FlashFlowValidator 校验、FlashFlowExecutor 执行）。
-/// </summary>
+/// <summary>一份 BOOT JSON 对应一条刷写流程。</summary>
 public sealed class BootConfig
 {
-    /// <summary>配置名称（BOOT 配置文件名）。</summary>
+    /// <summary>界面显示的配置名称。通用工具读取时，缺省使用文件名。</summary>
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>内嵌脚本元数据；当前无任何消费者，仅在保存时原样保留。</summary>
+    /// <summary>为旧 BOOT 文件保留的内嵌脚本数据。</summary>
     [JsonPropertyName("scripts")]
     public List<FlowScriptConfig> Scripts { get; set; } = [];
 
@@ -21,10 +18,7 @@ public sealed class BootConfig
     public List<FlashStepConfig> Flow { get; set; } = [];
 }
 
-/// <summary>
-/// BOOT 配置中的内嵌脚本元数据；当前无任何消费者，仅用于旧配置的读写往返，
-/// 与磁盘上的 resources/configs/Scripts 算法脚本目录无关。
-/// </summary>
+/// <summary>旧 BOOT 文件中的内嵌脚本数据。独立的算法脚本存放在 Scripts 目录。</summary>
 public sealed class FlowScriptConfig
 {
     /// <summary>脚本标识。</summary>
@@ -52,14 +46,7 @@ public sealed class FlowScriptConfig
     public List<string> ParameterNames { get; set; } = [];
 }
 
-/// <summary>
-/// 刷写流程中的单个步骤，由 BootConfig.Flow 按顺序执行；
-/// StepType 为 DownloadDriver/DownloadApplication 时走镜像下载，否则下发普通 UDS 请求。
-/// 真正生效：StepType、Service、SubService、Extend、AddressingMode、SecurityAlgorithm、
-/// AlgorithmParams、BlockSize。
-/// 声明即阻断刷写（校验报错）：CrcAlgorithm、EraseRoutine；
-/// 声明被忽略（仅告警）：Receive、Verify、TesterPresentIntervalMs。
-/// </summary>
+/// <summary>刷写按 BOOT 文件的 flow 顺序执行，每个步骤指定一次固件下载或 UDS 请求。</summary>
 public sealed class FlashStepConfig
 {
     /// <summary>内置节点模板的稳定标识；旧配置可由固定字段反向匹配模板。</summary>
@@ -78,7 +65,7 @@ public sealed class FlashStepConfig
     [JsonPropertyName("stepType")]
     public string? StepType { get; set; }
 
-    /// <summary>UDS 服务 ID（单字节十六进制，如 0x10）；无法解析时跳过该步骤。</summary>
+    /// <summary>UDS 服务号，使用单字节十六进制。普通 UDS 步骤缺少有效服务号时会报配置错误。</summary>
     [JsonPropertyName("service")]
     public string? Service { get; set; }
 
@@ -88,7 +75,8 @@ public sealed class FlashStepConfig
 
     /// <summary>附加参数字节（十六进制字符串），紧随子功能之后下发。</summary>
     [JsonPropertyName("extend")]
-    public JsonStringList Extend { get; set; } = [];
+    [JsonConverter(typeof(BootStringListJsonConverter))]
+    public List<string> Extend { get; set; } = [];
 
     /// <summary>期望响应的匹配规则；当前版本不校验响应，声明只产生告警。</summary>
     [JsonPropertyName("receive")]
@@ -96,7 +84,8 @@ public sealed class FlashStepConfig
 
     /// <summary>响应数据校验规则；当前版本不执行，声明只产生告警。</summary>
     [JsonPropertyName("verify")]
-    public JsonStringList Verify { get; set; } = [];
+    [JsonConverter(typeof(BootStringListJsonConverter))]
+    public List<string> Verify { get; set; } = [];
 
     /// <summary>0x36 TransferData 单次传输字节数（可写 0x80，缺省 0xF0），并受 ECU 声明的最大块长与 ISO-TP 上限裁剪。</summary>
     [JsonPropertyName("blockSize")]
@@ -124,5 +113,6 @@ public sealed class FlashStepConfig
 
     /// <summary>传给 seed-key 算法的参数（如密钥索引）。</summary>
     [JsonPropertyName("algorithmParams")]
-    public JsonStringList AlgorithmParams { get; set; } = [];
+    [JsonConverter(typeof(BootStringListJsonConverter))]
+    public List<string> AlgorithmParams { get; set; } = [];
 }

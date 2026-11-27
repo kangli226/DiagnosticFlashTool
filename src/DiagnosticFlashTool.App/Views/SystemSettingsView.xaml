@@ -55,32 +55,19 @@
                                        IsEnabled="{Binding CanChangeWorkspace}"
                                        Style="{StaticResource HeaderedCard.Form.Lead}">
                     <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="设备类型" Style="{StaticResource FieldLabelStyle}" />
-                            <ComboBox Grid.Column="1"
-                                      HorizontalAlignment="Left"
+                        <HeaderedContentControl Header="设备类型" Style="{StaticResource FormFieldRowStyle}">
+                            <ComboBox HorizontalAlignment="Left"
                                       ItemsSource="{Binding DeviceTypes}"
                                       SelectedItem="{Binding SelectedDeviceType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       Style="{StaticResource StandardComboBoxStyle}" />
-                        </Grid>
+                        </HeaderedContentControl>
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="设备通道" Style="{StaticResource FieldLabelStyle}" />
-                            <ComboBox Grid.Column="1"
-                                      HorizontalAlignment="Left"
+                        <HeaderedContentControl Header="设备通道" Style="{StaticResource FormFieldRowStyle}">
+                            <ComboBox HorizontalAlignment="Left"
                                       ItemsSource="{Binding CanChannels}"
                                       SelectedItem="{Binding SelectedCanChannel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       Style="{StaticResource StandardComboBoxStyle}" />
-                        </Grid>
-
+                        </HeaderedContentControl>
                     </controls:CardContentPanel>
                 </controls:HeaderedCard>
 

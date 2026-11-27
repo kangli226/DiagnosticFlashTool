@@ -18,6 +18,7 @@ public sealed class ApplicationDataDirectoryTests : IDisposable
         projectRepository.SaveAll([new ProjectConfigEntry { ProjectName = "original" }]);
         bootRepository.Save("original.json", new BootConfig { Name = "original" });
         var originalProjectPath = paths.ProjectConfigPath;
+        var originalBootPath = Path.Combine(paths.BootConfigDirectory, "original.json");
 
         var selectedDirectory = Path.Combine(_temporaryDirectory, "selected");
         paths.ConfigDirectoryOverride = selectedDirectory;
@@ -27,9 +28,10 @@ public sealed class ApplicationDataDirectoryTests : IDisposable
         Assert.Equal("selected", Assert.Single(projectRepository.LoadAll()).ProjectName);
         Assert.Equal("selected.json", Assert.Single(bootRepository.ListConfigFileNames()));
         Assert.Equal(Path.Combine(selectedDirectory, "settings.json"), paths.SettingsFilePath);
+        Assert.Equal(Path.Combine(selectedDirectory, "Boot"), paths.BootConfigDirectory);
         Assert.Equal(Path.Combine(selectedDirectory, "Scripts"), paths.ScriptDirectory);
         Assert.True(File.Exists(originalProjectPath));
-        Assert.True(File.Exists(Path.Combine(paths.DefaultBootConfigDirectory, "original.json")));
+        Assert.True(File.Exists(originalBootPath));
     }
 
     [Fact]
@@ -68,6 +70,7 @@ public sealed class ApplicationDataDirectoryTests : IDisposable
         Assert.Equal(bootDirectory, paths.BootConfigDirectory);
         Assert.Equal(Path.Combine(paths.ApplicationDataDirectory, "Scripts"), paths.ScriptDirectory);
         Assert.Equal(Path.Combine(paths.RootDirectory, "resources", "configs"), paths.BuiltInConfigDirectory);
+        Assert.Equal(Path.Combine(paths.BuiltInConfigDirectory, "Boot"), paths.BuiltInBootConfigDirectory);
     }
 
     [Fact]
@@ -75,11 +78,11 @@ public sealed class ApplicationDataDirectoryTests : IDisposable
     {
         var paths = CreatePaths();
         var selectedDirectory = Path.Combine(_temporaryDirectory, "应用数据 with spaces");
-        new JsonApplicationDataLocationRepository(paths).Save(selectedDirectory);
+        new JsonDataLocationRepository(paths).Save(selectedDirectory);
         paths.ConfigDirectoryOverride = selectedDirectory;
 
         var restartedPaths = CreatePaths();
-        restartedPaths.ConfigDirectoryOverride = new JsonApplicationDataLocationRepository(restartedPaths).Load();
+        restartedPaths.ConfigDirectoryOverride = new JsonDataLocationRepository(restartedPaths).Load();
 
         Assert.Equal(selectedDirectory, restartedPaths.ApplicationDataDirectory);
         Assert.Equal(Path.Combine(selectedDirectory, "settings.json"), restartedPaths.SettingsFilePath);
@@ -91,7 +94,7 @@ public sealed class ApplicationDataDirectoryTests : IDisposable
     public void SaveLocation_CanSwitchAgainAndReturnToDefaultDirectory()
     {
         var paths = CreatePaths();
-        var repository = new JsonApplicationDataLocationRepository(paths);
+        var repository = new JsonDataLocationRepository(paths);
         repository.Save(Path.Combine(_temporaryDirectory, "first"));
         repository.Save(Path.Combine(_temporaryDirectory, "second"));
         Assert.Equal(Path.Combine(_temporaryDirectory, "second"), repository.Load());
@@ -113,7 +116,7 @@ public sealed class ApplicationDataDirectoryTests : IDisposable
         Directory.CreateDirectory(paths.DefaultApplicationDataDirectory);
         File.WriteAllText(paths.ApplicationDataLocationFilePath, json);
 
-        paths.ConfigDirectoryOverride = new JsonApplicationDataLocationRepository(paths).Load();
+        paths.ConfigDirectoryOverride = new JsonDataLocationRepository(paths).Load();
 
         Assert.Equal(paths.DefaultApplicationDataDirectory, paths.ApplicationDataDirectory);
     }
@@ -122,7 +125,7 @@ public sealed class ApplicationDataDirectoryTests : IDisposable
     public void SaveLocation_InvalidPathPreservesPreviousSelection()
     {
         var paths = CreatePaths();
-        var repository = new JsonApplicationDataLocationRepository(paths);
+        var repository = new JsonDataLocationRepository(paths);
         var selectedDirectory = Path.Combine(_temporaryDirectory, "selected");
         repository.Save(selectedDirectory);
 
@@ -136,7 +139,7 @@ public sealed class ApplicationDataDirectoryTests : IDisposable
     {
         var paths = CreatePaths();
 
-        Assert.Null(new JsonApplicationDataLocationRepository(paths).Load());
+        Assert.Null(new JsonDataLocationRepository(paths).Load());
         Assert.False(Directory.Exists(_temporaryDirectory));
     }
 

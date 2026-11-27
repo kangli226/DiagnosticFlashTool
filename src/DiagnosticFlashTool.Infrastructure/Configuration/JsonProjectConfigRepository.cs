@@ -20,19 +20,23 @@ public sealed class JsonProjectConfigRepository
         _paths = paths;
     }
 
-    public IReadOnlyList<ProjectConfigEntry> LoadAll()
+    public List<ProjectConfigEntry> LoadAll()
     {
-        if (!File.Exists(_paths.ProjectConfigPath))
+        var projectFilePath = _paths.ProjectConfigPath;
+        if (!File.Exists(projectFilePath))
         {
             return [];
         }
 
-        return JsonSerializer.Deserialize<List<ProjectConfigEntry>>(File.ReadAllText(_paths.ProjectConfigPath), JsonOptions) ?? [];
+        var json = File.ReadAllText(projectFilePath);
+        return JsonSerializer.Deserialize<List<ProjectConfigEntry>>(json, JsonOptions) ?? [];
     }
 
     public void SaveAll(IEnumerable<ProjectConfigEntry> projects)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(_paths.ProjectConfigPath)!);
-        File.WriteAllText(_paths.ProjectConfigPath, JsonSerializer.Serialize(projects, JsonOptions));
+        var projectFilePath = _paths.ProjectConfigPath;
+        var json = JsonSerializer.Serialize(projects, JsonOptions);
+        Directory.CreateDirectory(Path.GetDirectoryName(projectFilePath)!);
+        File.WriteAllText(projectFilePath, json);
     }
 }

@@ -26,12 +26,6 @@ public sealed record FlowStepTemplateDefinition(
 {
     public FlashStepConfig CreateStep(int stepId)
     {
-        var extend = new JsonStringList();
-        foreach (var value in Extend)
-        {
-            extend.Add(value);
-        }
-
         return new FlashStepConfig
         {
             TemplateId = Id,
@@ -40,7 +34,7 @@ public sealed record FlowStepTemplateDefinition(
             StepType = StepType,
             Service = Service,
             SubService = SubService,
-            Extend = extend,
+            Extend = [.. Extend],
             AddressingMode = "physical"
         };
     }

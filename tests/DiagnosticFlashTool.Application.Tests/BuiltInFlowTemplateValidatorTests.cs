@@ -50,7 +50,7 @@ public sealed class BuiltInFlowTemplateValidatorTests
         step.TemplateId = null;
         step.Service = "40";
         step.SubService = "3";
-        step.Extend = Values("03");
+        step.Extend = ["03"];
 
         var issues = BuiltInFlowTemplateValidator.Validate(Config(step));
 
@@ -72,7 +72,7 @@ public sealed class BuiltInFlowTemplateValidatorTests
             Name = "启动例程",
             Service = "0x31",
             SubService = subService,
-            Extend = Values(extend),
+            Extend = [extend],
             AddressingMode = "physical"
         };
 
@@ -90,7 +90,7 @@ public sealed class BuiltInFlowTemplateValidatorTests
             Id = 1,
             Name = "读取数据",
             Service = "0x22",
-            Extend = Values("F1 90"),
+            Extend = ["F1 90"],
             AddressingMode = "physical"
         };
 
@@ -112,7 +112,7 @@ public sealed class BuiltInFlowTemplateValidatorTests
                 step.Name = "自定义名称";
                 break;
             case "extend":
-                step.Extend = Values("0x04");
+                step.Extend = ["0x04"];
                 break;
             case "addressing":
                 step.AddressingMode = "functional";
@@ -151,7 +151,7 @@ public sealed class BuiltInFlowTemplateValidatorTests
     {
         var step = Template("session.programming").CreateStep(1);
         step.SecurityAlgorithm = "AES128_OneFunc";
-        step.AlgorithmParams = Values("key-index-1");
+        step.AlgorithmParams = ["key-index-1"];
 
         var issues = BuiltInFlowTemplateValidator.Validate(Config(step));
 
@@ -164,7 +164,7 @@ public sealed class BuiltInFlowTemplateValidatorTests
     {
         var step = Template("security.level1.key").CreateStep(1);
         step.SecurityAlgorithm = "AES128_OneFunc";
-        step.AlgorithmParams = Values("key-index-1");
+        step.AlgorithmParams = ["key-index-1"];
 
         Assert.Empty(BuiltInFlowTemplateValidator.Validate(Config(step)));
     }
@@ -182,11 +182,13 @@ public sealed class BuiltInFlowTemplateValidatorTests
     public void Validate_AcceptsConfiguredCrcVerificationTemplate()
     {
         var step = Template("routine.crc.application").CreateStep(1);
-        step.Extend = Values(
+        step.Extend =
+        [
             "0xF2, 0x04",
             "${application.start:u32be}",
             "${application.length:u32be}",
-            "${application.crc:u32be}");
+            "${application.crc:u32be}"
+        ];
 
         Assert.Empty(BuiltInFlowTemplateValidator.Validate(Config(step)));
     }
@@ -196,15 +198,4 @@ public sealed class BuiltInFlowTemplateValidatorTests
 
     private static BootConfig Config(params FlashStepConfig[] steps) =>
         new() { Name = "test", Flow = [.. steps] };
-
-    private static JsonStringList Values(params string[] values)
-    {
-        var list = new JsonStringList();
-        foreach (var value in values)
-        {
-            list.Add(value);
-        }
-
-        return list;
-    }
 }

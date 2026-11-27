@@ -15,14 +15,9 @@
                   Style="{StaticResource StandardComboBoxStyle}">
             <ComboBox.ItemTemplate>
                 <DataTemplate>
-                    <TextBlock ToolTip="{Binding ProjectName}" TextTrimming="CharacterEllipsis">
-                        <TextBlock.Text>
-                            <MultiBinding StringFormat="{}{0} / {1}">
-                                <Binding Path="ProjectName" />
-                                <Binding Path="BootConfigFile" Converter="{StaticResource FileNameConverter}" />
-                            </MultiBinding>
-                        </TextBlock.Text>
-                    </TextBlock>
+                    <TextBlock Text="{Binding ProjectName}"
+                               ToolTip="{Binding ProjectName}"
+                               TextTrimming="CharacterEllipsis" />
                 </DataTemplate>
             </ComboBox.ItemTemplate>
         </ComboBox>

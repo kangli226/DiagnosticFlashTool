@@ -45,6 +45,40 @@ public sealed class JsonBootConfigRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void LoadAndSave_LegacyStringLists_ReadsMixedValuesAndSavesArrays()
+    {
+        var repository = CreateRepository();
+        var path = Path.Combine(_tempDirectory, "legacy.json");
+        File.WriteAllText(
+            path,
+            """
+            {
+              "flow": [
+                {
+                  "extend": "0x10",
+                  "verify": ["response", 123, true, false, null],
+                  "algorithmParams": "legacy-option"
+                }
+              ]
+            }
+            """);
+
+        var config = repository.Load("legacy.json");
+        var step = Assert.Single(config.Flow);
+        Assert.Equal(new[] { "0x10" }, step.Extend);
+        Assert.Equal(new[] { "response", "123", "true", "false", "" }, step.Verify);
+        Assert.Equal(new[] { "legacy-option" }, step.AlgorithmParams);
+
+        repository.Save("legacy.json", config);
+
+        using var saved = JsonDocument.Parse(File.ReadAllText(path));
+        var savedStep = saved.RootElement.GetProperty("flow")[0];
+        Assert.Equal("0x10", savedStep.GetProperty("extend")[0].GetString());
+        Assert.Equal("123", savedStep.GetProperty("verify")[1].GetString());
+        Assert.Equal("legacy-option", savedStep.GetProperty("algorithmParams")[0].GetString());
+    }
+
+    [Fact]
     public void SaveSnapshot_CreatesIndependentCopyAndPreservesExtensionFields()
     {
         var repository = CreateRepository();

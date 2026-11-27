@@ -114,19 +114,6 @@ public sealed class ProjectEditorViewModel : ObservableObject
         IsApplicationFileRequired = requiresApplicationFile;
     }
 
-    public void BeginNew(string bootConfigFile)
-    {
-        ProjectName = string.Empty;
-        CanProtocol = "CAN";
-        BaudRate = "500K";
-        PhysicalRequestId = "0x18DA5535";
-        FunctionalRequestId = "0x18DA55FF";
-        ResponseAddressId = "0x18DA3555";
-        BootConfigFile = bootConfigFile;
-        DriverFilePath = string.Empty;
-        ApplicationFilePath = string.Empty;
-    }
-
     public void Load(ProjectConfigEntry project)
     {
         ProjectName = project.ProjectName;

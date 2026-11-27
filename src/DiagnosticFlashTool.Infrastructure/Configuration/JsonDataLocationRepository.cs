@@ -6,7 +6,7 @@ namespace DiagnosticFlashTool.Infrastructure.Configuration;
 /// <summary>
 /// 在固定的用户目录中保存数据根目录入口，使设置文件随数据目录切换后仍可在启动时定位。
 /// </summary>
-public sealed class JsonApplicationDataLocationRepository(AppConfigurationPaths paths)
+public sealed class JsonDataLocationRepository(AppConfigurationPaths paths)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -16,19 +16,23 @@ public sealed class JsonApplicationDataLocationRepository(AppConfigurationPaths 
 
     public string? Load()
     {
-        if (!File.Exists(paths.ApplicationDataLocationFilePath))
+        var locationFilePath = paths.ApplicationDataLocationFilePath;
+        if (!File.Exists(locationFilePath))
         {
             return null;
         }
 
         try
         {
-            var location = JsonSerializer.Deserialize<ApplicationDataLocation>(
-                File.ReadAllText(paths.ApplicationDataLocationFilePath), JsonOptions);
-            return string.IsNullOrWhiteSpace(location?.ApplicationDataDirectory)
-                || !Path.IsPathFullyQualified(location.ApplicationDataDirectory)
-                    ? null
-                    : Path.GetFullPath(location.ApplicationDataDirectory);
+            var json = File.ReadAllText(locationFilePath);
+            var location = JsonSerializer.Deserialize<ApplicationDataLocation>(json, JsonOptions);
+            var directory = location?.ApplicationDataDirectory;
+            if (string.IsNullOrWhiteSpace(directory) || !Path.IsPathFullyQualified(directory))
+            {
+                return null;
+            }
+
+            return Path.GetFullPath(directory);
         }
         catch (JsonException)
         {
@@ -49,12 +53,16 @@ public sealed class JsonApplicationDataLocationRepository(AppConfigurationPaths 
         }
 
         var location = new ApplicationDataLocation { ApplicationDataDirectory = Path.GetFullPath(directory) };
+        var json = JsonSerializer.Serialize(location, JsonOptions);
+        var locationFilePath = paths.ApplicationDataLocationFilePath;
         Directory.CreateDirectory(paths.DefaultApplicationDataDirectory);
-        var temporaryPath = paths.ApplicationDataLocationFilePath + $".{Guid.NewGuid():N}.tmp";
+
+        // 完整写入临时文件后再替换，写入失败时还能读取上次保存的目录。
+        var temporaryPath = locationFilePath + $".{Guid.NewGuid():N}.tmp";
         try
         {
-            File.WriteAllText(temporaryPath, JsonSerializer.Serialize(location, JsonOptions));
-            File.Move(temporaryPath, paths.ApplicationDataLocationFilePath, overwrite: true);
+            File.WriteAllText(temporaryPath, json);
+            File.Move(temporaryPath, locationFilePath, overwrite: true);
         }
         finally
         {

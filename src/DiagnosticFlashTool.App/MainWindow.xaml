@@ -5,6 +5,7 @@
         xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
         xmlns:views="clr-namespace:DiagnosticFlashTool.App.Views"
         Title="BOOT刷写工具"
+        Icon="/DiagnosticFlashTool;component/resources/download.ico"
         Width="1440"
         Height="860"
         MinWidth="1180"
@@ -62,17 +63,10 @@
                             Orientation="Horizontal"
                             VerticalAlignment="Center"
                             Margin="12,0,0,0">
-                    <Border Width="22"
-                            Height="22"
-                            Background="{StaticResource BrandNavigationBrush}"
-                            CornerRadius="{StaticResource CornerRadius.Brand}">
-                        <TextBlock Text="B"
-                                   Foreground="{StaticResource InverseTextBrush}"
-                                   FontSize="{StaticResource FontSize.Caption}"
-                                   FontWeight="Medium"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
-                    </Border>
+                    <Image Width="22"
+                           Height="22"
+                           Source="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Text="BOOT刷写工具"
                                Margin="8,0,0,0"
                                FontSize="{StaticResource FontSize.Assist}"

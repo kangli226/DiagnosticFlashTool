@@ -41,6 +41,25 @@
         <Setter Property="Width" Value="100" />
     </Style>
 
+    <Style x:Key="FormFieldRowStyle" TargetType="{x:Type HeaderedContentControl}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type HeaderedContentControl}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{TemplateBinding Header}" Style="{StaticResource FieldLabelStyle}" />
+                        <ContentPresenter Grid.Column="1" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="PageLeadStandardCardStyle" TargetType="Border" BasedOn="{StaticResource Card.Form}">
         <Setter Property="Margin" Value="{StaticResource PageCardBottomGap}" />
     </Style>

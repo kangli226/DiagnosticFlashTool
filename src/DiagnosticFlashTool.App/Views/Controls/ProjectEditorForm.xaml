@@ -13,62 +13,28 @@
                       VerticalScrollBarVisibility="Hidden">
             <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}"
                                        IsEnabled="{Binding CanChangeWorkspace}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="项目名称" Style="{StaticResource FieldLabelStyle}" />
-                    <TextBox Grid.Column="1"
-                             Height="26"
-                             Text="{Binding ProjectEditor.ProjectName, UpdateSourceTrigger=PropertyChanged}"
+                <HeaderedContentControl Header="项目名称" Style="{StaticResource FormFieldRowStyle}">
+                    <TextBox Text="{Binding ProjectEditor.ProjectName, UpdateSourceTrigger=PropertyChanged}"
                              Style="{StaticResource SoftTextBoxStyle}" />
-                </Grid>
+                </HeaderedContentControl>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="物理请求" Style="{StaticResource FieldLabelStyle}" />
-                    <TextBox Grid.Column="1"
-                             Height="26"
-                             Text="{Binding ProjectEditor.PhysicalRequestId, UpdateSourceTrigger=PropertyChanged}"
+                <HeaderedContentControl Header="物理请求" Style="{StaticResource FormFieldRowStyle}">
+                    <TextBox Text="{Binding ProjectEditor.PhysicalRequestId, UpdateSourceTrigger=PropertyChanged}"
                              Style="{StaticResource MonoTextBoxStyle}" />
-                </Grid>
+                </HeaderedContentControl>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="响应地址" Style="{StaticResource FieldLabelStyle}" />
-                    <TextBox Grid.Column="1"
-                             Height="26"
-                             Text="{Binding ProjectEditor.ResponseAddressId, UpdateSourceTrigger=PropertyChanged}"
+                <HeaderedContentControl Header="响应地址" Style="{StaticResource FormFieldRowStyle}">
+                    <TextBox Text="{Binding ProjectEditor.ResponseAddressId, UpdateSourceTrigger=PropertyChanged}"
                              Style="{StaticResource MonoTextBoxStyle}" />
-                </Grid>
+                </HeaderedContentControl>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="功能请求" Style="{StaticResource FieldLabelStyle}" />
-                    <TextBox Grid.Column="1"
-                             Height="26"
-                             Text="{Binding ProjectEditor.FunctionalRequestId, UpdateSourceTrigger=PropertyChanged}"
+                <HeaderedContentControl Header="功能请求" Style="{StaticResource FormFieldRowStyle}">
+                    <TextBox Text="{Binding ProjectEditor.FunctionalRequestId, UpdateSourceTrigger=PropertyChanged}"
                              Style="{StaticResource MonoTextBoxStyle}" />
-                </Grid>
+                </HeaderedContentControl>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="BOOT 配置" Style="{StaticResource FieldLabelStyle}" />
-                    <ComboBox Grid.Column="1"
-                              Width="Auto"
+                <HeaderedContentControl Header="BOOT 配置" Style="{StaticResource FormFieldRowStyle}">
+                    <ComboBox Width="Auto"
                               HorizontalAlignment="Stretch"
                               ItemsSource="{Binding BootConfigFiles}"
                               SelectedItem="{Binding ProjectEditor.BootConfigFile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -80,50 +46,34 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                </Grid>
+                </HeaderedContentControl>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="波特率" Style="{StaticResource FieldLabelStyle}" />
-                    <ComboBox Grid.Column="1"
-                              Width="Auto"
+                <HeaderedContentControl Header="波特率" Style="{StaticResource FormFieldRowStyle}">
+                    <ComboBox Width="Auto"
                               HorizontalAlignment="Stretch"
                               ItemsSource="{Binding BaudRates}"
                               SelectedItem="{Binding ProjectEditor.BaudRate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                               Style="{StaticResource StandardComboBoxStyle}" />
-                </Grid>
+                </HeaderedContentControl>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="CAN 协议" Style="{StaticResource FieldLabelStyle}" />
-                    <ComboBox Grid.Column="1"
-                              Width="Auto"
+                <HeaderedContentControl Header="CAN 协议" Style="{StaticResource FormFieldRowStyle}">
+                    <ComboBox Width="Auto"
                               HorizontalAlignment="Stretch"
                               ItemsSource="{Binding CanProtocols}"
                               SelectedItem="{Binding ProjectEditor.CanProtocol, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                               Style="{StaticResource StandardComboBoxStyle}" />
-                </Grid>
+                </HeaderedContentControl>
 
-                <Grid Visibility="{Binding ProjectEditor.IsDriverFileRequired, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Driver 文件" Style="{StaticResource FieldLabelStyle}" />
-                    <Grid Grid.Column="1">
+                <HeaderedContentControl Header="Driver 文件"
+                                        Visibility="{Binding ProjectEditor.IsDriverFileRequired, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                        Style="{StaticResource FormFieldRowStyle}">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="6" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBox Grid.Column="0"
-                                 Height="26"
                                  Text="{Binding ProjectEditor.DriverFileDisplay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="{Binding ProjectEditor.DriverFilePath}"
                                  Style="{StaticResource MonoTextBoxStyle}" />
@@ -139,22 +89,18 @@
                             </StackPanel>
                         </Button>
                     </Grid>
-                </Grid>
+                </HeaderedContentControl>
 
-                <Grid Visibility="{Binding ProjectEditor.IsApplicationFileRequired, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="App 文件" Style="{StaticResource FieldLabelStyle}" />
-                    <Grid Grid.Column="1">
+                <HeaderedContentControl Header="App 文件"
+                                        Visibility="{Binding ProjectEditor.IsApplicationFileRequired, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                        Style="{StaticResource FormFieldRowStyle}">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="6" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBox Grid.Column="0"
-                                 Height="26"
                                  Text="{Binding ProjectEditor.ApplicationFileDisplay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="{Binding ProjectEditor.ApplicationFilePath}"
                                  Style="{StaticResource MonoTextBoxStyle}" />
@@ -170,7 +116,7 @@
                             </StackPanel>
                         </Button>
                     </Grid>
-                </Grid>
+                </HeaderedContentControl>
             </controls:CardContentPanel>
         </ScrollViewer>
 

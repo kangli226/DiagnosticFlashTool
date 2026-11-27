@@ -98,33 +98,23 @@
                     </DockPanel>
                 </Border>
 
-                <!-- 分别生成选中项和弹出项的文本，避免弹出列表的宽度反向撑大工具条。 -->
-                <ComboBox Grid.Column="3" Width="Auto" MinWidth="116" MaxWidth="144"
+                <!-- 帧格式固定标注对应协议，不随连接协议变化，避免选项文案漂移。 -->
+                <ComboBox Grid.Column="3" Width="Auto" MinWidth="116" MaxWidth="160"
                           Height="{StaticResource CardContentRowHeight}"
                           Padding="10,0,0,0"
                           AutomationProperties.Name="帧格式"
                           SelectedValuePath="Tag"
                           SelectedValue="{Binding IsManualFrameExtended, Mode=TwoWay}"
                           Style="{StaticResource StandardComboBoxStyle}">
-                    <ComboBoxItem Content="{Binding}" AutomationProperties.Name="标准帧">
+                    <ComboBoxItem Content="标准帧 (CAN)" AutomationProperties.Name="标准帧">
                         <ComboBoxItem.Tag>
                             <system:Boolean>False</system:Boolean>
                         </ComboBoxItem.Tag>
-                        <ComboBoxItem.ContentTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding ActiveProtocolText, StringFormat='标准帧 ({0})'}" />
-                            </DataTemplate>
-                        </ComboBoxItem.ContentTemplate>
                     </ComboBoxItem>
-                    <ComboBoxItem Content="{Binding}" AutomationProperties.Name="扩展帧">
+                    <ComboBoxItem Content="扩展帧 (CAN FD)" AutomationProperties.Name="扩展帧">
                         <ComboBoxItem.Tag>
                             <system:Boolean>True</system:Boolean>
                         </ComboBoxItem.Tag>
-                        <ComboBoxItem.ContentTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding ActiveProtocolText, StringFormat='扩展帧 ({0})'}" />
-                            </DataTemplate>
-                        </ComboBoxItem.ContentTemplate>
                     </ComboBoxItem>
                 </ComboBox>
 

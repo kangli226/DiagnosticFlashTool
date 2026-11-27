@@ -1,12 +1,8 @@
 using System.Text.Json.Serialization;
-using DiagnosticFlashTool.Core.Diagnostics;
 
 namespace DiagnosticFlashTool.Core.Configuration;
 
-/// <summary>
-/// Immutable product-owned defaults for a dedicated ECU flashing tool.
-/// User editable values are stored separately in UserProductSettings.
-/// </summary>
+/// <summary>ECU 专用刷写工具随安装包提供的配置。用户修改保存在 <see cref="UserProductSettings"/> 中。</summary>
 public sealed class EcuProductProfile
 {
     [JsonPropertyName("productId")]
@@ -32,18 +28,6 @@ public sealed class EcuProductProfile
 
     [JsonPropertyName("firmware")]
     public List<ProductFirmwareSlotConfig> Firmware { get; set; } = [];
-
-    public UdsTimingOptions CreateTimingOptions()
-    {
-        return new UdsTimingOptions
-        {
-            P2ClientMs = Timing.P2ClientMs,
-            P2StarClientMs = Timing.P2StarClientMs,
-            S3ServerTimeoutMs = Timing.S3ServerTimeoutMs,
-            TesterPresentIntervalMs = Timing.TesterPresentIntervalMs,
-            PendingOverallTimeoutMs = Timing.PendingOverallTimeoutMs
-        }.Validate();
-    }
 }
 
 public sealed class ProductTransportConfig
