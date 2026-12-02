@@ -4,10 +4,10 @@ using Xunit;
 
 namespace DiagnosticFlashTool.Application.Tests;
 
-/// <summary>
-/// The flow validator is the single place that decides whether a BOOT flow can be executed
-/// as declared, so the flow editor and the flash executor cannot disagree about it.
-/// </summary>
+/// <summary>Verifies the BOOT flow validation shared by the editor and executor.</summary>
+/// <remarks>
+/// Covers execution-blocking settings and the warnings returned for optional response matching or verification fields.
+/// </remarks>
 public sealed class FlashFlowValidatorTests
 {
     [Fact]

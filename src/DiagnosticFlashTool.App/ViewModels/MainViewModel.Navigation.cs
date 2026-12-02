@@ -7,6 +7,7 @@ using DiagnosticFlashTool.Core.Configuration;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
+// 维护 Shell 侧栏与角色可见性，负责在项目工作区和通用 UDS 工作区之间导航。
 public sealed partial class MainViewModel
 {
     internal const int ProjectFirmwareFlashPageIndex = 0;
@@ -24,6 +25,9 @@ public sealed partial class MainViewModel
     public int VisibleToolCount => UdsNavigationItems.Count(page => page.IsVisible);
     public ObservableCollection<SystemLogEntry> WorkspaceLogEntries { get; } = [];
     public RelayCommand OpenActiveProjectConfigCommand { get; private set; } = null!;
+    public RelayCommand OpenProjectFlashFlowCommand { get; private set; } = null!;
+    public RelayCommand OpenProjectFirmwareFlashCommand { get; private set; } = null!;
+    public RelayCommand OpenActiveProjectFlowConfigCommand { get; private set; } = null!;
     public bool IsProjectWorkspace => _isProjectWorkspace;
     public bool IsUdsWorkspace => !IsProjectWorkspace;
     public bool IsSystemAdministrator => SelectedUserRole == AdministratorRoleText;
@@ -32,6 +36,8 @@ public sealed partial class MainViewModel
     public bool HasProjects => Projects.Count > 0;
     public bool HasNoProjects => !HasProjects;
     public bool HasSelectedProject => SelectedProject is not null;
+    public bool CanInspectCurrentProject => HasSelectedProject && (CanChangeWorkspace || CanInspectRunningProject);
+    private bool CanInspectRunningProject => IsProjectWorkspace && StartFlashCommand.IsRunning;
     private ProjectConfigEntry? ActiveFlashConfiguration => SelectedProject;
     private bool IsProjectFlowDraft => _draftFlowProject is not null
         && ReferenceEquals(SelectedProject, _draftFlowProject);
@@ -109,8 +115,7 @@ public sealed partial class MainViewModel
 
     public bool NavigateToProjectPage(ProjectConfigEntry? project, int pageIndex)
     {
-        if (!CanChangeWorkspace || project is null || !Projects.Contains(project)
-            || !CanAccessPage(pageIndex, projectWorkspace: true)
+        if (!CanNavigateToProjectPage(project, pageIndex)
             || !SwitchWorkspace(true, project))
         {
             SyncNavigationSelection();
@@ -124,12 +129,18 @@ public sealed partial class MainViewModel
 
     public bool NavigateToUdsPage(int pageIndex)
     {
+        var enteringFlowEditor = IsProjectWorkspace && pageIndex == 4;
         if (!CanAccessPage(pageIndex, projectWorkspace: false)
             || pageIndex != 6 && !CanChangeWorkspace
             || pageIndex != 6 && !SwitchWorkspace(false, SelectedProject))
         {
             SyncNavigationSelection();
             return false;
+        }
+
+        if (enteringFlowEditor)
+        {
+            LoadFlowFromSelected();
         }
         SelectedShellIndex = pageIndex;
         return true;
@@ -149,7 +160,6 @@ public sealed partial class MainViewModel
         }
 
         CloseProjectEditor();
-        ResetFlashProgress();
         _isProjectWorkspace = projectWorkspace;
         _suppressFlowSelectionPrompt = true;
         try
@@ -160,7 +170,6 @@ public sealed partial class MainViewModel
             }
             else
             {
-                ApplySelectedProject();
                 if (IsFrameFilterEnabled)
                 {
                     Frames.Clear();
@@ -180,6 +189,12 @@ public sealed partial class MainViewModel
     {
         OpenActiveProjectConfigCommand = AdministratorCommand(
             OpenActiveProjectConfig, () => SelectedProject is not null);
+        OpenProjectFlashFlowCommand = new RelayCommand(
+            () => NavigateToProjectPage(SelectedProject, ProjectFlashFlowPageIndex), () => CanInspectCurrentProject);
+        OpenProjectFirmwareFlashCommand = new RelayCommand(
+            () => NavigateToProjectPage(SelectedProject, ProjectFirmwareFlashPageIndex), () => CanInspectCurrentProject);
+        OpenActiveProjectFlowConfigCommand = AdministratorCommand(
+            () => NavigateToUdsPage(4), () => HasSelectedProject);
         ProjectNavigationView = new ListCollectionView(ProjectNavigationItems);
         Projects.CollectionChanged += (_, _) => RefreshProjectNavigation();
         (string Title, FluentIconKind Icon, int Index)[] pages =
@@ -232,7 +247,11 @@ public sealed partial class MainViewModel
         ProjectConfigEntry project, string title, FluentIconKind icon, int pageIndex) =>
         new(title, icon, pageIndex, project,
             () => NavigateToProjectPage(project, pageIndex),
-            () => CanChangeWorkspace && CanAccessPage(pageIndex, projectWorkspace: true));
+            () => CanNavigateToProjectPage(project, pageIndex));
+
+    private bool CanNavigateToProjectPage(ProjectConfigEntry? project, int pageIndex) =>
+        project is not null && Projects.Contains(project) && CanAccessPage(pageIndex, projectWorkspace: true)
+        && (CanChangeWorkspace || CanInspectRunningProject && ReferenceEquals(project, SelectedProject));
 
     private void OpenActiveProjectConfig() => NavigateToUdsPage(3);
 
@@ -282,6 +301,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(FlashCommunicationSummaryText));
         OnPropertyChanged(nameof(StatusBarProjectText));
         OnPropertyChanged(nameof(FlashPageProjectIdText));
+        OnPropertyChanged(nameof(ProjectFlashHeaderText));
         OnPropertyChanged(nameof(CanManageProjects));
         OnPropertyChanged(nameof(IsCanFdRequested));
         RaiseConnectionDetailProperties();

@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Core.Firmware;
 
+/// <summary>加载 S-record、Intel HEX 或 BIN 固件。</summary>
+/// <remarks>
+/// S-record 和 Intel HEX 使用文件记录中的地址。BIN 使用调用方提供的基址，缺省为零。
+/// </remarks>
 public sealed class FirmwareLoader
 {
     public FirmwareImage Load(string filePath, FirmwareImageKind kind, uint fallbackAddress = 0)

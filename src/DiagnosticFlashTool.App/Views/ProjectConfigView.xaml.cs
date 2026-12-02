@@ -6,6 +6,10 @@ using DiagnosticFlashTool.App.ViewModels;
 
 namespace DiagnosticFlashTool.App.Views;
 
+/// <summary>承载项目配置列表和编辑入口。</summary>
+/// <remarks>
+/// 仅选中的项目行响应编辑双击。打开新建表单时将焦点移入表单，关闭后恢复到入口。
+/// </remarks>
 public partial class ProjectConfigView : UserControl
 {
     public ProjectConfigView()

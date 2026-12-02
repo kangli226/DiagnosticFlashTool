@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Core.Firmware;
 
+/// <summary>解析 Intel HEX 固件文件。</summary>
+/// <remarks>
+/// 根据扩展段地址或扩展线性地址计算数据记录的装载地址。数据通过校验后按相邻地址合并。
+/// </remarks>
 public sealed class HexParser
 {
     public FirmwareImage Load(string filePath, FirmwareImageKind kind)

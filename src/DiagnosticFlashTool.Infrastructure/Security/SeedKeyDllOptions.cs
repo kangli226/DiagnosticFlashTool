@@ -2,11 +2,10 @@ using System.Text.Json.Serialization;
 
 namespace DiagnosticFlashTool.Infrastructure.Security;
 
-/// <summary>
-/// Runtime settings for an ISO 22900/Vector-style Seed&amp;Key DLL.
-/// The DLL is loaded by the worker process so the host application's bitness
-/// does not constrain the algorithm binary.
-/// </summary>
+/// <summary>Runtime settings for an ISO 22900/Vector-style Seed&amp;Key DLL.</summary>
+/// <remarks>
+/// The worker loads the vendor DLL. Select a worker architecture that matches the DLL and specify the timeout in milliseconds.
+/// </remarks>
 public sealed class SeedKeyDllOptions
 {
     public string AlgorithmName { get; init; } = "ECU_DLL";
@@ -68,11 +67,10 @@ public sealed class SeedKeyDllOptions
     }
 }
 
-/// <summary>
-/// One-line JSON request/response exchanged with SeedKeyWorker.
-/// Hex strings are used for binary values to keep the protocol architecture
-/// and encoding independent.
-/// </summary>
+/// <summary>Represents a single-line JSON request to SeedKeyWorker.</summary>
+/// <remarks>
+/// The seed is encoded as hexadecimal text so the binary input is independent of process architecture and stream encoding.
+/// </remarks>
 public sealed class SeedKeyWorkerRequest
 {
     [JsonPropertyName("dllPath")]
@@ -100,6 +98,10 @@ public sealed class SeedKeyWorkerRequest
     public int TimeoutMs { get; init; } = 10_000;
 }
 
+/// <summary>表示 Seed&amp;Key Worker 的单次执行结果。</summary>
+/// <remarks>
+/// 成功时通过 <c>KeyHex</c> 返回十六进制密钥。失败时通过 <c>Error</c> 返回错误信息。
+/// </remarks>
 public sealed class SeedKeyWorkerResponse
 {
     [JsonPropertyName("success")]

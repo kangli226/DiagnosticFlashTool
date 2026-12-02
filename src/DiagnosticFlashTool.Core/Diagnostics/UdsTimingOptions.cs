@@ -1,6 +1,9 @@
 namespace DiagnosticFlashTool.Core.Diagnostics;
 
-/// <summary>UDS 客户端时序配置，所有数值的单位均为毫秒。</summary>
+/// <summary>配置 UDS 客户端的超时与会话保持周期。</summary>
+/// <remarks>
+/// 各数值以毫秒为单位。设置 S3 上限且启用 Tester Present 时，发送周期必须小于 S3。
+/// </remarks>
 public sealed class UdsTimingOptions
 {
     /// <summary>等待首个响应（包括 NRC 0x78）的兜底超时。</summary>

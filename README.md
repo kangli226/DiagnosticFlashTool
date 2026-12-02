@@ -56,6 +56,8 @@ dotnet publish src/DiagnosticFlashTool.App/DiagnosticFlashTool.App.csproj -c Rel
 ## 文档
 
 - 功能范围、已知限制、Mock 和台架验收。[软件功能说明](docs/软件功能说明.md)
+- 功能模块、程序集依赖、流程、时序、类图和状态图。[设计图集](docs/设计图集.md)
+- 模块接口、配置持久化、刷写执行、诊断时序与异常处理。[软件详细设计说明书](docs/软件详细设计说明书.md)
 - 主窗口、页面导航、共享样式和界面验收。[界面设计规范](docs/界面设计规范.md)
 - 页面骨架、表单、表格、日志和按钮的 XAML 示例。[界面设计模板](docs/界面设计模板.md)
 - 发布命令、运行时和目标机验收。[发布与验收说明](docs/发布与验收说明.md)

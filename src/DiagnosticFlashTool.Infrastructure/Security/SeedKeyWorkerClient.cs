@@ -4,11 +4,11 @@ using DiagnosticFlashTool.Core.Util;
 
 namespace DiagnosticFlashTool.Infrastructure.Security;
 
-/// <summary>
-/// Invokes the architecture-selected SeedKeyWorker process and returns only
-/// the generated key. A process boundary prevents a vendor DLL crash or
-/// incompatible bitness from taking down the WPF host.
-/// </summary>
+/// <summary>Invokes the architecture-selected SeedKeyWorker process to generate a key.</summary>
+/// <remarks>
+/// The process boundary isolates vendor DLL crashes and architecture mismatches from the host.
+/// Cancellation or timeout while awaiting a result triggers an attempt to terminate the worker.
+/// </remarks>
 public sealed class SeedKeyWorkerClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new()

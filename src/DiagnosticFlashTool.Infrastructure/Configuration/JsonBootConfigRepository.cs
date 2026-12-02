@@ -4,7 +4,7 @@ using DiagnosticFlashTool.Core.Configuration;
 
 namespace DiagnosticFlashTool.Infrastructure.Configuration;
 
-/// <summary>读取、保存和复制 BOOT 文件。</summary>
+/// <summary>读取和保存 BOOT 文件。</summary>
 /// <remarks>
 /// 相对文件名从当前 BOOT 目录查找。也可以直接传入绝对路径。
 /// </remarks>
@@ -94,46 +94,6 @@ public sealed class JsonBootConfigRepository
         var json = JsonSerializer.Serialize(config, JsonOptions);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, json);
-    }
-
-    /// <summary>
-    /// 以现有 BOOT JSON 为快照创建独立配置，并更新新配置的名称。
-    /// </summary>
-    /// <remarks>
-    /// 直接复制源 JSON，以保留产品自定义字段。
-    /// </remarks>
-    public void SaveSnapshot(string sourceFileName, string targetFileName, string configName)
-    {
-        var snapshotJson = CreateSnapshotJson(sourceFileName, configName);
-        SaveSnapshotJson(targetFileName, snapshotJson);
-    }
-
-    /// <summary>
-    /// 建立新配置草稿时复制源文件内容。用户稍后保存时使用这份副本。
-    /// </summary>
-    public string CreateSnapshotJson(string sourceFileName, string configName)
-    {
-        var sourcePath = GetBootFilePath(sourceFileName);
-        if (!File.Exists(sourcePath))
-        {
-            throw new FileNotFoundException("BOOT config file not found.", sourcePath);
-        }
-
-        var snapshot = ReadBootJsonObject(sourcePath);
-        snapshot["name"] = configName;
-        return snapshot.ToJsonString(JsonOptions);
-    }
-
-    /// <summary>
-    /// 将内存中的 JSON 快照写入目标 BOOT 配置文件。
-    /// </summary>
-    public void SaveSnapshotJson(string targetFileName, string snapshotJson)
-    {
-        var snapshot = JsonNode.Parse(snapshotJson) as JsonObject
-            ?? throw new InvalidDataException("Invalid BOOT config snapshot.");
-        var targetPath = GetBootFilePath(targetFileName);
-        Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
-        File.WriteAllText(targetPath, snapshot.ToJsonString(JsonOptions));
     }
 
     private string GetBootFilePath(string fileName)

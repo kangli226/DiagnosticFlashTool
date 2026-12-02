@@ -7,11 +7,10 @@ using DiagnosticFlashTool.Infrastructure.Security;
 
 namespace DiagnosticFlashTool.Application;
 
-/// <summary>
-/// Complete input for one ECU flashing session. Product-specific defaults
-/// live in an EcuProductProfile; this object contains the user-selected
-/// runtime values and is never written to resources/configs.
-/// </summary>
+/// <summary>Contains the runtime inputs for one ECU flashing session.</summary>
+/// <remarks>
+/// The product profile supplies defaults. Use these options for user-selected runtime values and persist overrides through user settings.
+/// </remarks>
 public sealed class FlashSessionOptions
 {
     public BootConfig BootConfig { get; init; } = new();

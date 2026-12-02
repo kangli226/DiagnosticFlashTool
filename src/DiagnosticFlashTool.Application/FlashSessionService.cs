@@ -8,11 +8,10 @@ using DiagnosticFlashTool.Infrastructure.Security;
 
 namespace DiagnosticFlashTool.Application;
 
-/// <summary>
-/// Coordinates device lifetime, ISO-TP/UDS transport, Tester Present and the
-/// Core flash executor. The service is UI-agnostic and can be hosted by the
-/// existing full application or by a product-specific WPF shell.
-/// </summary>
+/// <summary>Coordinates device lifetime, ISO-TP/UDS transport, Tester Present and the Core flash executor.</summary>
+/// <remarks>
+/// The service can be hosted by a WPF shell. Connect before flashing and reconnect after changing the active CAN connection settings.
+/// </remarks>
 public sealed class FlashSessionService : IAsyncDisposable
 {
     private readonly CanDeviceFactory _deviceFactory;

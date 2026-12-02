@@ -4,6 +4,10 @@ using Xunit;
 
 namespace DiagnosticFlashTool.Application.Tests;
 
+/// <summary>验证项目界面使用的固件文件状态。</summary>
+/// <remarks>
+/// 根据流程是否声明固件输入，以及文件能否加载且非空，检查状态和提示是否匹配。
+/// </remarks>
 public sealed class ProjectConfigEntryFirmwareStatusTests
 {
     private readonly FirmwareLoader _firmwareLoader = new();

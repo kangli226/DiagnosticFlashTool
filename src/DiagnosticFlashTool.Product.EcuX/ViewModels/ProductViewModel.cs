@@ -14,6 +14,10 @@ using WpfApplication = System.Windows.Application;
 
 namespace DiagnosticFlashTool.Product.EcuX.ViewModels;
 
+/// <summary>协调 ECU-X 专用工具的连接和刷写操作。</summary>
+/// <remarks>
+/// 产品配置从安装资源加载，流程相对路径以产品资源目录为基准。用户设置独立保存，刷写时向界面报告进度和日志。
+/// </remarks>
 public sealed class ProductViewModel : ObservableObject, IAsyncDisposable
 {
     private static readonly JsonSerializerOptions JsonOptions = new()

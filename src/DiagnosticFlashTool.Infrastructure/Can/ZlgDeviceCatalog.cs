@@ -2,12 +2,20 @@ using DiagnosticFlashTool.Core.Can;
 
 namespace DiagnosticFlashTool.Infrastructure.Can;
 
+/// <summary>定义一个 ZLG 适配器型号的元数据。</summary>
+/// <remarks>
+/// 型号对应原生类型编号与默认 CAN FD 能力。读取不到驱动报告的通道数时可使用默认通道数。
+/// </remarks>
 internal sealed record ZlgDeviceDescriptor(
     string Model,
     uint DeviceType,
     uint DefaultChannelCount,
     bool SupportsCanFd);
 
+/// <summary>维护 ZLG 适配器型号与旧配置映射。</summary>
+/// <remarks>
+/// 通用 <c>ZLGCAN</c> 配置可尝试多个候选型号。精确型号或类型编号可直接确定候选设备。
+/// </remarks>
 internal static class ZlgDeviceCatalog
 {
     public const string GenericDeviceType = "ZLGCAN";

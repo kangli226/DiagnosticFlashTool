@@ -4,6 +4,10 @@ using DiagnosticFlashTool.App.Utilities;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
+/// <summary>维护项目配置表单的编辑草稿。</summary>
+/// <remarks>
+/// <c>Load</c> 将已有配置复制到表单。<c>CreateProject</c> 校验输入，失败时返回空值和可显示的原因。
+/// </remarks>
 public sealed class ProjectEditorViewModel : ObservableObject
 {
     private string _projectName = string.Empty;

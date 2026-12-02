@@ -3,6 +3,10 @@ using DiagnosticFlashTool.Core.Configuration;
 
 namespace DiagnosticFlashTool.Infrastructure.Configuration;
 
+/// <summary>读取和保存当前配置路径的项目列表。</summary>
+/// <remarks>
+/// 每次操作都重新解析当前项目文件路径，数据目录切换后可继续使用同一仓储。文件缺失时返回空列表。
+/// </remarks>
 public sealed class JsonProjectConfigRepository
 {
     private static readonly JsonSerializerOptions JsonOptions = new()

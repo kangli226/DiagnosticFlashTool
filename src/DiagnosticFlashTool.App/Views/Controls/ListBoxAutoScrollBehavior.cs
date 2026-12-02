@@ -5,6 +5,10 @@ using WpfListBox = System.Windows.Controls.ListBox;
 
 namespace DiagnosticFlashTool.App.Views.Controls;
 
+/// <summary>为 WPF 列表提供可启用的自动滚动。</summary>
+/// <remarks>
+/// 绑定源实现 <c>INotifyCollectionChanged</c> 时，新增条目或重置集合会将列表滚动到末尾。
+/// </remarks>
 public static class ListBoxAutoScrollBehavior
 {
     public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
@@ -86,6 +90,10 @@ public static class ListBoxAutoScrollBehavior
         listBox.ScrollIntoView(listBox.Items[^1]);
     }
 
+    /// <summary>处理已启用自动滚动的列表集合事件。</summary>
+    /// <remarks>
+    /// 将滚动安排到列表所属的 Dispatcher，并保存原集合引用以便解除订阅。
+    /// </remarks>
     private sealed class AutoScrollHandler(WpfListBox listBox, INotifyCollectionChanged collection)
     {
         public INotifyCollectionChanged Collection { get; } = collection;

@@ -8,7 +8,10 @@ public enum FlashStepKind
     DownloadApplication
 }
 
-/// <summary>集中定义并解析 BOOT JSON 中的步骤类型字符串。</summary>
+/// <summary>解析 BOOT 文件中的步骤类型。</summary>
+/// <remarks>
+/// 空值按普通 UDS 步骤处理。下载类型忽略大小写，未知类型返回解析失败。
+/// </remarks>
 public static class FlashStepTypes
 {
     public const string DownloadDriver = nameof(FlashStepKind.DownloadDriver);

@@ -2,6 +2,10 @@ using System.Globalization;
 
 namespace DiagnosticFlashTool.Core.Util;
 
+/// <summary>统一处理配置数值和诊断报文的文本转换。</summary>
+/// <remarks>
+/// 配置整数支持十进制和以 <c>0x</c> 开头的十六进制。波特率支持 <c>K</c> 后缀，报文支持连续或分隔的十六进制文本。
+/// </remarks>
 public static class HexUtil
 {
     public static uint ParseUInt32(string? value, uint fallback = 0)

@@ -8,10 +8,10 @@ using WpfVisibility = System.Windows.Visibility;
 
 namespace DiagnosticFlashTool.App.Views.Controls;
 
-/// <summary>
-/// Lays out card children using the shared card rhythm. The first visible child
-/// can be treated as a title; card padding is supplied by the containing card.
-/// </summary>
+/// <summary>Lays out children within a shared card.</summary>
+/// <remarks>
+/// Set <c>FirstChildIsHeader</c> to apply title spacing to the first visible child. The containing card supplies padding.
+/// </remarks>
 public sealed class CardContentPanel : WpfPanel
 {
     public static readonly DependencyProperty FirstChildIsHeaderProperty = DependencyProperty.Register(

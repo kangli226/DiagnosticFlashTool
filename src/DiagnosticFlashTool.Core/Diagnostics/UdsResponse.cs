@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Core.Diagnostics;
 
+/// <summary>封装一次 UDS 请求及其响应。</summary>
+/// <remarks>
+/// 负响应可通过 NRC 定位原因。校验正响应时还会对照原请求的服务号。
+/// </remarks>
 public sealed class UdsResponse
 {
     private UdsResponse(byte[] request, byte[] payload)

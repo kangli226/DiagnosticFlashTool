@@ -2,6 +2,10 @@ using DiagnosticFlashTool.Core.Can;
 
 namespace DiagnosticFlashTool.Core.Diagnostics;
 
+/// <summary>通过 CAN 收发和重组 ISO-TP 载荷。</summary>
+/// <remarks>
+/// 请求响应与单向发送共享串行化控制，避免报文交错。释放传输对象时解除设备报文订阅。
+/// </remarks>
 public sealed class IsoTpTransport : IDisposable
 {
     private readonly ICanDevice _device;

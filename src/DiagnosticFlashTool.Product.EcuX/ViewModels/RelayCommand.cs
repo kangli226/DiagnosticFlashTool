@@ -2,6 +2,10 @@ using System.Windows.Input;
 
 namespace DiagnosticFlashTool.Product.EcuX.ViewModels;
 
+/// <summary>将 ECU-X 的同步操作封装为 WPF 命令。</summary>
+/// <remarks>
+/// WPF 根据 <c>CanExecute</c> 启用或禁用入口。代码直接调用 <c>Execute</c> 时应先检查该条件。
+/// </remarks>
 public sealed class RelayCommand : ICommand
 {
     private readonly Action _execute;

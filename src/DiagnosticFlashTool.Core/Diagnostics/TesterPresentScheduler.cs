@@ -1,9 +1,9 @@
 namespace DiagnosticFlashTool.Core.Diagnostics;
 
-/// <summary>
-/// Periodically sends a suppressed-positive-response Tester Present (3E 80)
-/// while a non-default diagnostic session is active.
-/// </summary>
+/// <summary>Periodically sends a suppressed-positive-response Tester Present (3E 80).</summary>
+/// <remarks>
+/// Start the scheduler for a non-default diagnostic session with a positive interval. Await shutdown before releasing the transport.
+/// </remarks>
 public sealed class TesterPresentScheduler : IAsyncDisposable
 {
     private readonly UdsClient _udsClient;

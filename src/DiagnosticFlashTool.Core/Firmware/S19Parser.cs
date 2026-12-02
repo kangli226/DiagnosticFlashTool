@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Core.Firmware;
 
+/// <summary>解析 Motorola S-record 固件文件。</summary>
+/// <remarks>
+/// S1、S2、S3 数据记录分别使用 2、3、4 字节地址。记录通过校验后按相邻地址合并。
+/// </remarks>
 public sealed class S19Parser
 {
     public FirmwareImage Load(string filePath, FirmwareImageKind kind)

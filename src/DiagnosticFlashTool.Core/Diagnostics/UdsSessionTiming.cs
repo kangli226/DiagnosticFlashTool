@@ -2,7 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace DiagnosticFlashTool.Core.Diagnostics;
 
-/// <summary>ECU 在 DiagnosticSessionControl（0x10）正响应中声明的服务端时序。</summary>
+/// <summary>表示 ECU 在 DiagnosticSessionControl（0x10）正响应中声明的时序。</summary>
+/// <remarks>
+/// 将 P2 和 P2* 的不同编码单位统一转换为毫秒。生成客户端等待时序时计入网络裕量。
+/// </remarks>
 public sealed record UdsSessionTiming(int P2ServerMaxMs, int P2StarServerMaxMs)
 {
     private const int P2NetworkMarginMs = 100;

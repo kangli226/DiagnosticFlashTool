@@ -2,6 +2,10 @@ using DiagnosticFlashTool.Core.Can;
 
 namespace DiagnosticFlashTool.Infrastructure.Can;
 
+/// <summary>通过原生驱动管理 ZLG 设备和 CAN 通道。</summary>
+/// <remarks>
+/// 打开设备前配置原生 DLL 搜索路径。打开后在后台接收报文，关闭时先停止接收，再释放设备句柄。
+/// </remarks>
 public sealed class ZlgCanDevice : ICanDevice
 {
     private readonly CancellationTokenSource _receiveLoopCts = new();

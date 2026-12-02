@@ -2,6 +2,10 @@ using System.Windows.Input;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
+/// <summary>将同步操作封装为 WPF 命令。</summary>
+/// <remarks>
+/// 执行前先检查可执行条件。处理程序抛出的异常交由 <c>CommandErrorHandler</c> 报告。
+/// </remarks>
 public sealed class RelayCommand : ICommand
 {
     private readonly Action _execute;

@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Core.Firmware;
 
+/// <summary>表示带装载地址的固件镜像。</summary>
+/// <remarks>
+/// 数据块之间可保留地址间隙。需要连续字节时可调用 <c>ToContiguousBytes</c>，默认以 <c>0xFF</c> 填充间隙。
+/// </remarks>
 public sealed class FirmwareImage
 {
     public string FilePath { get; init; } = string.Empty;
@@ -29,6 +33,10 @@ public sealed class FirmwareImage
     }
 }
 
+/// <summary>表示固件镜像中的一段连续数据。</summary>
+/// <remarks>
+/// 地址是该段的起始装载地址。地址不相邻的数据保留在独立块中，以便从各自地址下载。
+/// </remarks>
 public sealed record FirmwareBlock(uint Address, byte[] Data);
 
 public enum FirmwareImageKind
@@ -37,6 +45,10 @@ public enum FirmwareImageKind
     Application
 }
 
+/// <summary>汇集一次刷写所需的驱动和应用镜像。</summary>
+/// <remarks>
+/// <c>Applications</c> 非空时以该列表为准，否则使用 <c>Application</c> 提供的单个应用镜像。
+/// </remarks>
 public sealed class FirmwareSet
 {
     public FirmwareImage? Driver { get; init; }

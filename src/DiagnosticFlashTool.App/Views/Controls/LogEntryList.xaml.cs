@@ -7,6 +7,10 @@ using DiagnosticFlashTool.App.ViewModels;
 
 namespace DiagnosticFlashTool.App.Views.Controls;
 
+/// <summary>为日志页面提供共用的条目列表。</summary>
+/// <remarks>
+/// 使用可绑定属性控制空状态、来源显示和自动滚动。紧凑模式支持复制选中的日志行。
+/// </remarks>
 public sealed partial class LogEntryList : UserControl
 {
     public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(

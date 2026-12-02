@@ -5,9 +5,16 @@ using DiagnosticFlashTool.Core.Util;
 
 namespace DiagnosticFlashTool.Core.Flashing;
 
+/// <summary>报告一次固件数据传输的进度。</summary>
+/// <remarks>
+/// 进度依据已收到正响应的固件字节数和镜像总字节数，供流程汇总整体进度。
+/// </remarks>
 internal sealed record FirmwareTransferProgress(long TransferredBytes, long TotalBytes, string Message);
 
-/// <summary>执行 UDS 0x34、0x36、0x37 固件传输。</summary>
+/// <summary>执行 UDS 固件下载。</summary>
+/// <remarks>
+/// 单个传输块的负载受 ECU 声明的块长和 ISO-TP 容量限制。传输中止时尽力退出下载会话。
+/// </remarks>
 internal sealed class UdsFirmwareDownloader(UdsClient udsClient, UdsTimingOptions cleanupTiming)
 {
     public async Task DownloadAsync(

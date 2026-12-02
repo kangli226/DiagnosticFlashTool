@@ -1,0 +1,86 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="functional-modules" name="功能模块图">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="670" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="product" value="DiagnosticFlashTool" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#203A5B;strokeColor=#203A5B;fontColor=#FFFFFF;fontSize=18;fontStyle=1;fontFamily=Microsoft YaHei UI;" vertex="1" parent="1">
+          <mxGeometry x="345" y="30" width="230" height="56" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="general" value="通用主程序 · App" style="swimlane;html=1;rounded=1;arcSize=8;startSize=40;swimlaneLine=0;collapsible=0;container=1;fillColor=#EDF5FF;swimlaneFillColor=#EDF5FF;strokeColor=#95B6DC;fontColor=#203A5B;fontSize=16;fontStyle=1;fontFamily=Microsoft YaHei UI;" vertex="1" parent="1">
+          <mxGeometry x="130" y="130" width="310" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="projects" value="&lt;b&gt;刷写项目&lt;/b&gt;&lt;br&gt;固件刷写 · 刷写流程（只读）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#95B6DC;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="general">
+          <mxGeometry x="20" y="54" width="270" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="tools" value="&lt;b&gt;工具与设置&lt;/b&gt;&lt;br&gt;操作日志 · 系统设置&lt;br&gt;项目配置 · 流程配置 · 算法配置" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#95B6DC;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="general">
+          <mxGeometry x="20" y="140" width="270" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="developer" value="&lt;b&gt;开发者选项&lt;/b&gt;&lt;br&gt;CAN 收发与监控 · 实时日志" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#95B6DC;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="general">
+          <mxGeometry x="20" y="236" width="270" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="tools-developer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="general" source="tools" target="developer">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="dedicated" value="ECU-X 专用工具 · Product.EcuX" style="swimlane;html=1;rounded=1;arcSize=8;startSize=40;swimlaneLine=0;collapsible=0;container=1;fillColor=#F5F1FC;swimlaneFillColor=#F5F1FC;strokeColor=#A79ACD;fontColor=#443469;fontSize=16;fontStyle=1;fontFamily=Microsoft YaHei UI;" vertex="1" parent="1">
+          <mxGeometry x="480" y="130" width="310" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="profile" value="&lt;b&gt;产品配置&lt;/b&gt;&lt;br&gt;固定 BOOT 流程与固件槽位" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#A79ACD;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="dedicated">
+          <mxGeometry x="20" y="54" width="270" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="session" value="&lt;b&gt;刷写会话 · Application&lt;/b&gt;&lt;br&gt;连接 · 多镜像刷写 · 进度与取消&lt;br&gt;UDS 计时 · Tester Present" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#A79ACD;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="dedicated">
+          <mxGeometry x="20" y="140" width="270" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="worker" value="&lt;b&gt;SeedKeyWorker（x86）&lt;/b&gt;&lt;br&gt;调用供应商 Seed&amp;amp;Key DLL" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FBF9FF;strokeColor=#A79ACD;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;dashed=1;" vertex="1" parent="dedicated">
+          <mxGeometry x="20" y="236" width="270" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="profile-session" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="dedicated" source="profile" target="session">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="session-worker" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=1;" edge="1" parent="dedicated" source="session" target="worker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="shared" value="共用刷写与诊断能力" style="swimlane;html=1;rounded=1;arcSize=8;startSize=40;swimlaneLine=0;collapsible=0;container=1;fillColor=#EEF7F3;swimlaneFillColor=#EEF7F3;strokeColor=#87B8AA;fontColor=#1D5146;fontSize=16;fontStyle=1;fontFamily=Microsoft YaHei UI;" vertex="1" parent="1">
+          <mxGeometry x="30" y="500" width="860" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="firmware" value="&lt;b&gt;固件解析&lt;/b&gt;&lt;br&gt;S19 / SREC / MOT&lt;br&gt;Intel HEX / BIN" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#87B8AA;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="shared">
+          <mxGeometry x="28" y="48" width="172" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="execution" value="&lt;b&gt;BOOT 流程执行&lt;/b&gt;&lt;br&gt;驱动 / 应用下载&lt;br&gt;Seed&amp;amp;Key · CRC" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#87B8AA;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="shared">
+          <mxGeometry x="238" y="48" width="172" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="transport" value="&lt;b&gt;诊断通信&lt;/b&gt;&lt;br&gt;UDS · ISO-TP" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#87B8AA;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="shared">
+          <mxGeometry x="450" y="48" width="172" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="devices" value="&lt;b&gt;CAN 设备&lt;/b&gt;&lt;br&gt;Mock 离线&lt;br&gt;ZLG 台架" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#87B8AA;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="shared">
+          <mxGeometry x="660" y="48" width="172" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="firmware-execution" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="shared" source="firmware" target="execution">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="execution-transport" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="shared" source="execution" target="transport">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="transport-devices" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="shared" source="transport" target="devices">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="product-general" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="product" target="general">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="product-dedicated" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="product" target="dedicated">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="general-shared" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.2965;entryY=0;" edge="1" parent="1" source="general" target="shared">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="dedicated-shared" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.7035;entryY=0;" edge="1" parent="1" source="dedicated" target="shared">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -10,6 +10,10 @@ using Xunit;
 
 namespace DiagnosticFlashTool.Application.Tests;
 
+/// <summary>验证刷写会话及底层协议交互。</summary>
+/// <remarks>
+/// 使用 Mock 和可控 CAN 测试设备覆盖连接变化、响应时序、字节进度和取消清理。
+/// </remarks>
 public sealed class FlashSessionServiceTests
 {
     [Fact]
@@ -607,6 +611,10 @@ public sealed class FlashSessionServiceTests
         }
     }
 
+    /// <summary>收集异步刷写测试中的日志进度。</summary>
+    /// <remarks>
+    /// 将每条消息加入并发队列，以便在操作结束后读取并断言。
+    /// </remarks>
     private sealed class RecordingLogProgress : IProgress<string>
     {
         public ConcurrentQueue<string> Messages { get; } = new();
@@ -694,6 +702,10 @@ public sealed class FlashSessionServiceTests
         return requests;
     }
 
+    /// <summary>收集刷写过程中报告的进度。</summary>
+    /// <remarks>
+    /// 同时保留百分比序列以及带消息的记录，便于验证进度单调性和步骤提示。
+    /// </remarks>
     private sealed class RecordingProgress : IProgress<DiagnosticFlashTool.Core.Flashing.FlashProgress>
     {
         public List<int> Values { get; } = [];
@@ -707,11 +719,10 @@ public sealed class FlashSessionServiceTests
         }
     }
 
-    /// <summary>
-    /// Answers RequestDownload and RequestTransferExit, but cancels the flash as soon as the
-    /// first TransferData frame arrives, so the cleanup path after a cancellation can be
-    /// observed without timing dependencies.
-    /// </summary>
+    /// <summary>Simulates cancellation at the first TransferData frame.</summary>
+    /// <remarks>
+    /// Answers RequestDownload and RequestTransferExit so tests can observe cleanup after cancellation without a timing dependency.
+    /// </remarks>
     private sealed class StallingCanDevice(CancellationTokenSource cancellation) : ICanDevice
     {
         private const uint ResponseId = 0x708;
@@ -849,6 +860,10 @@ public sealed class FlashSessionServiceTests
         }
     }
 
+    /// <summary>记录测试过程中发送的 CAN 报文。</summary>
+    /// <remarks>
+    /// 可在收到 ISO-TP 首帧时同步回送流控，供测试继续验证分段发送。
+    /// </remarks>
     private sealed class RecordingCanDevice(bool emitFlowControl = false) : ICanDevice
     {
         public event EventHandler<CanFrame>? FrameReceived;
@@ -897,6 +912,10 @@ public sealed class FlashSessionServiceTests
         }
     }
 
+    /// <summary>模拟 UDS 响应在发送调用返回前到达。</summary>
+    /// <remarks>
+    /// 读取数据服务的发送过程中连续回送 <c>0x78</c> 和最终正响应，用于验证传输层能保留尚未读取的响应。
+    /// </remarks>
     private sealed class ImmediatePendingCanDevice : ICanDevice
     {
         public event EventHandler<CanFrame>? FrameReceived;
@@ -944,6 +963,10 @@ public sealed class FlashSessionServiceTests
         }
     }
 
+    /// <summary>模拟可控制首个请求完成时机的 CAN 设备。</summary>
+    /// <remarks>
+    /// 测试可按需返回首个请求的正响应或负响应，并检查已发出的服务顺序。
+    /// </remarks>
     private sealed class ControlledSequenceCanDevice : ICanDevice
     {
         private const uint ResponseId = 0x708;

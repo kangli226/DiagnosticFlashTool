@@ -21,6 +21,10 @@ using Microsoft.Win32;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
+/// <summary>协调通用刷写工具的工作区状态与操作。</summary>
+/// <remarks>
+/// 所选项目提供 BOOT 配置和固件上下文。命令的可用性随角色、设备连接及当前任务状态更新。
+/// </remarks>
 public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 {
     private static readonly JsonSerializerOptions SettingsJsonOptions = new()
@@ -60,13 +64,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     /// Algorithms the flash executor may resolve. Matches what the flow editor validates
     /// against, so the editor cannot accept a flow the executor would refuse.
     /// </summary>
-    private readonly SeedKeyAlgorithmRegistry _seedKeyAlgorithmRegistry = new();
+    private readonly SeedKeyAlgorithmRegistry _seedKeyAlgorithmRegistry;
     private ICanDevice? _canDevice;
     private BootConfig? _loadedFlowConfig;
     private BootConfig? _draftFlowConfig;
     private ProjectConfigEntry? _selectedProject;
     private ProjectConfigEntry? _draftFlowProject;
-    private string? _draftFlowTemplateSnapshotJson;
     private string? _flowBaselineFingerprint;
     private ProjectConfigEntry? _editingProject;
     private FlowStepEditorRow? _selectedFlowStep;
@@ -127,9 +130,15 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
     }
 
-    public MainViewModel(AppConfigurationPaths paths)
+    public MainViewModel(AppConfigurationPaths paths) : this(paths, new SeedKeyAlgorithmRegistry())
+    {
+    }
+
+    /// <summary>使用同一算法注册表校验和执行流程。构造之前注册客户算法。</summary>
+    public MainViewModel(AppConfigurationPaths paths, SeedKeyAlgorithmRegistry seedKeyAlgorithmRegistry)
     {
         _paths = paths;
+        _seedKeyAlgorithmRegistry = seedKeyAlgorithmRegistry ?? throw new ArgumentNullException(nameof(seedKeyAlgorithmRegistry));
         CommandErrorHandler.Current = HandleCommandException;
         _dataLocationRepository = new JsonDataLocationRepository(_paths);
         LoadAppSettings();
@@ -145,14 +154,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         ProbeCanDeviceCommand = new AsyncRelayCommand(ProbeCanDeviceAsync, () => !IsConnected && !IsBusy);
         BrowseDriverCommand = new RelayCommand(() => BrowseFirmware(path => DriverFilePath = path), () => CanChangeWorkspace);
         BrowseApplicationCommand = new RelayCommand(() => BrowseFirmware(path => ApplicationFilePath = path), () => CanChangeWorkspace);
-        StartFlashCommand = new AsyncRelayCommand(
-            StartFlashAsync,
-            () => IsConnected
-                && ActiveFlashConfiguration is not null
-                && !string.IsNullOrWhiteSpace(SelectedBootConfig)
-                && (IsProjectWorkspace || IsSystemAdministrator)
-                && !IsProjectFlowDraft
-                && !IsBusy);
+        StartFlashCommand = new AsyncRelayCommand(StartFlashAsync, CanStartFlash);
         CancelFlashCommand = new RelayCommand(() => StartFlashCommand.Cancel(), () => StartFlashCommand.IsRunning);
         StartFlashCommand.CanExecuteChanged += (_, _) => CancelFlashCommand.RaiseCanExecuteChanged();
         ClearLogCommand = new RelayCommand(ClearLogs);
@@ -499,6 +501,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 OnPropertyChanged(nameof(FlowConfigFilePath));
                 OnPropertyChanged(nameof(FlowConfigFileStatusKind));
                 OnPropertyChanged(nameof(FlowConfigFileDisplay));
+                OnPropertyChanged(nameof(ProjectFlashHeaderText));
                 OnPropertyChanged(nameof(StatusBarProjectText));
             }
         }
@@ -636,9 +639,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         get => _driverFilePath;
         set
         {
-            if (SetProperty(ref _driverFilePath, value))
+            if (!IsBusy)
             {
-                OnPropertyChanged(nameof(DriverFileDisplay));
+                if (SetProperty(ref _driverFilePath, value))
+                {
+                    OnPropertyChanged(nameof(DriverFileDisplay));
+                }
+                OnProjectFirmwarePathChanged();
             }
         }
     }
@@ -648,9 +655,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         get => _applicationFilePath;
         set
         {
-            if (SetProperty(ref _applicationFilePath, value))
+            if (!IsBusy)
             {
-                OnPropertyChanged(nameof(ApplicationFileDisplay));
+                if (SetProperty(ref _applicationFilePath, value))
+                {
+                    OnPropertyChanged(nameof(ApplicationFileDisplay));
+                }
+                OnProjectFirmwarePathChanged();
             }
         }
     }
@@ -919,7 +930,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 return;
             }
 
-            if ((value != 6 && !CanChangeWorkspace && value != _selectedShellIndex)
+            if ((value != 6 && value != _selectedShellIndex && !CanChangeWorkspace && !CanInspectRunningProject)
                 || !CanAccessPage(value, projectWorkspace: IsProjectWorkspace && value != 6))
             {
                 OnPropertyChanged(nameof(SelectedShellIndex));
@@ -952,6 +963,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 OnPropertyChanged(nameof(BaudRateStatusText));
                 OnPropertyChanged(nameof(StatusBarDeviceText));
                 RaiseConnectionDetailProperties();
+                UpdateProjectFlashReadiness();
                 RaiseCommandStates();
             }
         }
@@ -965,6 +977,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             if (SetProperty(ref _isBusy, value))
             {
                 OnPropertyChanged(nameof(CanChangeWorkspace));
+                UpdateProjectFlashReadiness();
                 RaiseCommandStates();
                 RefreshNavigationCommands();
             }
@@ -1234,7 +1247,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         _draftFlowProject = null;
         _draftFlowConfig = null;
-        _draftFlowTemplateSnapshotJson = null;
         _flowBaselineFingerprint = null;
         CloseNewFlowProjectDialog();
 
@@ -1736,7 +1748,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void RefreshFlowAlgorithmOptions()
     {
-        var securityAlgorithms = new[] { string.Empty, "AES128_OneFunc" }
+        var securityAlgorithms = _seedKeyAlgorithmRegistry.RegisteredNames
             .Concat(AlgorithmRows
                 .Where(row => row.Category.Contains("安全算法", StringComparison.Ordinal))
                 .Select(row => row.Name))
@@ -2083,6 +2095,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         _disposed = true;
         ChooseApplicationDataDirectoryCommand.Cancel();
+        _projectFirmwareCheck?.Cancel();
 
         var device = _canDevice;
         _canDevice = null;
@@ -2109,8 +2122,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void ResetFlashProgress()
     {
+        ResetProjectStepStatuses();
         Progress = 0;
         DownloadStatusKind = DiagnosticStatusKind.Neutral;
+        UpdateProjectFlashReadiness();
         if (_flashStartedAt is null)
         {
             return;
@@ -2124,12 +2139,15 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private async Task StartFlashAsync(CancellationToken cancellationToken)
     {
-        var flashConfiguration = ActiveFlashConfiguration;
-        var logProjectName = SelectedProject?.ProjectName;
-        if (_canDevice is null || flashConfiguration is null)
+        var device = _canDevice;
+        var projectTransport = _projectTransport;
+        var bootFile = SelectedBootConfig;
+        if (device is null || projectTransport is null || bootFile is null)
         {
             return;
         }
+        var logProjectName = SelectedProject?.ProjectName;
+        var firmwareFiles = ProjectFirmwareFiles;
 
         var durationTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         durationTimer.Tick += (_, _) => OnPropertyChanged(nameof(FlashDurationText));
@@ -2137,75 +2155,72 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         try
         {
             IsBusy = true;
+            ResetProjectStepStatuses();
             Progress = 0;
             _flashStartedAt = DateTimeOffset.Now;
             _flashStopwatch.Restart();
             OnPropertyChanged(nameof(FlashStartTimeText));
             OnPropertyChanged(nameof(FlashDurationText));
             durationTimer.Start();
-            DownloadStatusKind = DiagnosticStatusKind.Running;
-            SetStatus("Flashing", DiagnosticStatusKind.Running);
+            SetProjectFlashTaskMessage("正在复查配置和固件", DiagnosticStatusKind.Running);
 
-            var bootFile = SelectedBootConfig ?? flashConfiguration.BootConfigFile;
-            var bootConfig = _bootConfigRepository.Load(bootFile);
-            var preflightIssues = ValidateAppFlow(bootConfig);
-            var preflightErrors = preflightIssues
-                .Where(issue => issue.Kind == FlashFlowIssueKind.Error)
-                .ToList();
-            if (preflightErrors.Count > 0)
+            var bootConfig = await Task.Run(() => _bootConfigRepository.Load(bootFile), cancellationToken);
+            // 使用与流程预览一致的执行顺序和参数。外部更新后由操作者重新加载并核对。
+            if (!string.Equals(_previewFlowFingerprint, JsonSerializer.Serialize(bootConfig.Flow), StringComparison.Ordinal))
             {
                 throw new InvalidOperationException(
-                    "BOOT 流程校验未通过：" + Environment.NewLine
-                    + string.Join(Environment.NewLine, preflightErrors.Select(issue => "  - " + issue)));
+                    "BOOT 流程文件已更新，请重新加载项目并核对刷写流程。");
             }
 
-            foreach (var warning in preflightIssues.Where(issue => issue.Kind == FlashFlowIssueKind.Warning))
+            foreach (var warning in ValidateAppFlow(bootConfig).Where(issue => issue.Kind == FlashFlowIssueKind.Warning))
             {
                 AppendLog($"流程提示：{warning}");
             }
 
-            var firmwareSet = LoadFirmwareSet(flashConfiguration, bootConfig);
-            var projectProtocol = CanProtocolExtensions.Parse(flashConfiguration.CanProtocol);
-            if (projectProtocol == CanProtocol.Can && _canDevice.ActiveProtocol == CanProtocol.CanFd)
+            // 文件可能在首次校验后被替换。发送任何诊断请求前，从磁盘重新解析本次实际使用的内容。
+            var firmware = await Task.Run(() => CheckProjectFirmware(firmwareFiles, cancellationToken), cancellationToken);
+            SetProjectFlashFirmware(firmware.Select(item => item.Row).ToArray());
+            foreach (var (row, image) in firmware)
             {
-                throw new InvalidOperationException(
-                    $"当前连接协议为 {_canDevice.ActiveProtocol.ToConfigValue()}，项目要求 {projectProtocol.ToConfigValue()}，请断开后重新连接。");
+                if (image is null)
+                {
+                    throw new InvalidDataException($"{row.Label} · {row.StatusDetail}");
+                }
+                AppendLog($"{row.Label}已加载 {row.FileName} · {row.StatusDetail}");
             }
-            if (projectProtocol == CanProtocol.CanFd
-                && _canDevice.ActiveProtocol == CanProtocol.Can
-                && _canDevice.DeviceInfo?.SupportsCanFd == true)
+            var firmwareSet = new FirmwareSet
             {
-                throw new InvalidOperationException("当前设备支持 CAN FD，但本次连接使用经典 CAN，请断开后按 CAN FD 项目重新连接。");
-            }
+                Driver = firmware.FirstOrDefault(item => item.Row.Kind == FirmwareImageKind.Driver).Image,
+                Application = firmware.FirstOrDefault(item => item.Row.Kind == FirmwareImageKind.Application).Image
+            };
+            cancellationToken.ThrowIfCancellationRequested();
 
             var options = new DiagnosticTransportOptions
             {
-                PhysicalRequestId = HexUtil.ParseUInt32(flashConfiguration.PhysicalRequestId),
-                FunctionalRequestId = HexUtil.ParseUInt32(flashConfiguration.FunctionalRequestId),
-                ResponseId = HexUtil.ParseUInt32(flashConfiguration.ResponseAddressId),
-                ExtendedFrame = HexUtil.ParseUInt32(flashConfiguration.PhysicalRequestId) > 0x7FF
-                    || HexUtil.ParseUInt32(flashConfiguration.FunctionalRequestId) > 0x7FF
-                    || HexUtil.ParseUInt32(flashConfiguration.ResponseAddressId) > 0x7FF,
+                PhysicalRequestId = projectTransport.PhysicalRequestId,
+                FunctionalRequestId = projectTransport.FunctionalRequestId,
+                ResponseId = projectTransport.ResponseId,
+                ExtendedFrame = projectTransport.ExtendedFrame,
                 Channel = uint.TryParse(SelectedCanChannel, out var selectedChannel)
                     ? selectedChannel
                     : 0,
-                FrameDataLength = _canDevice.ActiveProtocol == CanProtocol.CanFd ? 64 : 8
+                FrameDataLength = device.ActiveProtocol == CanProtocol.CanFd ? 64 : 8
             };
 
-            if (_canDevice is MockCanDevice mockDevice)
+            if (device is MockCanDevice mockDevice)
             {
                 mockDevice.ConfigureTransport(options);
             }
 
-            using var transport = new IsoTpTransport(_canDevice, options);
+            using var transport = new IsoTpTransport(device, options);
             var udsClient = new UdsClient(transport);
             IFlashFlowExecutor executor = new FlashFlowExecutor(udsClient, _seedKeyAlgorithmRegistry);
             var progress = new Progress<FlashProgress>(item =>
             {
-                Progress = Math.Clamp(item.Percent, 0, 100);
-                DownloadStatusKind = DiagnosticStatusKind.Running;
-                CurrentExecutingStepId = item.StepId;
-                SetStatus(item.Message, DiagnosticStatusKind.Running);
+                if (DownloadStatusKind == DiagnosticStatusKind.Running)
+                {
+                    ReportProjectFlashProgress(item);
+                }
             });
 
             var result = await executor.ExecuteAsync(
@@ -2218,26 +2233,20 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
                 progress,
                 cancellationToken);
 
-            CurrentExecutingStepId = null;
-            DownloadStatusKind = result.Success ? DiagnosticStatusKind.Success : DiagnosticStatusKind.Error;
             var resultMessage = result.Success
                 ? "刷写完成"
                 : string.IsNullOrWhiteSpace(result.UserMessage) ? "刷写失败" : result.UserMessage;
-            SetStatus(resultMessage, DownloadStatusKind);
+            CompleteProjectFlashTask(resultMessage, result.Success ? DiagnosticStatusKind.Success : DiagnosticStatusKind.Error);
             Progress = result.Success ? 100 : Progress;
         }
         catch (OperationCanceledException)
         {
-            CurrentExecutingStepId = null;
-            DownloadStatusKind = DiagnosticStatusKind.Warning;
-            SetStatus("刷写已取消", DiagnosticStatusKind.Warning);
+            CompleteProjectFlashTask("刷写已取消", DiagnosticStatusKind.Warning);
             AppendLog("刷写已取消。");
         }
         catch (Exception ex)
         {
-            CurrentExecutingStepId = null;
-            DownloadStatusKind = DiagnosticStatusKind.Error;
-            SetStatus(ex.Message, DiagnosticStatusKind.Error);
+            CompleteProjectFlashTask(ex.Message, DiagnosticStatusKind.Error);
             AppendLog($"刷写失败：{ex.Message}");
         }
         finally
@@ -2296,65 +2305,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
     }
 
-    private FirmwareSet LoadFirmwareSet(ProjectConfigEntry project, BootConfig bootConfig)
-    {
-        // The flow is the specification: a download step means the file has to exist.
-        // Silently skipping a missing file is what allowed a flow to report success
-        // without having downloaded anything.
-        var driverPath = FirstConfiguredPath(DriverFilePath, project.DriveFilePath);
-        var applicationPath = FirstConfiguredPath(ApplicationFilePath, project.FlashFilePath);
-
-        var driver = LoadFirmwareImage(
-            driverPath,
-            FirmwareImageKind.Driver,
-            "驱动",
-            RequiresDownloadStep(bootConfig, FlashStepKind.DownloadDriver));
-
-        var application = LoadFirmwareImage(
-            applicationPath,
-            FirmwareImageKind.Application,
-            "应用",
-            RequiresDownloadStep(bootConfig, FlashStepKind.DownloadApplication));
-
-        return new FirmwareSet { Driver = driver, Application = application };
-    }
-
-    private static string FirstConfiguredPath(string preferred, string? fallback)
-    {
-        return string.IsNullOrWhiteSpace(preferred) ? fallback ?? string.Empty : preferred;
-    }
-
     private static bool RequiresDownloadStep(BootConfig bootConfig, FlashStepKind expectedKind)
     {
         return bootConfig.Flow.Any(step =>
             FlashStepTypes.TryParse(step.StepType, out var kind) && kind == expectedKind);
-    }
-
-    private FirmwareImage? LoadFirmwareImage(
-        string path,
-        FirmwareImageKind kind,
-        string label,
-        bool requiresDownload)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            if (requiresDownload)
-            {
-                throw new InvalidOperationException(
-                    $"BOOT 流程包含 {label} 下载步骤，但没有选择 {label} 固件文件。");
-            }
-
-            return null;
-        }
-
-        if (!File.Exists(path))
-        {
-            throw new FileNotFoundException($"{label} 固件文件不存在：{path}", path);
-        }
-
-        var image = _firmwareLoader.Load(path, kind);
-        AppendLog($"{label} image loaded: {Path.GetFileName(path)}, {image.Length} bytes");
-        return image;
     }
 
     private void OpenNewProjectEditor()
@@ -2605,6 +2559,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
         catch (Exception ex)
         {
+            _loadedFlowConfig = null;
             UpdateProjectFlowPreview(null, ex is FileNotFoundException
                 ? "找不到此项目的 BOOT 配置文件，请联系管理员检查文件路径。"
                 : "无法读取此项目的 BOOT 流程，请联系管理员检查配置文件。");
@@ -2634,17 +2589,21 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         try
         {
             var isDraft = IsProjectFlowDraft;
-            var config = _loadedFlowConfig
+            var previousConfig = _loadedFlowConfig
                 ?? (isDraft
                     ? _draftFlowConfig ?? throw new InvalidOperationException("配置草稿不存在。")
                     : _bootConfigRepository.Load(SelectedBootConfig));
 
-            // 只更新 flow；scripts 及模型已承载的未编辑字段由已加载配置原样写回。
-            config.Flow = FlowRows.OrderBy(row => row.Id).Select(row => row.ToConfig()).ToList();
-            if (string.IsNullOrWhiteSpace(config.Name))
+            // 保存成功后再替换执行预览，避免写入失败时以内存草稿校验固件或启动刷写。
+            var config = new BootConfig
             {
-                config.Name = Path.GetFileNameWithoutExtension(SelectedBootConfig);
-            }
+                Name = string.IsNullOrWhiteSpace(previousConfig.Name)
+                    ? Path.GetFileNameWithoutExtension(SelectedBootConfig)
+                    : previousConfig.Name,
+                Scripts = previousConfig.Scripts,
+                ExtensionData = previousConfig.ExtensionData,
+                Flow = FlowRows.OrderBy(row => row.Id).Select(row => row.ToConfig()).ToList()
+            };
 
             if (isDraft)
             {
@@ -2674,8 +2633,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void UpdateProjectFlowPreview(BootConfig? config, string emptyNotice = "当前 BOOT 配置没有流程节点。")
     {
+        ResetFlashProgress();
         ProjectFlowSteps = config?.Flow.Select(ProjectFlowStep.FromConfig).ToArray() ?? [];
         ProjectFlowNotice = ProjectFlowSteps.Count == 0 ? emptyNotice : string.Empty;
+        UpdateProjectFlashConfiguration(config);
     }
 
     private void PopulateFlowRows(BootConfig config)
@@ -2746,7 +2707,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         {
             _draftFlowProject = null;
             _draftFlowConfig = null;
-            _draftFlowTemplateSnapshotJson = null;
             _loadedFlowConfig = null;
             _flowBaselineFingerprint = null;
             FlowRows.Clear();
@@ -2830,9 +2790,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             var templateSource = CreateFlowProjectFromTemplate
                 ? SelectedFlowProjectTemplate!
                 : null;
-            var templateSnapshotJson = templateSource is null
-                ? null
-                : _bootConfigRepository.CreateSnapshotJson(templateSource, projectName);
             var config = templateSource is null
                 ? new BootConfig()
                 : _bootConfigRepository.Load(templateSource);
@@ -2841,7 +2798,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
             _draftFlowProject = project;
             _draftFlowConfig = config;
-            _draftFlowTemplateSnapshotJson = templateSnapshotJson;
             Projects.Add(project);
             SelectedProject = project;
             SetStatus("已创建配置草稿，保存后写入文件", DiagnosticStatusKind.Neutral);
@@ -2920,38 +2876,20 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
 
         var draftProject = _draftFlowProject;
-        var templateSnapshotJson = _draftFlowTemplateSnapshotJson;
         var validation = ValidateProjects(Projects);
         if (!string.IsNullOrWhiteSpace(validation))
         {
             throw new InvalidOperationException(validation);
         }
 
-        SaveNewBootConfigAndProjects(
-            draftProject.BootConfigFile,
-            () =>
-            {
-                if (templateSnapshotJson is not null)
-                {
-                    _bootConfigRepository.SaveSnapshotJson(
-                        draftProject.BootConfigFile,
-                        templateSnapshotJson);
-                }
-
-                _bootConfigRepository.Save(draftProject.BootConfigFile, config);
-            },
-            Projects);
+        SaveNewBootConfigAndProjects(draftProject.BootConfigFile, config);
         AddBootConfigFile(draftProject.BootConfigFile);
         _draftFlowProject = null;
         _draftFlowConfig = null;
-        _draftFlowTemplateSnapshotJson = null;
         RaiseCommandStates();
     }
 
-    private void SaveNewBootConfigAndProjects(
-        string configFileName,
-        Action saveBootConfig,
-        IEnumerable<ProjectConfigEntry> projects)
+    private void SaveNewBootConfigAndProjects(string configFileName, BootConfig config)
     {
         var targetPath = Path.Combine(FlowConfigDirectory, configFileName);
         if (File.Exists(targetPath))
@@ -2961,8 +2899,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         try
         {
-            saveBootConfig();
-            _projectRepository.SaveAll(projects);
+            _bootConfigRepository.Save(configFileName, config);
+            _projectRepository.SaveAll(Projects);
         }
         catch
         {
@@ -3297,6 +3235,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void ApplySelectedProject()
     {
+        _loadedFlowConfig = null;
         var project = SelectedProject;
         var bootFile = project?.BootConfigFile;
         SelectedBootConfig = string.IsNullOrWhiteSpace(bootFile) ? null : bootFile.Trim();
@@ -4047,6 +3986,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         BrowseDriverCommand.RaiseCanExecuteChanged();
         BrowseApplicationCommand.RaiseCanExecuteChanged();
         OpenActiveProjectConfigCommand.RaiseCanExecuteChanged();
+        OpenActiveProjectFlowConfigCommand.RaiseCanExecuteChanged();
+        OpenProjectFlashFlowCommand.RaiseCanExecuteChanged();
+        OpenProjectFirmwareFlashCommand.RaiseCanExecuteChanged();
+        OnPropertyChanged(nameof(CanInspectCurrentProject));
         OpenLogFileCommand.RaiseCanExecuteChanged();
         OpenLogDirectoryCommand.RaiseCanExecuteChanged();
         NavigateToSystemLogCommand.RaiseCanExecuteChanged();
@@ -4129,6 +4072,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         OnPropertyChanged(nameof(StatusBarDeviceText));
     }
 
+    /// <summary>映射通用工具的 <c>settings.json</c>。</summary>
+    /// <remarks>
+    /// 快照随当前数据根目录存放。旧设置缺少波特率模式时，可从 <c>AutoSearchBaudRate</c> 恢复模式。
+    /// </remarks>
     private sealed class AppSettingsSnapshot
     {
         [JsonPropertyName("UserRole")]

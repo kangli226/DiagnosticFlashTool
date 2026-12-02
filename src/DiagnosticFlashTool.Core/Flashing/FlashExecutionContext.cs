@@ -2,7 +2,10 @@ using DiagnosticFlashTool.Core.Diagnostics;
 
 namespace DiagnosticFlashTool.Core.Flashing;
 
-/// <summary>仅在单次刷写期间存活的可变状态。</summary>
+/// <summary>保存单次刷写执行中的可变状态。</summary>
+/// <remarks>
+/// 运行时固件变量、当前诊断会话时序和日志都在本次执行中维护。日志可通过接收器实时上报。
+/// </remarks>
 internal sealed class FlashExecutionContext(IProgress<string>? logProgress = null)
 {
     private readonly Dictionary<string, ulong> _runtimeVariables = new(StringComparer.OrdinalIgnoreCase);

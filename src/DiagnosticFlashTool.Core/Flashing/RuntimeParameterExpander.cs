@@ -3,6 +3,10 @@ using DiagnosticFlashTool.Core.Util;
 
 namespace DiagnosticFlashTool.Core.Flashing;
 
+/// <summary>将 BOOT 流程中的运行时占位符展开为诊断字节。</summary>
+/// <remarks>
+/// 固件变量可使用 16 位、32 位的大小端格式。变量缺失或数值超出可表示范围时会报告错误。
+/// </remarks>
 public static partial class RuntimeParameterExpander
 {
     private static readonly Regex AnyPlaceholderRegex = new(

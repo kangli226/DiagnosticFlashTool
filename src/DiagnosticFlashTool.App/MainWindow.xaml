@@ -180,9 +180,9 @@
                                      DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                             <MenuItem Header="当前项目" IsEnabled="{Binding HasSelectedProject}">
                                 <MenuItem Header="固件刷写" Tag="0" Click="NavigateProject_Click"
-                                          IsEnabled="{Binding CanChangeWorkspace}" />
+                                          IsEnabled="{Binding CanInspectCurrentProject}" />
                                 <MenuItem Header="刷写流程" Tag="7" Click="NavigateProject_Click"
-                                          IsEnabled="{Binding CanChangeWorkspace}" />
+                                          IsEnabled="{Binding CanInspectCurrentProject}" />
                             </MenuItem>
                             <MenuItem Header="工具与设置">
                                 <MenuItem Header="开发者选项" Tag="1" Click="Navigate_Click"

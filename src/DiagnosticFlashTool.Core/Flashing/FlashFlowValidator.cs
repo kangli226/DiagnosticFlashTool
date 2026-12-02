@@ -13,6 +13,10 @@ public enum FlashFlowIssueKind
     Warning
 }
 
+/// <summary>记录一条 BOOT 流程校验结果。</summary>
+/// <remarks>
+/// 可读消息在步骤编号大于零时包含该编号。整条流程的问题可以使用零作为步骤编号。
+/// </remarks>
 public sealed record FlashFlowIssue(FlashFlowIssueKind Kind, int StepId, string Message)
 {
     public override string ToString() => StepId > 0 ? $"步骤 {StepId}：{Message}" : Message;

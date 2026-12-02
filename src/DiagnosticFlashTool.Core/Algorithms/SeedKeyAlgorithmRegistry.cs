@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Core.Algorithms;
 
+/// <summary>管理 BOOT 安全访问步骤使用的 Seed&amp;Key 算法。</summary>
+/// <remarks>
+/// 算法名不区分大小写。名称为空时解析为注册表中的 <c>AES128_OneFunc</c>。
+/// </remarks>
 public sealed class SeedKeyAlgorithmRegistry
 {
     private readonly Dictionary<string, ISeedKeyAlgorithm> _algorithms = new(StringComparer.OrdinalIgnoreCase);

@@ -3,6 +3,10 @@ using System.Text;
 
 namespace DiagnosticFlashTool.Infrastructure.Can;
 
+/// <summary>封装 ZLG 原生驱动的互操作声明。</summary>
+/// <remarks>
+/// 打开或探测设备前先调用 <c>ConfigureSearchPath</c>，让进程在安装目录的 <c>resources/native</c> 查找随附库。
+/// </remarks>
 internal static class ZlgNative
 {
     public const uint StatusOk = 1;

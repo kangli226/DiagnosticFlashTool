@@ -5,9 +5,10 @@ using HorizontalAlignment = System.Windows.HorizontalAlignment;
 
 namespace DiagnosticFlashTool.App.Views.Controls;
 
-/// <summary>
-/// 应用内可复用的 Fluent 系统图标。
-/// </summary>
+/// <summary>在界面中呈现可复用的 Fluent 系统图标。</summary>
+/// <remarks>
+/// 使用 <c>Kind</c> 选择符号。字体优先采用 Segoe Fluent Icons，环境缺少该字体时可回退到 Segoe MDL2 Assets。
+/// </remarks>
 public sealed class FluentIcon : TextBlock
 {
     public static readonly DependencyProperty KindProperty = DependencyProperty.Register(

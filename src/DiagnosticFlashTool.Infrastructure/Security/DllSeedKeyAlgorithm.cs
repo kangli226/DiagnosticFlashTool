@@ -2,9 +2,10 @@ using DiagnosticFlashTool.Core.Algorithms;
 
 namespace DiagnosticFlashTool.Infrastructure.Security;
 
-/// <summary>
-/// Seed&amp;Key registry adapter backed by a vendor DLL through SeedKeyWorker.
-/// </summary>
+/// <summary>Seed&amp;Key registry adapter backed by a vendor DLL through SeedKeyWorker.</summary>
+/// <remarks>
+/// The registered name and vendor settings come from the DLL options. Key generation is delegated to the worker process.
+/// </remarks>
 public sealed class DllSeedKeyAlgorithm : ISeedKeyAlgorithm
 {
     private readonly SeedKeyDllOptions _options;

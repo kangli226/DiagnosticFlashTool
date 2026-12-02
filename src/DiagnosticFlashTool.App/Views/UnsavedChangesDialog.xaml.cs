@@ -10,6 +10,10 @@ internal enum UnsavedChangesChoice
     Discard
 }
 
+/// <summary>询问如何处理尚未保存的配置修改。</summary>
+/// <remarks>
+/// 调用方通过 <c>Choice</c> 区分保存、放弃或取消。使用标题栏关闭或 Alt+F4 会返回取消。
+/// </remarks>
 public sealed partial class UnsavedChangesDialog : Window
 {
     internal UnsavedChangesChoice Choice { get; private set; } = UnsavedChangesChoice.Cancel;

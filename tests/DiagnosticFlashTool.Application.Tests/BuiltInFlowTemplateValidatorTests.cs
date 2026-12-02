@@ -4,6 +4,10 @@ using Xunit;
 
 namespace DiagnosticFlashTool.Application.Tests;
 
+/// <summary>验证内置流程节点目录与模板校验约束。</summary>
+/// <remarks>
+/// 覆盖模板 ID、固定协议字段和算法配置。旧步骤缺少模板 ID 时也验证能否通过固定字段匹配。
+/// </remarks>
 public sealed class BuiltInFlowTemplateValidatorTests
 {
     [Fact]

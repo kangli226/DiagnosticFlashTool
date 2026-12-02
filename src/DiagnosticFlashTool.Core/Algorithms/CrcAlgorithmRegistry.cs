@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Core.Algorithms;
 
+/// <summary>按配置名称管理可用的 CRC 算法。</summary>
+/// <remarks>
+/// 注册名不区分大小写，默认包含 <c>CRC16_DNP</c> 和 <c>CRC32</c>。解析未知名称时抛出 <c>NotSupportedException</c>。
+/// </remarks>
 public sealed class CrcAlgorithmRegistry
 {
     private readonly Dictionary<string, ICrcAlgorithm> _algorithms = new(StringComparer.OrdinalIgnoreCase);

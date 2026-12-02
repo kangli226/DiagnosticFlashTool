@@ -2,6 +2,10 @@ using DiagnosticFlashTool.Core.Can;
 
 namespace DiagnosticFlashTool.Infrastructure.Can;
 
+/// <summary>通过原生驱动探测 ZLG 适配器。</summary>
+/// <remarks>
+/// 优先探测指定的设备索引。读取型号和通道能力后关闭临时设备句柄，未发现设备时返回空值。
+/// </remarks>
 public sealed class ZlgCanDeviceProbe : ICanDeviceProbe
 {
     public Task<CanDeviceInfo?> ProbeAsync(string deviceType, uint deviceIndex = 0, CancellationToken cancellationToken = default)

@@ -10,7 +10,10 @@ public enum FlowStepTemplateAlgorithmUsage
     CrcVerification
 }
 
-/// <summary>不依赖 UI 的内置流程节点定义，是通用主程序可编辑节点的白名单。</summary>
+/// <summary>定义通用流程编辑器可用的内置节点。</summary>
+/// <remarks>
+/// 模板包含稳定标识和生成请求所需的固定字段。流程校验与编辑器共用此定义。
+/// </remarks>
 public sealed record FlowStepTemplateDefinition(
     string Id,
     string Category,
@@ -40,6 +43,10 @@ public sealed record FlowStepTemplateDefinition(
     }
 }
 
+/// <summary>维护通用刷写工具支持的内置节点目录。</summary>
+/// <remarks>
+/// 可通过稳定模板 ID 查找节点。旧流程缺少模板 ID 时，可使用协议固定字段匹配模板。
+/// </remarks>
 public static class BuiltInFlowStepTemplateCatalog
 {
     public static IReadOnlyList<FlowStepTemplateDefinition> Templates { get; } =

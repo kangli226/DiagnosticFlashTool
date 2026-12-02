@@ -3,10 +3,10 @@ using System.Windows.Media;
 
 namespace DiagnosticFlashTool.App.Views.Controls;
 
-/// <summary>
-/// Clips a control to a rounded rectangle so content rendered by the
-/// control's own template follows the same radius as its outer border.
-/// </summary>
+/// <summary>Clips a control to the rounded outline of its outer border.</summary>
+/// <remarks>
+/// Set the attached <c>CornerRadius</c> to keep the template content inside that outline. The clip follows changes to the control size.
+/// </remarks>
 public static class CornerRadiusClipBehavior
 {
     public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.RegisterAttached(

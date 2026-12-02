@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Core.Can;
 
+/// <summary>统一表示经典 CAN 和 CAN FD 报文。</summary>
+/// <remarks>
+/// <c>Dlc</c> 取负载的实际字节数。帧格式、通道、时间戳和 CAN FD 标志随报文传递。
+/// </remarks>
 public sealed record CanFrame(
     uint Id,
     byte[] Data,

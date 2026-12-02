@@ -5,6 +5,10 @@ using DiagnosticFlashTool.Core.Flashing;
 
 namespace DiagnosticFlashTool.Core.Configuration;
 
+/// <summary>表示项目配置文件中的一个项目。</summary>
+/// <remarks>
+/// 项目关联通信参数、BOOT 文件和固件路径。按 BOOT 流程刷新文件状态后会通知界面绑定。
+/// </remarks>
 public sealed class ProjectConfigEntry : INotifyPropertyChanged
 {
     private FirmwareFileStatus _driverFileStatus = new(

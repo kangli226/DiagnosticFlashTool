@@ -1,71 +1,71 @@
 <UserControl x:Class="DiagnosticFlashTool.App.Views.Controls.ProjectFlashConfiguration"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
-    <controls:HeaderedCard Header="刷写配置" Style="{StaticResource HeaderedCard.Form}">
-        <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="当前项目" Style="{StaticResource FieldLabelStyle}" />
-                <TextBlock Grid.Column="1"
-                           Text="{Binding SelectedProject.ProjectName, TargetNullValue=未选择项目, FallbackValue=未选择项目}"
-                           ToolTip="{Binding SelectedProject.ProjectName}"
-                           Style="{StaticResource MonoAssistTextStyle}" />
-                <Button Grid.Column="2" Command="{Binding OpenActiveProjectConfigCommand}"
-                        Visibility="{Binding IsSystemAdministrator, Converter={StaticResource BooleanToVisibilityConverter}}"
-                        Style="{StaticResource Button.Normal}" Margin="8,0,0,0">
-                    <TextBlock Text="查看配置" Style="{StaticResource Button.IconLabel}" Margin="0" />
-                </Button>
-            </Grid>
-
-            <Grid Visibility="{Binding HasSelectedProject, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="BOOT 配置" Style="{StaticResource FieldLabelStyle}" />
-                <TextBlock Grid.Column="1" Text="{Binding FlowConfigFileDisplay}" ToolTip="{Binding FlowConfigFilePath}"
-                           Style="{StaticResource MonoAssistTextStyle}" />
-            </Grid>
-
-            <TextBlock Text="{Binding FlashCommunicationSummaryText}" ToolTip="{Binding FlashCommunicationSummaryText}"
-                       Style="{StaticResource HintTextStyle}" />
-
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="Driver 文件" Style="{StaticResource FieldLabelStyle}" />
-                <Border Grid.Column="1" ToolTip="{Binding DriverFilePath}" Style="{StaticResource PathDisplayBorderStyle}">
-                    <TextBlock Text="{Binding DriverFileDisplay}" Style="{StaticResource PathDisplayTextStyle}" />
-                </Border>
-                <Button Grid.Column="2" Command="{Binding BrowseDriverCommand}"
-                        Style="{StaticResource Button.Normal}" Margin="8,0,0,0">
-                    <TextBlock Text="选择文件…" Style="{StaticResource Button.IconLabel}" Margin="0" />
-                </Button>
-            </Grid>
-
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="App 文件" Style="{StaticResource FieldLabelStyle}" />
-                <Border Grid.Column="1" ToolTip="{Binding ApplicationFilePath}" Style="{StaticResource PathDisplayBorderStyle}">
-                    <TextBlock Text="{Binding ApplicationFileDisplay}" Style="{StaticResource PathDisplayTextStyle}" />
-                </Border>
-                <Button Grid.Column="2" Command="{Binding BrowseApplicationCommand}"
-                        Style="{StaticResource Button.Normal}" Margin="8,0,0,0">
-                    <TextBlock Text="选择文件…" Style="{StaticResource Button.IconLabel}" Margin="0" />
-                </Button>
-            </Grid>
-        </controls:CardContentPanel>
+             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
+             xmlns:vm="clr-namespace:DiagnosticFlashTool.App.ViewModels">
+    <controls:HeaderedCard Header="固件文件" Style="{StaticResource HeaderedCard.Form}">
+        <Grid>
+            <ItemsControl ItemsSource="{Binding ProjectFirmwareFiles}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:ProjectFlashFirmware}">
+                        <StackPanel>
+                            <HeaderedContentControl Header="{Binding Label}" Style="{StaticResource FormFieldRowStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                                        <ColumnDefinition Width="82" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border ToolTip="{Binding FilePath}" Style="{StaticResource PathDisplayBorderStyle}">
+                                        <TextBlock Text="{Binding FileName}" Style="{StaticResource PathDisplayTextStyle}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="2"
+                                               Tag="{Binding StatusKind}"
+                                               Text="{Binding StatusText}"
+                                               ToolTip="{Binding StatusDetail}"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource StatusValueTextStyle}" />
+                                    <Button Grid.Column="3"
+                                            Command="{Binding BrowseCommand}"
+                                            AutomationProperties.HelpText="{Binding Label}"
+                                            Style="{StaticResource Button.Normal}">
+                                        <TextBlock Text="{Binding BrowseText}" Style="{StaticResource Button.IconLabel}" />
+                                    </Button>
+                                </Grid>
+                            </HeaderedContentControl>
+                            <TextBlock Margin="{StaticResource FormAssistTextAfterLabelMargin}" Text="{Binding StatusDetail}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource SettingAssistTextStyle}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static vm:DiagnosticStatusKind.Error}">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding ProjectFlashFirmwareEmptyText}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource SettingAssistTextStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasProjectFlashFirmware}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
     </controls:HeaderedCard>
 </UserControl>

@@ -2,6 +2,10 @@ using System.Windows.Input;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
+/// <summary>将可取消的异步操作封装为 WPF 命令。</summary>
+/// <remarks>
+/// 每次调用使用独立的取消令牌。执行期间阻止重入，结束时重新通知命令可执行状态。
+/// </remarks>
 public sealed class AsyncRelayCommand : ICommand
 {
     private readonly Func<CancellationToken, Task> _execute;

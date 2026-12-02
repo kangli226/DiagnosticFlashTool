@@ -3,6 +3,10 @@ using DiagnosticFlashTool.Core.Util;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
+/// <summary>为监视列表格式化一条 CAN 收发报文。</summary>
+/// <remarks>
+/// 时间取创建列表行时的本地时间，负载显示为十六进制。BRS 和 ESI 状态用于 CAN FD 报文。
+/// </remarks>
 public sealed class CanFrameRow
 {
     public CanFrameRow(string direction, CanFrame frame)

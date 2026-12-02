@@ -3,7 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace DiagnosticFlashTool.Core.Configuration;
 
-// 旧 BOOT 文件可能用单个字符串代替数组。数组中的整数和布尔值也按文本读取。
+/// <summary>兼容 BOOT 文件中的旧版字符串列表表示。</summary>
+/// <remarks>
+/// 读取时将单个字符串视为一项。数组内的整数和布尔值转成文本，写入时统一生成字符串数组。
+/// </remarks>
 internal sealed class BootStringListJsonConverter : JsonConverter<List<string>>
 {
     public override List<string> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

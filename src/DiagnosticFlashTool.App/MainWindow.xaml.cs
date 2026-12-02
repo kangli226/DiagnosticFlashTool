@@ -14,6 +14,10 @@ using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 
 namespace DiagnosticFlashTool.App;
 
+/// <summary>承载通用刷写工具的主界面与托盘交互。</summary>
+/// <remarks>
+/// 开启后台运行时，关闭窗口会将应用隐藏到托盘。真正退出时释放视图模型持有的设备资源。
+/// </remarks>
 public partial class MainWindow : Window
 {
     private const int WmGetMinMaxInfo = 0x0024;

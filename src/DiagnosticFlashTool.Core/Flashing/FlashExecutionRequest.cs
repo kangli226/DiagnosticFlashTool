@@ -4,7 +4,10 @@ using DiagnosticFlashTool.Core.Firmware;
 
 namespace DiagnosticFlashTool.Core.Flashing;
 
-/// <summary>一次刷写流程执行所需的完整输入。</summary>
+/// <summary>表示一次执行 BOOT 刷写流程的请求。</summary>
+/// <remarks>
+/// 调用方提供已加载的流程与固件镜像。可覆盖默认 UDS 时序，并设置实时日志接收器。
+/// </remarks>
 public sealed record FlashExecutionRequest(
     BootConfig BootConfig,
     FirmwareSet FirmwareSet,

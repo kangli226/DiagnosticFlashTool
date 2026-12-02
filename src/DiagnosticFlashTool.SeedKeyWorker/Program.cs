@@ -5,6 +5,10 @@ using DiagnosticFlashTool.Infrastructure.Security;
 
 namespace DiagnosticFlashTool.SeedKeyWorker;
 
+/// <summary>承载供应商 Seed&amp;Key DLL 的独立调用入口。</summary>
+/// <remarks>
+/// 每次启动读取一行标准输入 JSON，并在标准输出写入一条结果。ECU-X 随附的 Worker 以 x86 进程运行。
+/// </remarks>
 internal static class Program
 {
     private static readonly JsonSerializerOptions JsonOptions = new()

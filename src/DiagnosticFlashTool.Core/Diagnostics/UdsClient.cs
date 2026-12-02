@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Core.Diagnostics;
 
+/// <summary>通过 ISO-TP 发送 UDS 请求并等待响应。</summary>
+/// <remarks>
+/// 初次响应按 P2 等待。收到 <c>0x78</c> 后按 P2* 等待后续响应，并遵守配置的总超时。
+/// </remarks>
 public sealed class UdsClient
 {
     private readonly IsoTpTransport _transport;

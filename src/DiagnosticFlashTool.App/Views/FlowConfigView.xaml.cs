@@ -16,6 +16,10 @@ using Point = System.Windows.Point;
 
 namespace DiagnosticFlashTool.App.Views;
 
+/// <summary>承载 BOOT 流程配置编辑。</summary>
+/// <remarks>
+/// 表格从拖动手柄开始拖放。放置后由视图模型调整步骤顺序，保存时写入 BOOT 的 <c>flow</c> 数组。
+/// </remarks>
 public partial class FlowConfigView : UserControl
 {
     private Point? _dragStartPoint;
@@ -223,6 +227,10 @@ public partial class FlowConfigView : UserControl
         };
     }
 
+    /// <summary>在流程表格中标出步骤的放置位置。</summary>
+    /// <remarks>
+    /// 装饰层随目标行绘制插入线。<c>InsertAfter</c> 决定使用该行的下边缘或上边缘。
+    /// </remarks>
     private sealed class DropIndicatorAdorner : Adorner
     {
         private readonly Pen _pen;

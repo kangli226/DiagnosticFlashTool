@@ -3,6 +3,10 @@ using Xunit;
 
 namespace DiagnosticFlashTool.Application.Tests;
 
+/// <summary>验证运行时变量在 UDS 参数中的展开。</summary>
+/// <remarks>
+/// 覆盖 16 位和 32 位的大小端编码，并检查缺少变量时会报告错误。
+/// </remarks>
 public sealed class RuntimeParameterExpanderTests
 {
     [Fact]

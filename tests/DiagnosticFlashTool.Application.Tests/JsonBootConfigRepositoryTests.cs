@@ -5,6 +5,10 @@ using Xunit;
 
 namespace DiagnosticFlashTool.Application.Tests;
 
+/// <summary>验证 BOOT 文件仓储的读写兼容性。</summary>
+/// <remarks>
+/// 覆盖旧版混合列表表示、新建文件保留模板字段，以及保存已有配置时只更新 <c>flow</c>。
+/// </remarks>
 public sealed class JsonBootConfigRepositoryTests : IDisposable
 {
     private readonly string _tempDirectory = Path.Combine(
@@ -79,7 +83,7 @@ public sealed class JsonBootConfigRepositoryTests : IDisposable
     }
 
     [Fact]
-    public void SaveSnapshot_CreatesIndependentCopyAndPreservesExtensionFields()
+    public void LoadAndSave_NewConfig_WritesEditedFlowAndPreservesTemplateFields()
     {
         var repository = CreateRepository();
         var sourcePath = Path.Combine(_tempDirectory, "template.json");
@@ -87,64 +91,28 @@ public sealed class JsonBootConfigRepositoryTests : IDisposable
             sourcePath,
             """
             {
-              // A snapshot accepts the same relaxed JSON syntax as normal BOOT loading.
+              // Older BOOT files can contain comments and trailing commas.
               "name": "template",
               "customRoot": { "version": 3 },
-              "flow": [{ "id": 1, "name": "step", "vendorOption": "keep" }],
+              "scripts": [{ "id": "script-1", "vendorOption": "keep" }],
+              "flow": [{ "id": 1, "name": "original" }],
             }
             """);
 
-        repository.SaveSnapshot("template.json", "project-a.json", "project-a");
+        var config = repository.Load("template.json");
+        config.Name = "project-a";
+        Assert.Single(config.Flow).Name = "edited";
+        repository.Save("project-a.json", config);
 
-        using var source = JsonDocument.Parse(
-            File.ReadAllText(sourcePath),
-            new JsonDocumentOptions
-            {
-                CommentHandling = JsonCommentHandling.Skip,
-                AllowTrailingCommas = true
-            });
-        using var snapshot = JsonDocument.Parse(File.ReadAllText(Path.Combine(_tempDirectory, "project-a.json")));
-
-        Assert.Equal("template", source.RootElement.GetProperty("name").GetString());
-        Assert.Equal("project-a", snapshot.RootElement.GetProperty("name").GetString());
-        Assert.Equal(3, snapshot.RootElement.GetProperty("customRoot").GetProperty("version").GetInt32());
-        Assert.Equal("keep", snapshot.RootElement.GetProperty("flow")[0].GetProperty("vendorOption").GetString());
-    }
-
-    [Fact]
-    public void SnapshotJson_DelayedSave_UsesContentCapturedAtCreation()
-    {
-        var repository = CreateRepository();
-        var sourcePath = Path.Combine(_tempDirectory, "template.json");
-        var targetPath = Path.Combine(_tempDirectory, "delayed.json");
-        File.WriteAllText(
-            sourcePath,
-            """
-            {
-              "name": "template",
-              "customRoot": { "version": 1 },
-              "flow": [{ "id": 1, "name": "captured" }]
-            }
-            """);
-
-        var snapshotJson = repository.CreateSnapshotJson("template.json", "delayed");
-        Assert.False(File.Exists(targetPath));
-
-        File.WriteAllText(
-            sourcePath,
-            """
-            {
-              "name": "template-changed",
-              "customRoot": { "version": 2 },
-              "flow": [{ "id": 1, "name": "changed" }]
-            }
-            """);
-        repository.SaveSnapshotJson("delayed.json", snapshotJson);
-
-        using var snapshot = JsonDocument.Parse(File.ReadAllText(targetPath));
-        Assert.Equal("delayed", snapshot.RootElement.GetProperty("name").GetString());
-        Assert.Equal(1, snapshot.RootElement.GetProperty("customRoot").GetProperty("version").GetInt32());
-        Assert.Equal("captured", snapshot.RootElement.GetProperty("flow")[0].GetProperty("name").GetString());
+        var template = repository.Load("template.json");
+        Assert.Equal("template", template.Name);
+        Assert.Equal("original", Assert.Single(template.Flow).Name);
+        using var saved = JsonDocument.Parse(File.ReadAllText(Path.Combine(_tempDirectory, "project-a.json")));
+        var root = saved.RootElement;
+        Assert.Equal("project-a", root.GetProperty("name").GetString());
+        Assert.Equal(3, root.GetProperty("customRoot").GetProperty("version").GetInt32());
+        Assert.Equal("keep", root.GetProperty("scripts")[0].GetProperty("vendorOption").GetString());
+        Assert.Equal("edited", root.GetProperty("flow")[0].GetProperty("name").GetString());
     }
 
     public void Dispose()

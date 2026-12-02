@@ -3,6 +3,10 @@ using DiagnosticFlashTool.Core.Flashing;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
+/// <summary>维护 BOOT 节点在流程编辑器中的草稿。</summary>
+/// <remarks>
+/// 应用模板时重新填充由模板控制的协议字段，并按模板用途决定是否保留已有的算法和块长。
+/// </remarks>
 public sealed class FlowStepEditorRow : ObservableObject
 {
     private int _id;

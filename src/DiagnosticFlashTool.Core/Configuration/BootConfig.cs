@@ -1,8 +1,12 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace DiagnosticFlashTool.Core.Configuration;
 
-/// <summary>一份 BOOT JSON 对应一条刷写流程。</summary>
+/// <summary>表示一份 BOOT 刷写流程配置。</summary>
+/// <remarks>
+/// 节点按 <c>flow</c> 数组顺序执行。配置模型保留旧版 <c>scripts</c> 和产品自定义字段。
+/// </remarks>
 public sealed class BootConfig
 {
     /// <summary>界面显示的配置名称。通用工具读取时，缺省使用文件名。</summary>
@@ -16,9 +20,16 @@ public sealed class BootConfig
     /// <summary>流程步骤列表，也是流程编辑器唯一会重写的字段。</summary>
     [JsonPropertyName("flow")]
     public List<FlashStepConfig> Flow { get; set; } = [];
+
+    /// <summary>从模板新建时随配置写入的产品自定义字段。</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 }
 
-/// <summary>旧 BOOT 文件中的内嵌脚本数据。独立的算法脚本存放在 Scripts 目录。</summary>
+/// <summary>表示旧 BOOT 文件中的内嵌脚本数据。</summary>
+/// <remarks>
+/// 模型保留脚本正文、参数名和产品自定义字段。独立算法脚本存放在 <c>Scripts</c> 目录。
+/// </remarks>
 public sealed class FlowScriptConfig
 {
     /// <summary>脚本标识。</summary>
@@ -44,9 +55,16 @@ public sealed class FlowScriptConfig
     /// <summary>脚本参数名列表。</summary>
     [JsonPropertyName("parameterNames")]
     public List<string> ParameterNames { get; set; } = [];
+
+    /// <summary>旧版内嵌脚本携带的产品自定义字段。</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 }
 
-/// <summary>刷写按 BOOT 文件的 flow 顺序执行，每个步骤指定一次固件下载或 UDS 请求。</summary>
+/// <summary>定义 BOOT 流程中的一个固件下载或 UDS 请求步骤。</summary>
+/// <remarks>
+/// 执行顺序取决于步骤在 <c>flow</c> 中的位置。内置节点以 <c>templateId</c> 标识所用模板。
+/// </remarks>
 public sealed class FlashStepConfig
 {
     /// <summary>内置节点模板的稳定标识；旧配置可由固定字段反向匹配模板。</summary>

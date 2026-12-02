@@ -2,7 +2,10 @@ using System.Text.Json.Serialization;
 
 namespace DiagnosticFlashTool.Core.Configuration;
 
-/// <summary>ECU 专用刷写工具随安装包提供的配置。用户修改保存在 <see cref="UserProductSettings"/> 中。</summary>
+/// <summary>描述随安装包发布的专用 ECU 配置。</summary>
+/// <remarks>
+/// 传输参数、时序、流程文件和固件槽位的默认值来自安装配置。用户修改保存在 <see cref="UserProductSettings"/> 中。
+/// </remarks>
 public sealed class EcuProductProfile
 {
     [JsonPropertyName("productId")]
@@ -30,6 +33,10 @@ public sealed class EcuProductProfile
     public List<ProductFirmwareSlotConfig> Firmware { get; set; } = [];
 }
 
+/// <summary>描述专用 ECU 的 CAN 连接和诊断寻址。</summary>
+/// <remarks>
+/// 请求与响应标识符在配置中使用文本表示。ISO-TP 流控的最小间隔按毫秒记录。
+/// </remarks>
 public sealed class ProductTransportConfig
 {
     [JsonPropertyName("bus")]
@@ -66,6 +73,10 @@ public sealed class ProductTransportConfig
     public int FlowControlStMinMs { get; set; } = 10;
 }
 
+/// <summary>定义专用 ECU 的 UDS 时序默认值。</summary>
+/// <remarks>
+/// 所有超时和周期以毫秒配置。创建会话时使用产品默认值及用户覆盖值生成运行时设置。
+/// </remarks>
 public sealed class ProductTimingConfig
 {
     [JsonPropertyName("p2ClientMs")]
@@ -84,6 +95,10 @@ public sealed class ProductTimingConfig
     public int PendingOverallTimeoutMs { get; set; } = 120_000;
 }
 
+/// <summary>定义专用 ECU 的安全访问提供程序。</summary>
+/// <remarks>
+/// 使用供应商 DLL 时，入口函数、调用约定和 Worker 路径可由产品配置提供默认值。
+/// </remarks>
 public sealed class ProductSecurityConfig
 {
     [JsonPropertyName("provider")]
@@ -111,6 +126,10 @@ public sealed class ProductSecurityConfig
     public string WorkerFile { get; set; } = "DiagnosticFlashTool.SeedKeyWorker.exe";
 }
 
+/// <summary>定义专用工具的一项固件输入。</summary>
+/// <remarks>
+/// 槽位指定镜像类型和是否必选。加载 BIN 文件时可使用槽位配置的备用装载地址。
+/// </remarks>
 public sealed class ProductFirmwareSlotConfig
 {
     [JsonPropertyName("id")]
@@ -129,6 +148,10 @@ public sealed class ProductFirmwareSlotConfig
     public string? FallbackAddress { get; set; }
 }
 
+/// <summary>记录专用工具的用户运行设置。</summary>
+/// <remarks>
+/// 可空字段提供设备、固件、安全访问和时序的用户覆盖值。缺省时由产品配置提供相应默认值。
+/// </remarks>
 public sealed class UserProductSettings
 {
     [JsonPropertyName("deviceType")]

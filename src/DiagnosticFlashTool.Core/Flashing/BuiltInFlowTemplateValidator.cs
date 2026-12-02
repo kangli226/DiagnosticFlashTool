@@ -2,7 +2,10 @@ using DiagnosticFlashTool.Core.Configuration;
 
 namespace DiagnosticFlashTool.Core.Flashing;
 
-/// <summary>校验通用主程序的流程只能由受支持的内置节点模板组成。</summary>
+/// <summary>检查通用工具的 BOOT 流程是否符合内置模板约束。</summary>
+/// <remarks>
+/// 显式指定模板 ID 后仍须校验固定字段。旧步骤缺少 ID 时可根据固定字段推断模板。
+/// </remarks>
 public static class BuiltInFlowTemplateValidator
 {
     public static IReadOnlyList<FlashFlowIssue> Validate(BootConfig bootConfig)

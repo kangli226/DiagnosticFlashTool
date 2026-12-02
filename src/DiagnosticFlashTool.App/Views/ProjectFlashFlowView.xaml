@@ -1,28 +1,113 @@
 <UserControl x:Class="DiagnosticFlashTool.App.Views.ProjectFlashFlowView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
+             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
+             xmlns:vm="clr-namespace:DiagnosticFlashTool.App.ViewModels">
     <Grid Style="{StaticResource PageRootGridStyle}">
-        <controls:HeaderedCard Header="流程节点" Style="{StaticResource HeaderedCard.Data}">
-            <controls:HeaderedCard.Actions>
-                <TextBlock Text="{Binding FlowConfigFileDisplay}"
-                           ToolTip="{Binding FlowConfigFilePath}"
-                           MaxWidth="320"
-                           Style="{StaticResource MonoAssistTextStyle}" />
-            </controls:HeaderedCard.Actions>
+        <Grid.RowDefinitions>
+            <RowDefinition Style="{StaticResource PageHeaderRowStyle}" />
+            <RowDefinition Style="{StaticResource PageHeaderGapRowStyle}" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
+        <controls:PageHeader Style="{StaticResource PageHeader.Standard}"
+                             BadgeText="{Binding ProjectFlashHeaderText}"
+                             ToolTip="{Binding FlowConfigFilePath}">
+            <controls:PageHeader.Actions>
+                <StackPanel Orientation="Horizontal">
+                    <Button Command="{Binding OpenActiveProjectConfigCommand}"
+                            Visibility="{Binding IsSystemAdministrator, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            Style="{StaticResource Button.Normal}">
+                        <TextBlock Text="项目配置" Style="{StaticResource Button.IconLabel}" />
+                    </Button>
+                    <Button Command="{Binding OpenActiveProjectFlowConfigCommand}"
+                            Visibility="{Binding IsSystemAdministrator, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            Style="{StaticResource Button.Normal}">
+                        <TextBlock Text="流程配置" Style="{StaticResource Button.IconLabel}" />
+                    </Button>
+                    <Button Command="{Binding OpenProjectFirmwareFlashCommand}"
+                            Style="{StaticResource Button.Normal}">
+                        <TextBlock Text="返回固件刷写" Style="{StaticResource Button.IconLabel}" />
+                    </Button>
+                </StackPanel>
+            </controls:PageHeader.Actions>
+        </controls:PageHeader>
+
+        <controls:HeaderedCard Grid.Row="2"
+                               Header="通信参数"
+                               Visibility="{Binding HasSelectedProject, Converter={StaticResource BooleanToVisibilityConverter}}"
+                               Style="{StaticResource HeaderedCard.Form}">
+            <controls:HeaderedCard.Actions>
+                <TextBlock Text="{Binding ProjectFlashBusText}" Style="{StaticResource MonoAssistTextStyle}" />
+            </controls:HeaderedCard.Actions>
+            <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}">
+                <HeaderedContentControl Header="物理请求 ID" Style="{StaticResource FormFieldRowStyle}">
+                    <TextBlock Text="{Binding SelectedProject.PhysicalRequestId, Mode=OneWay}"
+                               Style="{StaticResource MonoAssistTextStyle}" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Header="功能请求 ID" Style="{StaticResource FormFieldRowStyle}">
+                    <TextBlock Text="{Binding SelectedProject.FunctionalRequestId, Mode=OneWay}"
+                               Style="{StaticResource MonoAssistTextStyle}" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Header="响应 ID" Style="{StaticResource FormFieldRowStyle}">
+                    <TextBlock Text="{Binding SelectedProject.ResponseAddressId, Mode=OneWay}"
+                               Style="{StaticResource MonoAssistTextStyle}" />
+                </HeaderedContentControl>
+            </controls:CardContentPanel>
+        </controls:HeaderedCard>
+
+        <Border Grid.Row="4"
+                Margin="{StaticResource PageCardBottomGap}"
+                Visibility="{Binding HasProjectFlashConfigurationError, Converter={StaticResource BooleanToVisibilityConverter}}"
+                Style="{StaticResource Card.Compact}">
+            <Grid Style="{StaticResource Card.ContentRow}">
+                <ScrollViewer MaxHeight="120"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock Text="{Binding ProjectFlashConfigurationError}"
+                               Tag="{x:Static vm:DiagnosticStatusKind.Error}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"
+                               Style="{StaticResource StatusValueTextStyle}" />
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <controls:HeaderedCard Grid.Row="5" Header="流程节点" Style="{StaticResource HeaderedCard.Data}">
             <Grid>
                 <DataGrid ItemsSource="{Binding ProjectFlowSteps}"
                           AutomationProperties.Name="刷写流程"
+                          RowStyle="{StaticResource DataGrid.RowRunning}"
                           IsReadOnly="True"
                           CanUserSortColumns="False"
                           CanUserReorderColumns="False"
+                          ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                           ScrollViewer.VerticalScrollBarVisibility="Hidden">
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="服务名称" Width="2*" MinWidth="160">
+                        <DataGridTextColumn Header="顺序"
+                                            Binding="{Binding Sequence, Mode=OneWay}"
+                                            Width="56"
+                                            ElementStyle="{StaticResource DataGrid.MonoCellText}" />
+                        <DataGridTemplateColumn Header="步骤" Width="2*" MinWidth="148">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding ServiceName, Mode=OneWay}"
+                                    <TextBlock Text="{Binding Description}"
+                                               ToolTip="{Binding Description}"
+                                               Style="{StaticResource DataGrid.CellText}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="使用固件"
+                                            Binding="{Binding FirmwareText, Mode=OneWay}"
+                                            Width="104"
+                                            ElementStyle="{StaticResource DataGrid.CellText}" />
+                        <DataGridTemplateColumn Header="服务名称" Width="1.5*" MinWidth="152">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding ServiceName}"
                                                ToolTip="{Binding ServiceName}"
                                                Style="{StaticResource DataGrid.CellText}" />
                                 </DataTemplate>
@@ -30,14 +115,17 @@
                         </DataGridTemplateColumn>
                         <DataGridTextColumn Header="子服务"
                                             Binding="{Binding SubService, Mode=OneWay}"
-                                            Width="96"
+                                            Width="80"
                                             ElementStyle="{StaticResource DataGrid.MonoCellText}" />
-                        <DataGridTemplateColumn Header="服务介绍" Width="3*" MinWidth="180">
+                        <DataGridTemplateColumn Header="本次状态" Width="84">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Description, Mode=OneWay}"
-                                               ToolTip="{Binding Description}"
-                                               Style="{StaticResource DataGrid.CellText}" />
+                                    <TextBlock Text="{Binding StatusText}"
+                                               Tag="{Binding StatusKind}"
+                                               ToolTip="{Binding ResultDetail}"
+                                               Margin="{Binding Padding, RelativeSource={RelativeSource AncestorType=DataGridCell}}"
+                                               VerticalAlignment="Center"
+                                               Style="{StaticResource StatusValueTextStyle}" />
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>

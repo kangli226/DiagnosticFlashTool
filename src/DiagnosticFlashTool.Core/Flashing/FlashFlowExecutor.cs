@@ -6,6 +6,11 @@ using DiagnosticFlashTool.Core.Util;
 
 namespace DiagnosticFlashTool.Core.Flashing;
 
+/// <summary>执行 BOOT 刷写流程。</summary>
+/// <remarks>
+/// 按 <c>flow</c> 顺序执行 UDS 请求和固件下载，当前步骤成功后才推进。
+/// 下载进度按传输字节计算。失败或取消时尽力将活动诊断会话恢复到默认会话。
+/// </remarks>
 public sealed class FlashFlowExecutor : IFlashFlowExecutor
 {
     /// <summary>
@@ -106,15 +111,20 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
                 var stepWeight = weights[index];
                 var stepBaseWeight = completedWeight;
 
-                void ReportStepProgress(int percentWithinStep, string message)
+                int CalculateOverallProgress(int percentWithinStep)
                 {
                     var normalized = Math.Clamp(percentWithinStep, 0, 100) / 100.0;
                     var completed = stepBaseWeight + (stepWeight * normalized);
                     var overall = totalWeight > 0 ? completed / totalWeight : 0;
-                    progress?.Report(new FlashProgress(
-                        Math.Clamp((int)Math.Round(overall * 100), 0, 100),
-                        message,
-                        step.Id));
+                    return Math.Clamp((int)Math.Round(overall * 100), 0, 100);
+                }
+
+                void ReportStepProgress(int percentWithinStep, string message)
+                {
+                    progress?.Report(new FlashProgress(CalculateOverallProgress(percentWithinStep), message, step.Id)
+                    {
+                        StepIndex = index
+                    });
                 }
 
                 ReportStepProgress(0, $"步骤 {step.Id}：{step.Name}");
@@ -155,7 +165,11 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
                         break;
                 }
 
-                ReportStepProgress(100, $"步骤 {step.Id} 已完成：{step.Name}");
+                progress?.Report(new FlashProgress(CalculateOverallProgress(100), $"步骤 {step.Id} 已完成：{step.Name}", step.Id)
+                {
+                    StepIndex = index,
+                    IsStepComplete = true
+                });
                 completedWeight += stepWeight;
                 context.WriteLog($"步骤 {step.Id} 已完成：{step.Name}");
             }

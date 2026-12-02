@@ -3,6 +3,10 @@ using Xunit;
 
 namespace DiagnosticFlashTool.Application.Tests;
 
+/// <summary>验证诊断会话时序解析与配置校验。</summary>
+/// <remarks>
+/// 检查 P2、P2* 编码单位的换算，以及 Tester Present 周期必须小于已配置的 S3 上限。
+/// </remarks>
 public sealed class UdsSessionTimingTests
 {
     [Fact]

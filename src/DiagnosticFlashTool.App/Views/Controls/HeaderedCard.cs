@@ -3,6 +3,10 @@ using System.Windows.Controls;
 
 namespace DiagnosticFlashTool.App.Views.Controls;
 
+/// <summary>为页面提供带标题和操作区的卡片容器。</summary>
+/// <remarks>
+/// 正文区域通过 <c>BodyPadding</c> 控制内边距，标题区可单独指定高度、间距和分隔线。
+/// </remarks>
 public sealed class HeaderedCard : HeaderedContentControl
 {
     public static readonly DependencyProperty ActionsProperty = DependencyProperty.Register(

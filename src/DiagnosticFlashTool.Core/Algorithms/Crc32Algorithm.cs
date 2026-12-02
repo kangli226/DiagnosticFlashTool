@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Core.Algorithms;
 
+/// <summary>实现 CRC-32/ISO-HDLC 校验。</summary>
+/// <remarks>
+/// 下载节点可通过配置值 <c>CRC32</c> 选择该算法。校验值的有效宽度为 32 位。
+/// </remarks>
 public sealed class Crc32Algorithm : ICrcAlgorithm
 {
     public const string AlgorithmName = "CRC32";

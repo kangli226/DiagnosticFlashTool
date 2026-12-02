@@ -9,6 +9,10 @@ using Xunit;
 
 namespace DiagnosticFlashTool.App.Tests;
 
+/// <summary>验证通用工具的工作区导航与状态联动。</summary>
+/// <remarks>
+/// 使用临时配置目录创建不同项目，覆盖角色切换、编辑上下文以及关联固件的 Mock 刷写。
+/// </remarks>
 public sealed class WorkspaceNavigationTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "DiagnosticFlashTool.App.Tests", Guid.NewGuid().ToString("N"));
@@ -158,13 +162,14 @@ public sealed class WorkspaceNavigationTests : IDisposable
         Assert.Equal(7, _viewModel.SelectedShellIndex);
         Assert.Empty(_viewModel.ProjectFlowNotice);
         Assert.Equal(
-            new ProjectFlowStep[]
+            new[]
             {
-                new("0x22", "—", "读取软件版本"),
-                new("下载流程", "—", "应用下载"),
-                new("会话控制（0x10）", "0x03", "进入扩展诊断会话")
+                (1, "0x22", "—", "读取软件版本", "—"),
+                (2, "下载流程", "—", "应用下载", "应用固件"),
+                (3, "会话控制（0x10）", "0x03", "进入扩展诊断会话", "—")
             },
-            _viewModel.ProjectFlowSteps);
+            _viewModel.ProjectFlowSteps.Select(step =>
+                (step.Sequence, step.ServiceName, step.SubService, step.Description, step.FirmwareText)));
 
         Assert.False(_viewModel.SaveFlowCommand.CanExecute(null));
         Assert.False(_viewModel.AddFlowStepCommand.CanExecute(null));
@@ -411,6 +416,38 @@ public sealed class WorkspaceNavigationTests : IDisposable
     }
 
     [Fact]
+    public void NewProjectFlow_FromTemplate_SavesLoadedFieldsAndEditedFlow()
+    {
+        var templatePath = Path.Combine(_paths.BootConfigDirectory, "standalone.json");
+        var targetPath = Path.Combine(_paths.BootConfigDirectory, "模板项目.json");
+        var template = JsonNode.Parse(File.ReadAllText(templatePath))!;
+        var sessionStep = BuiltInFlowStepTemplateCatalog.FindById("session.extended")!.CreateStep(1);
+        template["flow"] = JsonSerializer.SerializeToNode(new[] { sessionStep });
+        template["vendorData"] = JsonValue.Create("产品设置");
+        File.WriteAllText(templatePath, template.ToJsonString());
+
+        _viewModel.SelectedUserRole = "系统管理员";
+        _viewModel.NavigateToUdsPage(4);
+        _viewModel.NewFlowCommand.Execute(null);
+        _viewModel.NewFlowProjectName = "模板项目";
+        _viewModel.CreateFlowProjectFromTemplate = true;
+        _viewModel.SelectedFlowProjectTemplate = "standalone.json";
+        _viewModel.ConfirmNewFlowProjectCommand.Execute(null);
+
+        Assert.False(File.Exists(targetPath));
+        File.Delete(templatePath);
+        Assert.Single(_viewModel.FlowRows).TesterPresentIntervalMs = "1500";
+        _viewModel.SaveFlowCommand.Execute(null);
+
+        Assert.Equal(DiagnosticStatusKind.Success, _viewModel.StatusKind);
+        using var saved = JsonDocument.Parse(File.ReadAllText(targetPath));
+        var root = saved.RootElement;
+        Assert.Equal("模板项目", root.GetProperty("name").GetString());
+        Assert.Equal("产品设置", root.GetProperty("vendorData").GetString());
+        Assert.Equal("1500", root.GetProperty("flow")[0].GetProperty("testerPresentIntervalMs").GetString());
+    }
+
+    [Fact]
     public async Task UdsProjectFlash_UsesProjectAddressesAndFirmwareWithMock()
     {
         var sessionStep = BuiltInFlowStepTemplateCatalog.FindById("session.extended")!.CreateStep(1);
@@ -432,15 +469,66 @@ public sealed class WorkspaceNavigationTests : IDisposable
         _viewModel.ConnectCommand.Execute(null);
         await WaitUntilAsync(() => !_viewModel.ConnectCommand.IsRunning);
         Assert.True(_viewModel.IsConnected, _viewModel.StatusText);
+        await WaitUntilAsync(() => _viewModel.StartFlashCommand.CanExecute(null));
         _viewModel.StartFlashCommand.Execute(null);
         await WaitUntilAsync(() => !_viewModel.StartFlashCommand.IsRunning);
 
         Assert.Equal(DiagnosticStatusKind.Success, _viewModel.DownloadStatusKind);
         Assert.Equal(100, _viewModel.Progress);
+        Assert.True(_viewModel.NavigateToProjectPage(project, 7));
+        Assert.All(_viewModel.ProjectFlowSteps, step => Assert.Equal(DiagnosticStatusKind.Success, step.StatusKind));
+        Assert.Equal(applicationPath, Assert.Single(_viewModel.ProjectFirmwareFiles).FilePath);
         Assert.Contains(_viewModel.Frames, frame => frame.IdText == "0x00000710");
         Assert.Contains(_viewModel.Frames, frame => frame.IdText == "0x00000718");
         Assert.Contains(_viewModel.DownloadInfoEntries, entry => entry.Message.Contains("刷写完成"));
         Assert.Contains(_viewModel.LogEntries, entry => entry.Message.Contains("刷写完成") && entry.ProjectName == project.ProjectName);
+    }
+
+    [Fact]
+    public async Task ProjectFlash_RejectsInvalidFirmwareAndChangesToThePreviewedFlow()
+    {
+        var repository = new JsonBootConfigRepository(_paths);
+        var downloadStep = BuiltInFlowStepTemplateCatalog.FindById("download.application")!.CreateStep(1);
+        repository.Save("first.json", new BootConfig { Flow = [downloadStep] });
+        _viewModel.RefreshProjectsCommand.Execute(null);
+        _viewModel.SelectedDeviceType = "Mock";
+        _viewModel.ConnectCommand.Execute(null);
+        await WaitUntilAsync(() => !_viewModel.ConnectCommand.IsRunning);
+        Assert.True(_viewModel.IsConnected);
+
+        Assert.Equal(DiagnosticStatusKind.Warning, Assert.Single(_viewModel.ProjectFirmwareFiles).StatusKind);
+        Assert.False(_viewModel.StartFlashCommand.CanExecute(null));
+
+        var path = Path.Combine(_directory, "application.bin");
+        await File.WriteAllBytesAsync(path, []);
+        _viewModel.ApplicationFilePath = path;
+        await WaitUntilAsync(() => Assert.Single(_viewModel.ProjectFirmwareFiles).StatusKind == DiagnosticStatusKind.Error);
+        Assert.False(_viewModel.StartFlashCommand.CanExecute(null));
+
+        await File.WriteAllBytesAsync(path, [1, 2, 3, 4]);
+        _viewModel.ApplicationFilePath = path;
+        await WaitUntilAsync(() => _viewModel.StartFlashCommand.CanExecute(null));
+
+        File.Delete(path);
+        _viewModel.StartFlashCommand.Execute(null);
+        await WaitUntilAsync(() => !_viewModel.StartFlashCommand.IsRunning);
+        Assert.Equal(DiagnosticStatusKind.Error, Assert.Single(_viewModel.ProjectFirmwareFiles).StatusKind);
+        Assert.Contains("文件不存在", _viewModel.ProjectFlashDetailText);
+        Assert.Empty(_viewModel.Frames);
+
+        await File.WriteAllBytesAsync(path, [1, 2, 3, 4]);
+        _viewModel.ApplicationFilePath = path;
+        await WaitUntilAsync(() => _viewModel.StartFlashCommand.CanExecute(null));
+        var addedStep = BuiltInFlowStepTemplateCatalog.FindById("reset.hard")!.CreateStep(2);
+        repository.Save("first.json", new BootConfig { Flow = [downloadStep, addedStep] });
+
+        _viewModel.StartFlashCommand.Execute(null);
+        await WaitUntilAsync(() => !_viewModel.StartFlashCommand.IsRunning);
+
+        Assert.Equal(DiagnosticStatusKind.Error, _viewModel.DownloadStatusKind);
+        Assert.Contains("BOOT 流程文件已更新", _viewModel.ProjectFlashDetailText);
+        Assert.Empty(_viewModel.Frames);
+        Assert.False(Assert.Single(_viewModel.ProjectFlowSteps).IsExecuting);
     }
 
     [Fact]

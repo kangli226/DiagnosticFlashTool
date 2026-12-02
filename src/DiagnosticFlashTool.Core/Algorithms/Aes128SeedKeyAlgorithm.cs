@@ -2,6 +2,10 @@ using System.Security.Cryptography;
 
 namespace DiagnosticFlashTool.Core.Algorithms;
 
+/// <summary>为 BOOT 流程提供内置 AES128_OneFunc 算法。</summary>
+/// <remarks>
+/// 输入 seed 的长度须为 16 字节的非零倍数。计算开始前检查取消请求。
+/// </remarks>
 public sealed class Aes128SeedKeyAlgorithm : ISeedKeyAlgorithm
 {
     public const string AlgorithmName = "AES128_OneFunc";

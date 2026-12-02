@@ -2,9 +2,10 @@ using System.Windows;
 
 namespace DiagnosticFlashTool.App.Views.Controls;
 
-/// <summary>
-/// 为官方 Fluent 按钮模板提供可按业务状态切换的局部画刷资源。
-/// </summary>
+/// <summary>为 Fluent 按钮提供业务状态对应的局部画刷。</summary>
+/// <remarks>
+/// 设置 <c>StateResources</c> 时在该按钮内合并资源字典。切换状态后会替换之前应用的字典。
+/// </remarks>
 public static class FluentButtonAssist
 {
     public static readonly DependencyProperty StateResourcesProperty = DependencyProperty.RegisterAttached(

@@ -4,9 +4,10 @@ using System.Windows.Input;
 
 namespace DiagnosticFlashTool.App.Views.Controls;
 
-/// <summary>
-/// 将路径的主要打开操作与更改路径操作组合到一个分裂按钮中。
-/// </summary>
+/// <summary>将打开路径和更改路径合并为一个分裂按钮。</summary>
+/// <remarks>
+/// 主按钮绑定 <c>PrimaryCommand</c>。下拉菜单使用 <c>ChangeCommand</c>，容器可分别设置两处文案。
+/// </remarks>
 public partial class PathActionSplitButton : UserControl
 {
     public static readonly DependencyProperty PrimaryCommandProperty = DependencyProperty.Register(

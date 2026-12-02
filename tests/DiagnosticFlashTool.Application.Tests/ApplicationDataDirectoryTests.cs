@@ -4,6 +4,10 @@ using Xunit;
 
 namespace DiagnosticFlashTool.Application.Tests;
 
+/// <summary>验证运行数据根目录的切换与恢复。</summary>
+/// <remarks>
+/// 在临时目录中覆盖路径切换、独立配置覆盖和无效入口回退，并模拟重启后从固定位置恢复。
+/// </remarks>
 public sealed class ApplicationDataDirectoryTests : IDisposable
 {
     private readonly string _temporaryDirectory = Path.Combine(

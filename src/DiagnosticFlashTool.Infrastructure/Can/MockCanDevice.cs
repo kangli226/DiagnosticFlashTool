@@ -3,6 +3,10 @@ using DiagnosticFlashTool.Core.Diagnostics;
 
 namespace DiagnosticFlashTool.Infrastructure.Can;
 
+/// <summary>为离线验证模拟 CAN 与 ECU 交互。</summary>
+/// <remarks>
+/// 通过 <c>ConfigureTransport</c> 设置当前会话的响应标识符、通道与帧格式，使模拟应答与配置匹配。
+/// </remarks>
 public sealed class MockCanDevice : ICanDevice
 {
     private readonly object _sync = new();

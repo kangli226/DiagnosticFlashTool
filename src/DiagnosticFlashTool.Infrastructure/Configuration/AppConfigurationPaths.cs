@@ -1,5 +1,9 @@
 namespace DiagnosticFlashTool.Infrastructure.Configuration;
 
+/// <summary>统一计算安装资源和运行配置路径。</summary>
+/// <remarks>
+/// <c>settings.json</c> 和默认配置随当前数据根目录定位。显式指定的项目文件或 BOOT 目录优先。
+/// </remarks>
 public sealed class AppConfigurationPaths
 {
     private const string ResourcesDirectoryName = "resources";
