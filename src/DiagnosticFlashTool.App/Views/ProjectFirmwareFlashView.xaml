@@ -1,28 +1,25 @@
 <UserControl x:Class="DiagnosticFlashTool.App.Views.ProjectFirmwareFlashView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
+             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
+             xmlns:vm="clr-namespace:DiagnosticFlashTool.App.ViewModels">
+    <UserControl.Resources>
+        <Thickness x:Key="DownloadStageSpacing">4,0</Thickness>
+        <Thickness x:Key="DownloadStagePadding">8,5</Thickness>
+    </UserControl.Resources>
+
     <Grid Style="{StaticResource PageRootGridStyle}">
         <Grid.RowDefinitions>
-            <RowDefinition Style="{StaticResource PageHeaderRowStyle}" />
-            <RowDefinition Style="{StaticResource PageHeaderGapRowStyle}" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
             <RowDefinition Height="Auto" />
             <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <controls:PageHeader Style="{StaticResource PageHeader.Standard}"
-                             BadgeText="{Binding ProjectFlashHeaderText}"
-                             ToolTip="{Binding FlowConfigFilePath}">
-            <controls:PageHeader.Actions>
-                <Button Command="{Binding OpenProjectFlashFlowCommand}"
-                        Style="{StaticResource Button.Normal}">
-                    <TextBlock Text="查看刷写流程" Style="{StaticResource Button.IconLabel}" />
-                </Button>
-            </controls:PageHeader.Actions>
-        </controls:PageHeader>
-
-        <Border Grid.Row="2" Style="{StaticResource Card.Compact}">
+        <Border Style="{StaticResource Card.Compact}">
             <Grid Style="{StaticResource Card.ContentRow}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -30,18 +27,16 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Border Tag="{Binding DeviceStatusKind}"
+                <Border Tag="{Binding Session.DeviceStatusKind}"
                         VerticalAlignment="Center"
                         Style="{StaticResource StatusBadgeBorderStyle}">
                     <StackPanel Style="{StaticResource Button.InlineContent}">
                         <controls:FluentIcon Kind="PowerPlugOutline"
-                                             Tag="{Binding DeviceStatusKind}"
+                                             Tag="{Binding Session.DeviceStatusKind}"
                                              Style="{StaticResource StatusCardIconStyle}" />
-                        <TextBlock Text="{Binding DeviceStatusText}" Style="{StaticResource StatusBadgeTextStyle}" />
+                        <TextBlock Text="{Binding Session.DeviceStatusText}" Style="{StaticResource StatusBadgeTextStyle}" />
                     </StackPanel>
                 </Border>
 
@@ -50,109 +45,213 @@
                            Style="{StaticResource MonoAssistTextStyle}">
                     <TextBlock.Text>
                         <MultiBinding StringFormat="{}{0} · 通道 {1} · {2} · {3}">
-                            <Binding Path="ConnectedDeviceText" />
-                            <Binding Path="SelectedCanChannel" />
-                            <Binding Path="ProtocolStatusText" />
-                            <Binding Path="BaudRateStatusText" />
+                            <Binding Path="Session.ConnectedDeviceText" />
+                            <Binding Path="Workspace.SelectedCanChannel" />
+                            <Binding Path="Session.ProtocolStatusText" />
+                            <Binding Path="Session.BaudRateStatusText" />
                         </MultiBinding>
                     </TextBlock.Text>
                 </TextBlock>
 
-                <Button Grid.Column="4"
-                        Command="{Binding ToggleConnectionCommand}"
-                        Tag="{Binding IsConnected}"
-                        Style="{StaticResource Button.Normal}"
-                        ToolTip="连接或断开当前 CAN 适配器">
-                    <StackPanel Style="{StaticResource Button.InlineContent}">
-                        <controls:FluentIcon Kind="PowerPlugOutline" Style="{StaticResource Button.Glyph.Current}" />
-                        <TextBlock Text="{Binding ConnectionActionText}" Style="{StaticResource Button.IconLabel}" />
-                    </StackPanel>
-                </Button>
-                <Button Grid.Column="5"
-                        Command="{Binding StartFlashCommand}"
-                        Style="{StaticResource Button.Normal}"
-                        ToolTip="{Binding ProjectFlashStartHint}"
-                        ToolTipService.ShowOnDisabled="True">
-                    <StackPanel Style="{StaticResource Button.InlineContent}">
-                        <controls:FluentIcon Kind="CloudDownloadOutline" Style="{StaticResource Button.Glyph.Current}" />
-                        <TextBlock Text="开始刷写" Style="{StaticResource Button.IconLabel}" />
-                    </StackPanel>
-                </Button>
-                <Button Grid.Column="6"
-                        Command="{Binding CancelFlashCommand}"
-                        Style="{StaticResource Button.Danger}"
-                        ToolTip="请求停止当前刷写">
-                    <StackPanel Style="{StaticResource Button.InlineContent}">
-                        <controls:FluentIcon Kind="CloseCircleOutline" Style="{StaticResource Button.Glyph.Current}" />
-                        <TextBlock Text="停止" Style="{StaticResource Button.IconLabel}" />
-                    </StackPanel>
-                </Button>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Command="{Binding NavigateToCanAdapterSettingsCommand}"
+                            Style="{StaticResource Button.Normal}"
+                            ToolTip="在系统设置中选择 CAN 设备和通道">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Kind="CogOutline" Style="{StaticResource Button.Glyph.Current}" />
+                            <TextBlock Text="适配器设置" Style="{StaticResource Button.IconLabel}" />
+                        </StackPanel>
+                    </Button>
+                    <controls:CanConnectionButton DataContext="{Binding Session}" />
+                </StackPanel>
             </Grid>
         </Border>
 
-        <ScrollViewer Grid.Row="4"
-                      VerticalScrollBarVisibility="Hidden"
-                      HorizontalScrollBarVisibility="Disabled">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <controls:ProjectFlashConfiguration />
+        <controls:HeaderedCard Grid.Row="2"
+                               HeaderTemplate="{x:Null}"
+                               Style="{StaticResource HeaderedCard.Panel}">
+            <controls:HeaderedCard.Header>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="刷写任务队列总览" Style="{StaticResource CardHeaderTextStyle}" />
+                    <Border Grid.Column="2"
+                            Tag="{Binding Session.ProjectFlashQueueStatusKind}"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource StatusBadgeBorderStyle}">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Kind="FlashOutline"
+                                                 Tag="{Binding Session.ProjectFlashQueueStatusKind}"
+                                                 Style="{StaticResource StatusCardIconStyle}" />
+                            <TextBlock Text="{Binding Session.ProjectFlashQueueStatusText}" Style="{StaticResource StatusBadgeTextStyle}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </controls:HeaderedCard.Header>
+            <controls:HeaderedCard.Actions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Command="{Binding Session.StartFlashCommand}"
+                            Style="{StaticResource Button.Normal}"
+                            ToolTip="{Binding Session.ProjectFlashStartHint}"
+                            ToolTipService.ShowOnDisabled="True">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Kind="CloudDownloadOutline" Style="{StaticResource Button.Glyph.Current}" />
+                            <TextBlock Text="开始刷写" Style="{StaticResource Button.IconLabel}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding Session.CancelFlashCommand}"
+                            Style="{StaticResource Button.Danger}"
+                            ToolTip="请求停止当前刷写">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Kind="CloseCircleOutline" Style="{StaticResource Button.Glyph.Current}" />
+                            <TextBlock Text="停止刷写" Style="{StaticResource Button.IconLabel}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </controls:HeaderedCard.Actions>
 
-                <controls:HeaderedCard Grid.Row="2"
-                                       Header="刷写进度"
-                                       Style="{StaticResource HeaderedCard.Panel}">
-                    <controls:HeaderedCard.Actions>
-                        <Button Command="{Binding NavigateToSystemLogCommand}"
+            <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                        <ColumnDefinition Width="92" />
+                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                        <ColumnDefinition Width="96" />
+                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                        <ColumnDefinition Width="64" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Session.ProjectFlashDetailText}"
+                               ToolTip="{Binding Session.ProjectFlashDetailText}"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               Style="{StaticResource HintTextStyle}" />
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="用时" HorizontalAlignment="Center" Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="{Binding Session.FlashDurationText}"
+                                   FontFamily="{StaticResource Font.Mono}"
+                                   Style="{StaticResource ProgressValueTextStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="已完成固件包" HorizontalAlignment="Center" Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="{Binding Session.ProjectFlashPackageProgressText}"
+                                   FontFamily="{StaticResource Font.Mono}"
+                                   Foreground="{StaticResource StatusSuccessBrush}"
+                                   Style="{StaticResource ProgressValueTextStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="总进度" HorizontalAlignment="Center" Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="{Binding Session.ProgressText}"
+                                   FontFamily="{StaticResource Font.Mono}"
+                                   Style="{StaticResource ProgressValueTextStyle}" />
+                    </StackPanel>
+                </Grid>
+
+                <ProgressBar Minimum="0" Maximum="100"
+                             Value="{Binding Session.Progress, Mode=OneWay}"
+                             Tag="{Binding Session.DownloadStatusKind}"
+                             AutomationProperties.Name="刷写总进度">
+                    <ProgressBar.Style>
+                        <Style TargetType="ProgressBar" BasedOn="{StaticResource SoftProgressBarStyle}">
+                            <Style.Triggers>
+                                <Trigger Property="Tag" Value="{x:Static vm:DiagnosticStatusKind.Success}">
+                                    <Setter Property="Foreground" Value="{StaticResource StatusSuccessBrush}" />
+                                </Trigger>
+                                <Trigger Property="Tag" Value="{x:Static vm:DiagnosticStatusKind.Error}">
+                                    <Setter Property="Foreground" Value="{StaticResource StatusErrorBrush}" />
+                                </Trigger>
+                                <Trigger Property="Tag" Value="{x:Static vm:DiagnosticStatusKind.Warning}">
+                                    <Setter Property="Foreground" Value="{StaticResource StatusWarningBrush}" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ProgressBar.Style>
+                </ProgressBar>
+
+                <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0"
+                        Visibility="{Binding Workspace.HasSelectedProject, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Command="{Binding OpenProjectFlashFlowCommand}"
                                 Style="{StaticResource Button.Normal}">
-                            <TextBlock Text="查看日志" Style="{StaticResource Button.IconLabel}" />
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="ArrowRight" Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="查看刷写流程" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
                         </Button>
-                    </controls:HeaderedCard.Actions>
-                    <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
-                                <ColumnDefinition Width="52" />
-                            </Grid.ColumnDefinitions>
-                            <ProgressBar Minimum="0"
-                                         Maximum="100"
-                                         Value="{Binding Progress, Mode=OneWay}"
-                                         AutomationProperties.Name="刷写进度"
-                                         Style="{StaticResource SoftProgressBarStyle}" />
-                            <TextBlock Grid.Column="2"
-                                       Text="{Binding ProgressText}"
-                                       Style="{StaticResource ProgressValueTextStyle}" />
-                        </Grid>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Tag="{Binding DownloadStatusKind}"
-                                    VerticalAlignment="Center"
-                                    Style="{StaticResource StatusBadgeBorderStyle}">
-                                <StackPanel Style="{StaticResource Button.InlineContent}">
-                                    <controls:FluentIcon Kind="FlashOutline"
-                                                         Tag="{Binding DownloadStatusKind}"
-                                                         Style="{StaticResource StatusCardIconStyle}" />
-                                    <TextBlock Text="{Binding DownloadStatusText}"
-                                               Style="{StaticResource StatusBadgeTextStyle}" />
+                        <TextBlock Text="下载阶段"
+                                   Visibility="{Binding HasItems, ElementName=DownloadStages, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                   Style="{StaticResource SectionHeaderTextStyle}" />
+                    </DockPanel>
+                </Border>
+
+                <ItemsControl x:Name="DownloadStages"
+                              ItemsSource="{Binding Session.ProjectFlashStages}"
+                              AutomationProperties.Name="下载阶段"
+                              Visibility="{Binding HasItems, RelativeSource={RelativeSource Self}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="6" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ProjectFlashStage}">
+                            <Border Margin="{StaticResource DownloadStageSpacing}"
+                                    Padding="{StaticResource DownloadStagePadding}"
+                                    BorderThickness="1"
+                                    Tag="{Binding StatusKind}"
+                                    Style="{StaticResource StatusCardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding ServiceText}"
+                                               ToolTip="{Binding ServiceText}"
+                                               TextAlignment="Center"
+                                               Style="{StaticResource MonoAssistTextStyle}" />
+                                    <TextBlock Text="{Binding Title}"
+                                               ToolTip="{Binding Title}"
+                                               TextAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Style="{StaticResource SectionHeaderTextStyle}" />
+                                    <TextBlock Text="{Binding StatusText}"
+                                               Tag="{Binding StatusKind}"
+                                               FontSize="{StaticResource FontSize.Assist}"
+                                               TextAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource StatusValueTextStyle}">
+                                                <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
                             </Border>
-                            <TextBlock Grid.Column="2"
-                                       Text="{Binding ProjectFlashDetailText}"
-                                       ToolTip="{Binding ProjectFlashDetailText}"
-                                       TextWrapping="NoWrap"
-                                       TextTrimming="CharacterEllipsis"
-                                       Style="{StaticResource HintTextStyle}" />
-                        </Grid>
-                    </controls:CardContentPanel>
-                </controls:HeaderedCard>
-            </Grid>
-        </ScrollViewer>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </controls:CardContentPanel>
+        </controls:HeaderedCard>
+
+        <controls:ProjectFlashConfiguration Grid.Row="4" DataContext="{Binding Session}" />
+
+        <controls:HeaderedCard Grid.Row="6" Header="本次日志" Style="{StaticResource HeaderedCard.Panel}">
+            <controls:HeaderedCard.Actions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="FollowFlashLog" Content="跟随最新" IsChecked="True" VerticalAlignment="Center" />
+                    <Button Command="{Binding NavigateToSystemLogCommand}" Style="{StaticResource Button.Normal}">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Kind="ArrowRight" Style="{StaticResource Button.Glyph.Current}" />
+                            <TextBlock Text="操作日志" Style="{StaticResource Button.IconLabel}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </controls:HeaderedCard.Actions>
+            <controls:LogEntryList ItemsSource="{Binding Log.ProjectFlashLogEntries}"
+                                   ReportError="{Binding Log.ReportError}"
+                                   IsCompact="True"
+                                   AutoScrollEnabled="{Binding IsChecked, ElementName=FollowFlashLog}"
+                                   AutomationProperties.Name="本次刷写日志"
+                                   EmptyText="开始刷写后显示本次任务日志。" />
+        </controls:HeaderedCard>
     </Grid>
 </UserControl>

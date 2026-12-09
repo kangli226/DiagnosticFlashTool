@@ -13,6 +13,7 @@
     <Thickness x:Key="PageContentBottomGap">0,0,0,8</Thickness>
     <Thickness x:Key="PageContentTopGap">0,8,0,0</Thickness>
     <Thickness x:Key="FormAssistTextAfterLabelMargin">100,0,0,0</Thickness>
+    <Thickness x:Key="SegmentedControlPadding">3</Thickness>
 
     <Style x:Key="PageRootGridStyle" TargetType="Grid">
         <Setter Property="Margin" Value="{StaticResource PageMargin}" />

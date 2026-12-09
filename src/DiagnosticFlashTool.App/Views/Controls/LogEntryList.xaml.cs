@@ -16,6 +16,9 @@ public sealed partial class LogEntryList : UserControl
     public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
         nameof(ItemsSource), typeof(IEnumerable), typeof(LogEntryList), new PropertyMetadata(null));
 
+    public static readonly DependencyProperty ReportErrorProperty = DependencyProperty.Register(
+        nameof(ReportError), typeof(Action<Exception>), typeof(LogEntryList));
+
     public static readonly DependencyProperty EmptyTextProperty = DependencyProperty.Register(
         nameof(EmptyText), typeof(string), typeof(LogEntryList), new PropertyMetadata(string.Empty));
 
@@ -44,6 +47,12 @@ public sealed partial class LogEntryList : UserControl
     {
         get => (IEnumerable?)GetValue(ItemsSourceProperty);
         set => SetValue(ItemsSourceProperty, value);
+    }
+
+    public Action<Exception>? ReportError
+    {
+        get => (Action<Exception>?)GetValue(ReportErrorProperty);
+        set => SetValue(ReportErrorProperty, value);
     }
 
     public string EmptyText
@@ -106,7 +115,7 @@ public sealed partial class LogEntryList : UserControl
         }
         catch (ExternalException ex)
         {
-            CommandErrorHandler.Report(ex);
+            CommandErrorHandler.Report(ex, ReportError);
         }
     }
 }

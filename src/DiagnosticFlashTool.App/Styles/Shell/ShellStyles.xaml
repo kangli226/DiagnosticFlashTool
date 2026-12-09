@@ -45,7 +45,8 @@
                             <TabPanel IsItemsHost="True"
                                       Height="0"
                                       Visibility="Collapsed" />
-                            <ContentPresenter ContentSource="SelectedContent" />
+                            <ContentPresenter x:Name="PART_SelectedContentHost"
+                                              ContentSource="SelectedContent" />
                         </Grid>
                     </Border>
                 </ControlTemplate>
@@ -316,22 +317,12 @@
                 <Setter Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding HasNoProjects}" Value="True">
-                <Setter Property="Text" Value="暂无项目，请联系管理员新增" />
+                <Setter Property="Text" Value="{Binding NoProjectsText}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
 
-    <!-- 菜单栏：与标题栏同族浅灰 -->
-    <Style x:Key="ShellContextMenuStyle" TargetType="ContextMenu">
-        <Setter Property="FontSize" Value="{StaticResource FontSize.Assist}" />
-        <Setter Property="Padding" Value="2,4" />
-        <Setter Property="Background" Value="{StaticResource PanelBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-    </Style>
-
-    <!-- 菜单项：Fluent 默认前景在自绘菜单里会与面板同色，这里显式绑定语义前景。 -->
+    <!-- 页面控件的上下文菜单统一使用内容区文字样式。 -->
     <Style TargetType="MenuItem">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.Assist}" />

@@ -1,0 +1,550 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" compressed="false" pages="3">
+  <diagram id="project-flash" name="项目刷写">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="1290" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="boot-matches-preview" value="opt" style="shape=umlFrame;width=56;height=27;swimlaneFillColor=none;pointerEvents=0;connectable=0;align=left;verticalAlign=top;spacingTop=4;spacingLeft=9;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=13;fontStyle=1;fontColor=#203A5B;fillColor=#EDF3FA;strokeColor=#A5B6C8;strokeWidth=1.15;" vertex="1" parent="1">
+          <mxGeometry x="330" y="418" width="652" height="113" as="geometry"/>
+        </mxCell>
+        <mxCell id="boot-matches-preview-guard" value="[BOOT 流程与预览一致]" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="408" y="421" width="561" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell id="ready-to-execute" value="opt" style="shape=umlFrame;width=56;height=27;swimlaneFillColor=none;pointerEvents=0;connectable=0;align=left;verticalAlign=top;spacingTop=4;spacingLeft=9;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=13;fontStyle=1;fontColor=#203A5B;fillColor=#EDF3FA;strokeColor=#A5B6C8;strokeWidth=1.15;" vertex="1" parent="1">
+          <mxGeometry x="80" y="549" width="1326" height="552" as="geometry"/>
+        </mxCell>
+        <mxCell id="ready-to-execute-guard" value="[复查通过且未取消]" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="158" y="552" width="1235" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow-iteration" value="loop" style="shape=umlFrame;width=56;height=27;swimlaneFillColor=none;pointerEvents=0;connectable=0;align=left;verticalAlign=top;spacingTop=4;spacingLeft=9;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=13;fontStyle=1;fontColor=#203A5B;fillColor=#EDF3FA;strokeColor=#A5B6C8;strokeWidth=1.15;" vertex="1" parent="1">
+          <mxGeometry x="98" y="731" width="1290" height="153" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow-iteration-guard" value="[按 flow 顺序，成功后推进]" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="176" y="734" width="1199" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell id="restore-session" value="opt" style="shape=umlFrame;width=56;height=27;swimlaneFillColor=none;pointerEvents=0;connectable=0;align=left;verticalAlign=top;spacingTop=4;spacingLeft=9;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=13;fontStyle=1;fontColor=#203A5B;fillColor=#EDF3FA;strokeColor=#A5B6C8;strokeWidth=1.15;" vertex="1" parent="1">
+          <mxGeometry x="1048" y="955" width="340" height="93" as="geometry"/>
+        </mxCell>
+        <mxCell id="restore-session-guard" value="[失败／取消且为非默认会话]" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1126" y="958" width="249" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell id="operator" value="操作者" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#EAF3FF;strokeColor=#6B94C1;" vertex="1" parent="1">
+          <mxGeometry x="75" y="128" width="140" height="1095" as="geometry"/>
+        </mxCell>
+        <mxCell id="view-model" value="MainViewModel" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#EAF3FF;strokeColor=#6B94C1;" vertex="1" parent="1">
+          <mxGeometry x="297" y="128" width="178" height="1095" as="geometry"/>
+        </mxCell>
+        <mxCell id="boot-repository" value="JsonBootConfigRepository" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="515.5" y="128" width="235" height="1095" as="geometry"/>
+        </mxCell>
+        <mxCell id="firmware-loader" value="FirmwareLoader" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="787" y="128" width="176" height="1095" as="geometry"/>
+        </mxCell>
+        <mxCell id="flash-executor" value="FlashFlowExecutor" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="1016.5" y="128" width="195" height="1095" as="geometry"/>
+        </mxCell>
+        <mxCell id="diagnostics" value="诊断与下载" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="1234" y="128" width="160" height="1095" as="geometry"/>
+        </mxCell>
+        <mxCell id="view-model-active-226" value="" style="fillColor=#DCEAF8;strokeColor=#6B94C1;strokeWidth=1.1;connectable=1;" vertex="1" parent="view-model">
+          <mxGeometry x="84" y="98" width="10" height="966" as="geometry"/>
+        </mxCell>
+        <mxCell id="flash-executor-active-651" value="" style="fillColor=#DCEAF8;strokeColor=#8799AE;strokeWidth=1.1;connectable=1;" vertex="1" parent="flash-executor">
+          <mxGeometry x="92.5" y="523" width="10" height="426" as="geometry"/>
+        </mxCell>
+        <mxCell id="start-flash" value="开始刷写" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=0.5;exitY=0.089498;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="operator" target="view-model-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="set-busy" value="进入忙碌并重置进度" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.030021;exitPerimeter=0;entryX=1;entryY=0.052795;entryPerimeter=0;" edge="1" parent="1" source="view-model-active-226" target="view-model-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="426" y="255"/>
+              <mxPoint x="426" y="277"/>
+            </Array>
+            <mxPoint x="76" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="read-boot" value="Load(bootFile)" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.086957;exitPerimeter=0;entryX=0.5;entryY=0.16621;entryPerimeter=0;" edge="1" parent="1" source="view-model-active-226" target="boot-repository">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="loaded-boot" value="BootConfig" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.198174;exitPerimeter=0;entryX=1;entryY=0.123188;entryPerimeter=0;" edge="1" parent="1" source="boot-repository" target="view-model-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="compare-flow" value="核对 flow 预览指纹" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.154244;exitPerimeter=0;entryX=1;entryY=0.177019;entryPerimeter=0;" edge="1" parent="1" source="view-model-active-226" target="view-model-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="426" y="375"/>
+              <mxPoint x="426" y="397"/>
+            </Array>
+            <mxPoint x="70" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="parse-firmware" value="从磁盘重新解析所需固件" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.247412;exitPerimeter=0;entryX=0.5;entryY=0.307763;entryPerimeter=0;" edge="1" parent="1" source="view-model-active-226" target="firmware-loader">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="parsed-firmware" value="固件镜像或检查错误" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.341553;exitPerimeter=0;entryX=1;entryY=0.285714;entryPerimeter=0;" edge="1" parent="1" source="firmware-loader" target="view-model-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="create-transport" value="装配 ISO-TP、UDS 和执行器" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.380952;exitPerimeter=0;entryX=1;entryY=0.403727;entryPerimeter=0;" edge="1" parent="1" source="view-model-active-226" target="view-model-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="426" y="594"/>
+              <mxPoint x="426" y="616"/>
+            </Array>
+            <mxPoint x="101" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="execute-flow" value="ExecuteAsync(request, progress, token)" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.439959;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="view-model-active-226" target="flash-executor-active-651">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="validate-request" value="校验请求与 flow" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.075117;exitPerimeter=0;entryX=1;entryY=0.126761;entryPerimeter=0;" edge="1" parent="1" source="flash-executor-active-651" target="flash-executor-active-651">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1154" y="683"/>
+              <mxPoint x="1154" y="705"/>
+            </Array>
+            <mxPoint x="60" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="report-progress" value="进度与日志回调，按 StepIndex 更新步骤" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=0.295775;exitPerimeter=0;entryX=1;entryY=0.570393;entryPerimeter=0;" edge="1" parent="1" source="flash-executor-active-651" target="view-model-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="run-step" value="执行 UDS 或固件下载" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.380282;exitPerimeter=0;entryX=0.5;entryY=0.625571;entryPerimeter=0;" edge="1" parent="1" source="flash-executor-active-651" target="diagnostics">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="step-result" value="响应／下载结果" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.659361;exitPerimeter=0;entryX=1;entryY=0.467136;entryPerimeter=0;" edge="1" parent="1" source="diagnostics" target="flash-executor-active-651">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cancel-flash" value="[点击停止时] 取消任务令牌" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=0.5;exitY=0.659361;exitPerimeter=0;entryX=0;entryY=0.645963;entryPerimeter=0;" edge="1" parent="1" source="operator" target="view-model-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="check-crc" value="全部步骤完成后检查 CRC" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=0;exitY=0.624413;exitPerimeter=0;entryX=0;entryY=0.676056;entryPerimeter=0;" edge="1" parent="1" source="flash-executor-active-651" target="flash-executor-active-651">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1074" y="917"/>
+              <mxPoint x="1074" y="939"/>
+            </Array>
+            <mxPoint x="-89" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="recover-session" value="尝试返回默认会话" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.849765;exitPerimeter=0;entryX=0.5;entryY=0.808219;entryPerimeter=0;" edge="1" parent="1" source="flash-executor-active-651" target="diagnostics">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="execution-result" value="FlashResult 或取消／异常" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=1;exitPerimeter=0;entryX=1;entryY=0.880952;entryPerimeter=0;" edge="1" parent="1" source="flash-executor-active-651" target="view-model-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flash-finalize" value="释放任务资源，结束忙碌" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.935818;exitPerimeter=0;entryX=1;entryY=0.958592;entryPerimeter=0;" edge="1" parent="1" source="view-model-active-226" target="view-model-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="426" y="1130"/>
+              <mxPoint x="426" y="1152"/>
+            </Array>
+            <mxPoint x="88" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="show-status" value="显示完成、失败或取消" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.971689;entryPerimeter=0;" edge="1" parent="1" source="view-model-active-226" target="operator">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="title" value="项目刷写时序图" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=34;fontColor=#203A5B;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="44" y="24" width="790" height="47" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="通用主程序与刷写项目独立版共用的刷写入口" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#465C72;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="76" width="910" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-rule" value="" style="fillColor=#D5E0EB;strokeColor=none;connectable=0;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="44" y="107" width="1352" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="tab-project-flash" value="项目刷写" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#203A5B;fillColor=#E8F1FC;strokeColor=#8CAFD2;" vertex="1" parent="1">
+          <mxGeometry x="1022" y="34" width="118" height="36" as="geometry"/>
+        </mxCell>
+        <UserObject id="tab-uds-request" label="UDS 诊断" link="data:page/id,uds-request">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;" vertex="1" parent="1">
+            <mxGeometry x="1150" y="34" width="118" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="tab-firmware-download" label="固件下载" link="data:page/id,firmware-download">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;" vertex="1" parent="1">
+            <mxGeometry x="1278" y="34" width="118" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="footer-rule" value="" style="fillColor=#D5E0EB;strokeColor=none;connectable=0;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="44" y="1240" width="1352" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="footer" value="开始前须连接设备并完成固件预检。任务收尾时释放已创建的 ISO-TP 传输，CAN 连接继续可用。" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#465C72;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="1248" width="1350" height="24" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="uds-request" name="UDS 诊断">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="954" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="pending-responses" value="loop" style="shape=umlFrame;width=56;height=27;swimlaneFillColor=none;pointerEvents=0;connectable=0;align=left;verticalAlign=top;spacingTop=4;spacingLeft=9;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=13;fontStyle=1;fontColor=#203A5B;fillColor=#EDF3FA;strokeColor=#A5B6C8;strokeWidth=1.15;" vertex="1" parent="1">
+          <mxGeometry x="364" y="580" width="1024" height="185" as="geometry"/>
+        </mxCell>
+        <mxCell id="pending-responses-guard" value="[最新响应为 NRC 0x78]" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="442" y="583" width="933" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell id="uds-caller" value="执行器／下载器" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="55" y="128" width="190" height="759" as="geometry"/>
+        </mxCell>
+        <mxCell id="uds-client" value="UdsClient" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="341" y="128" width="172" height="759" as="geometry"/>
+        </mxCell>
+        <mxCell id="iso-tp" value="IsoTpTransport" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="607" y="128" width="194" height="759" as="geometry"/>
+        </mxCell>
+        <mxCell id="can-device" value="ICanDevice" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="895" y="128" width="172" height="759" as="geometry"/>
+        </mxCell>
+        <mxCell id="ecu" value="ECU 或 Mock" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#255442;fillColor=#E9F6EE;strokeColor=#77A48D;" vertex="1" parent="1">
+          <mxGeometry x="1183" y="128" width="194" height="759" as="geometry"/>
+        </mxCell>
+        <mxCell id="uds-client-active-226" value="" style="fillColor=#DCEAF8;strokeColor=#8799AE;strokeWidth=1.1;connectable=1;" vertex="1" parent="uds-client">
+          <mxGeometry x="81" y="98" width="10" height="628" as="geometry"/>
+        </mxCell>
+        <mxCell id="iso-tp-active-319" value="" style="fillColor=#DCEAF8;strokeColor=#8799AE;strokeWidth=1.1;connectable=1;" vertex="1" parent="iso-tp">
+          <mxGeometry x="92" y="191" width="10" height="239" as="geometry"/>
+        </mxCell>
+        <mxCell id="iso-tp-active-634" value="" style="fillColor=#DCEAF8;strokeColor=#8799AE;strokeWidth=1.1;connectable=1;" vertex="1" parent="iso-tp">
+          <mxGeometry x="92" y="506" width="10" height="109" as="geometry"/>
+        </mxCell>
+        <mxCell id="send-uds-request" value="SendAsync" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=0.5;exitY=0.129117;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="uds-caller" target="uds-client-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="acquire-request-gate" value="获取 UDS 请求门" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.050955;exitPerimeter=0;entryX=1;entryY=0.085987;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-226" target="uds-client-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="467" y="258"/>
+              <mxPoint x="467" y="280"/>
+            </Array>
+            <mxPoint x="66" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="transaction-start" value="SendAndReceiveAsync · P2" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.148089;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-226" target="iso-tp-active-319">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="prepare-receive" value="发送前建立接收等待器" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.133891;exitPerimeter=0;entryX=1;entryY=0.225941;entryPerimeter=0;" edge="1" parent="1" source="iso-tp-active-319" target="iso-tp-active-319">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="744" y="351"/>
+              <mxPoint x="744" y="373"/>
+            </Array>
+            <mxPoint x="78" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="send-can-frames" value="SendAsync · ISO-TP 帧" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.376569;exitPerimeter=0;entryX=0.5;entryY=0.370224;entryPerimeter=0;" edge="1" parent="1" source="iso-tp-active-319" target="can-device">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="request-on-bus" value="诊断请求（单帧或多帧）" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=0.5;exitY=0.418972;exitPerimeter=0;entryX=0.5;entryY=0.418972;entryPerimeter=0;" edge="1" parent="1" source="can-device" target="ecu">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="first-response-on-bus" value="首响应帧" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.467721;exitPerimeter=0;entryX=0.5;entryY=0.467721;entryPerimeter=0;" edge="1" parent="1" source="ecu" target="can-device">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="first-frame-event" value="FrameReceived" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.517787;exitPerimeter=0;entryX=1;entryY=0.845188;entryPerimeter=0;" edge="1" parent="1" source="can-device" target="iso-tp-active-319">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="first-diagnostic-payload" value="首个诊断载荷" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=1;exitPerimeter=0;entryX=1;entryY=0.528662;entryPerimeter=0;" edge="1" parent="1" source="iso-tp-active-319" target="uds-client-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wait-for-pending" value="WaitForPayloadAsync" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.649682;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-226" target="iso-tp-active-634">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="next-response-on-bus" value="后续响应帧" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.714097;exitPerimeter=0;entryX=0.5;entryY=0.714097;entryPerimeter=0;" edge="1" parent="1" source="ecu" target="can-device">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pending-frame-event" value="FrameReceived" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.761528;exitPerimeter=0;entryX=1;entryY=0.66055;entryPerimeter=0;" edge="1" parent="1" source="can-device" target="iso-tp-active-634">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="next-diagnostic-payload" value="Pending 或最终载荷" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=1;exitPerimeter=0;entryX=1;entryY=0.823248;entryPerimeter=0;" edge="1" parent="1" source="iso-tp-active-634" target="uds-client-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="release-request-gate" value="在 finally 释放请求门" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.899682;exitPerimeter=0;entryX=1;entryY=0.934713;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-226" target="uds-client-active-226">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="467" y="791"/>
+              <mxPoint x="467" y="813"/>
+            </Array>
+            <mxPoint x="76" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="return-final-response" value="UdsResponse 或超时／取消异常" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.956522;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-226" target="uds-caller">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="title" value="UDS 诊断请求时序图" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=34;fontColor=#203A5B;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="44" y="24" width="790" height="47" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="UdsClient 在同一请求门内等待首响应及 NRC 0x78 后续响应" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#465C72;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="76" width="910" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-rule" value="" style="fillColor=#D5E0EB;strokeColor=none;connectable=0;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="44" y="107" width="1352" height="1" as="geometry"/>
+        </mxCell>
+        <UserObject id="tab-project-flash" label="项目刷写" link="data:page/id,project-flash">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;" vertex="1" parent="1">
+            <mxGeometry x="1022" y="34" width="118" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="tab-uds-request" value="UDS 诊断" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#203A5B;fillColor=#E8F1FC;strokeColor=#8CAFD2;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="34" width="118" height="36" as="geometry"/>
+        </mxCell>
+        <UserObject id="tab-firmware-download" label="固件下载" link="data:page/id,firmware-download">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;" vertex="1" parent="1">
+            <mxGeometry x="1278" y="34" width="118" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="footer-rule" value="" style="fillColor=#D5E0EB;strokeColor=none;connectable=0;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="44" y="904" width="1352" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="footer" value="首响应按 P2 等待。后续每次等待取 P2* 与 Pending 剩余总时长的较小值。未配置 Pending 总时限时按 P2* 等待。" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#465C72;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="912" width="1350" height="24" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="firmware-download" name="固件下载">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="1206" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="address-block-iteration" value="loop" style="shape=umlFrame;width=56;height=27;swimlaneFillColor=none;pointerEvents=0;connectable=0;align=left;verticalAlign=top;spacingTop=4;spacingLeft=9;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=13;fontStyle=1;fontColor=#203A5B;fillColor=#EDF3FA;strokeColor=#A5B6C8;strokeWidth=1.15;" vertex="1" parent="1">
+          <mxGeometry x="86" y="251" width="1310" height="821" as="geometry"/>
+        </mxCell>
+        <mxCell id="address-block-iteration-guard" value="[镜像中的每个地址块]" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="164" y="254" width="1219" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell id="transfer-data-iteration" value="loop" style="shape=umlFrame;width=56;height=27;swimlaneFillColor=none;pointerEvents=0;connectable=0;align=left;verticalAlign=top;spacingTop=4;spacingLeft=9;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=13;fontStyle=1;fontColor=#203A5B;fillColor=#EDF3FA;strokeColor=#A5B6C8;strokeWidth=1.15;" vertex="1" parent="1">
+          <mxGeometry x="104" y="483" width="1274" height="212" as="geometry"/>
+        </mxCell>
+        <mxCell id="transfer-data-iteration-guard" value="[按块长切片，直到本地址块的数据传输完毕]" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="182" y="486" width="1183" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell id="normal-transfer-exit" value="opt" style="shape=umlFrame;width=56;height=27;swimlaneFillColor=none;pointerEvents=0;connectable=0;align=left;verticalAlign=top;spacingTop=4;spacingLeft=9;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=13;fontStyle=1;fontColor=#203A5B;fillColor=#EDF3FA;strokeColor=#A5B6C8;strokeWidth=1.15;" vertex="1" parent="1">
+          <mxGeometry x="451" y="706" width="927" height="167" as="geometry"/>
+        </mxCell>
+        <mxCell id="normal-transfer-exit-guard" value="[本地址块的数据传输完毕]" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="529" y="709" width="836" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell id="interrupted-transfer-exit" value="opt" style="shape=umlFrame;width=56;height=27;swimlaneFillColor=none;pointerEvents=0;connectable=0;align=left;verticalAlign=top;spacingTop=4;spacingLeft=9;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=13;fontStyle=1;fontColor=#203A5B;fillColor=#EDF3FA;strokeColor=#A5B6C8;strokeWidth=1.15;" vertex="1" parent="1">
+          <mxGeometry x="451" y="882" width="927" height="172" as="geometry"/>
+        </mxCell>
+        <mxCell id="interrupted-transfer-exit-guard" value="[已取得 0x34 正响应且传输尚未正常退出]" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="529" y="885" width="836" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell id="flash-executor" value="FlashFlowExecutor" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="58" y="128" width="198" height="1010" as="geometry"/>
+        </mxCell>
+        <mxCell id="firmware-downloader" value="UdsFirmwareDownloader" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="396" y="128" width="244" height="1010" as="geometry"/>
+        </mxCell>
+        <mxCell id="uds-client" value="UdsClient" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#203A5B;fillColor=#F2F6FA;strokeColor=#8799AE;" vertex="1" parent="1">
+          <mxGeometry x="794" y="128" width="192" height="1010" as="geometry"/>
+        </mxCell>
+        <mxCell id="ecu" value="ECU 或 Mock" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=54;container=1;collapsible=0;recursiveResize=0;rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=2;strokeWidth=1.2;fontFamily=Microsoft YaHei UI;fontSize=15;fontStyle=1;fontColor=#255442;fillColor=#E9F6EE;strokeColor=#77A48D;" vertex="1" parent="1">
+          <mxGeometry x="1159" y="128" width="194" height="1010" as="geometry"/>
+        </mxCell>
+        <mxCell id="firmware-downloader-active-227" value="" style="fillColor=#DCEAF8;strokeColor=#8799AE;strokeWidth=1.1;connectable=1;" vertex="1" parent="firmware-downloader">
+          <mxGeometry x="117" y="99" width="10" height="877" as="geometry"/>
+        </mxCell>
+        <mxCell id="uds-client-active-308" value="" style="fillColor=#DCEAF8;strokeColor=#8799AE;strokeWidth=1.1;connectable=1;" vertex="1" parent="uds-client">
+          <mxGeometry x="91" y="180" width="10" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="uds-client-active-535" value="" style="fillColor=#DCEAF8;strokeColor=#8799AE;strokeWidth=1.1;connectable=1;" vertex="1" parent="uds-client">
+          <mxGeometry x="91" y="407" width="10" height="99" as="geometry"/>
+        </mxCell>
+        <mxCell id="uds-client-active-757" value="" style="fillColor=#DCEAF8;strokeColor=#8799AE;strokeWidth=1.1;connectable=1;" vertex="1" parent="uds-client">
+          <mxGeometry x="91" y="629" width="10" height="99" as="geometry"/>
+        </mxCell>
+        <mxCell id="uds-client-active-933" value="" style="fillColor=#DCEAF8;strokeColor=#8799AE;strokeWidth=1.1;connectable=1;" vertex="1" parent="uds-client">
+          <mxGeometry x="91" y="805" width="10" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="download-image" value="DownloadAsync(image, step, …)" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=0.5;exitY=0.09802;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="flash-executor" target="firmware-downloader-active-227">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="request-download" value="RequestDownload (0x34)" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.09236;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="firmware-downloader-active-227" target="uds-client-active-308">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="send-download-request" value="请求下载地址与长度" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.333333;exitPerimeter=0;entryX=0.5;entryY=0.212871;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-308" target="ecu">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="accept-download" value="正响应 (0x74)，可含 ECU 最大块长" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.247525;exitPerimeter=0;entryX=1;entryY=0.666667;entryPerimeter=0;" edge="1" parent="1" source="ecu" target="uds-client-active-308">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="return-download-response" value="下载响应" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=1;exitPerimeter=0;entryX=1;entryY=0.212087;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-308" target="firmware-downloader-active-227">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="resolve-data-length" value="校验正响应并计算数据块长" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.246294;exitPerimeter=0;entryX=1;entryY=0.27138;entryPerimeter=0;" edge="1" parent="1" source="firmware-downloader-active-227" target="firmware-downloader-active-227">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="558" y="443"/>
+              <mxPoint x="558" y="465"/>
+            </Array>
+            <mxPoint x="97" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="transfer-data" value="TransferData (0x36)" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.351197;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="firmware-downloader-active-227" target="uds-client-active-535">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="send-block-data" value="块计数与数据" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.333333;exitPerimeter=0;entryX=0.5;entryY=0.435644;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-535" target="ecu">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="acknowledge-data" value="正响应 (0x76)" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.468317;exitPerimeter=0;entryX=1;entryY=0.666667;entryPerimeter=0;" edge="1" parent="1" source="ecu" target="uds-client-active-535">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="return-transfer-response" value="数据传输响应" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=1;exitPerimeter=0;entryX=1;entryY=0.464082;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-535" target="firmware-downloader-active-227">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="report-transferred-bytes" value="正响应后累计字节并报告进度" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=0.502851;exitPerimeter=0;entryX=0.5;entryY=0.534653;entryPerimeter=0;" edge="1" parent="1" source="firmware-downloader-active-227" target="flash-executor">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="request-transfer-exit" value="RequestTransferExit (0x37)" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.604333;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="firmware-downloader-active-227" target="uds-client-active-757">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="send-transfer-exit" value="请求结束本地址块传输" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.333333;exitPerimeter=0;entryX=0.5;entryY=0.655446;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-757" target="ecu">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="accept-transfer-exit" value="正响应 (0x77)" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.688119;exitPerimeter=0;entryX=1;entryY=0.666667;entryPerimeter=0;" edge="1" parent="1" source="ecu" target="uds-client-active-757">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="return-transfer-exit-response" value="退出响应" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=1;exitPerimeter=0;entryX=1;entryY=0.717218;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-757" target="firmware-downloader-active-227">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="retry-transfer-exit" value="以独立短超时尽力补发 0x37" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.805017;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="firmware-downloader-active-227" target="uds-client-active-933">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="send-cleanup-exit" value="请求结束传输" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=block;endFill=1;exitX=1;exitY=0.333333;exitPerimeter=0;entryX=0.5;entryY=0.830693;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-933" target="ecu">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cleanup-exit-response" value="退出响应（若 ECU 返回）" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.864356;exitPerimeter=0;entryX=1;entryY=0.666667;entryPerimeter=0;" edge="1" parent="1" source="ecu" target="uds-client-active-933">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="report-cleanup-result" value="返回响应或传播清理异常" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=1;exitPerimeter=0;entryX=1;entryY=0.921323;entryPerimeter=0;" edge="1" parent="1" source="uds-client-active-933" target="firmware-downloader-active-227">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="download-result" value="下载完成，或传播原始错误／取消" style="edgeStyle=none;rounded=0;html=1;align=center;verticalAlign=middle;spacing=1;labelBackgroundColor=#FFFFFF;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#263F59;strokeColor=#42566E;strokeWidth=1.4;endSize=8;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;exitX=0;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.966337;entryPerimeter=0;" edge="1" parent="1" source="firmware-downloader-active-227" target="flash-executor">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="title" value="固件下载时序图" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=34;fontColor=#203A5B;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="44" y="24" width="790" height="47" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="驱动与应用下载共用 UdsFirmwareDownloader，按镜像的地址块传输" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#465C72;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="76" width="910" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="header-rule" value="" style="fillColor=#D5E0EB;strokeColor=none;connectable=0;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="44" y="107" width="1352" height="1" as="geometry"/>
+        </mxCell>
+        <UserObject id="tab-project-flash" label="项目刷写" link="data:page/id,project-flash">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;" vertex="1" parent="1">
+            <mxGeometry x="1022" y="34" width="118" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="tab-uds-request" label="UDS 诊断" link="data:page/id,uds-request">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;" vertex="1" parent="1">
+            <mxGeometry x="1150" y="34" width="118" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="tab-firmware-download" value="固件下载" style="rounded=1;absoluteArcSize=1;arcSize=14;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#203A5B;fillColor=#E8F1FC;strokeColor=#8CAFD2;" vertex="1" parent="1">
+          <mxGeometry x="1278" y="34" width="118" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="footer-rule" value="" style="fillColor=#D5E0EB;strokeColor=none;connectable=0;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="44" y="1155" width="1352" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="footer" value="块计数从 1 开始按字节回绕。传输收尾失败仅记录日志，原始错误或取消结果继续上报。" style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;connectable=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#465C72;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="1163" width="1350" height="24" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

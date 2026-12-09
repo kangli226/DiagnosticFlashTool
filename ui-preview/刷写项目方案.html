@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>刷写项目 · 交互原型</title>
+  <style>
+    /* 版式与语义配色取自应用的 Styles 资源。 */
+    :root {
+      color-scheme: light;
+      --canvas: #e9edf1;
+      --paper: #fff;
+      --surface: #f4f6f8;
+      --border: #d5dadf;
+      --divider: #e7eaed;
+      --input-border: #c3c9cf;
+      --ink: #17191b;
+      --body: #3b434b;
+      --muted: #666e77;
+      --disabled: #777f87;
+      --accent: #1466b8;
+      --accent-soft: #e6eff9;
+      --accent-border: #b7d2ec;
+      --success: #1b7f45;
+      --success-soft: #e8f5ee;
+      --success-border: #a8d5bc;
+      --warning: #855508;
+      --warning-soft: #fdf3e2;
+      --warning-border: #ebc98a;
+      --error: #b5342a;
+      --error-soft: #fbeae8;
+      --error-border: #e7aea6;
+      --chrome: #23282e;
+      --chrome-edge: #14181c;
+      --chrome-line: #3a424b;
+      --chrome-ink: #e8ecef;
+      --chrome-muted: #a9b3bd;
+      --sidebar: #1c2127;
+      --sidebar-hover: #2a3037;
+      --sidebar-active: #2e3b47;
+      --sidebar-accent: #8bc8f4;
+      --space: 14px;
+      --card-inset: 17px;
+      --radius: 6px;
+      font: 13px/1.5 "Microsoft YaHei UI", "Segoe UI", "PingFang SC", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      font-synthesis: none;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, dl, dd, p { margin: 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .mono { font-family: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+
+    .icon {
+      flex: none;
+      display: inline-grid;
+      width: 16px;
+      height: 16px;
+      place-items: center;
+      font: normal 14px/1 "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
+    }
+
+    .icon[data-icon="arrow"]::before { content: "\e72a"; }
+    .icon[data-icon="chevron"]::before { content: "\e76c"; }
+    .icon[data-icon="check"]::before { content: "\e73e"; }
+    .icon[data-icon="download"]::before { content: "\e896"; }
+    .icon[data-icon="flash"]::before { content: "\e945"; }
+    .icon[data-icon="folder"]::before { content: "\e838"; }
+    .icon[data-icon="log"]::before { content: "\e8a5"; }
+    .icon[data-icon="plug"]::before { content: "\e839"; }
+    .icon[data-icon="search"]::before { content: "\e721"; }
+    .icon[data-icon="settings"]::before { content: "\e713"; }
+    .icon[data-icon="steps"]::before { content: "\e8fd"; }
+    .icon[data-icon="stop"]::before { content: "\e8bb"; }
+    .icon[data-icon="warning"]::before { content: "\e7ba"; }
+
+    .shell {
+      display: grid;
+      grid-template: 50px minmax(0, 1fr) 30px / 250px minmax(0, 1fr);
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    .titlebar, .statusbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      color: var(--chrome-ink);
+      background: var(--chrome);
+    }
+
+    .titlebar {
+      gap: 17px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--chrome-edge);
+    }
+
+    .brand, .title-context, .scene-control { display: flex; align-items: center; }
+    .brand { flex: none; gap: 9px; }
+    .brand h1 { font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .brand .app-icon {
+      width: 27px;
+      height: 27px;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .title-context {
+      min-width: 0;
+      gap: 10px;
+      padding-left: 17px;
+      border-left: 1px solid var(--chrome-line);
+      color: var(--chrome-muted);
+      white-space: nowrap;
+    }
+
+    .context-file { overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+    .scene-control { flex: none; gap: 9px; margin-left: auto; color: var(--chrome-muted); font-size: 12px; }
+    .scene-control select {
+      min-width: 104px;
+      padding: 4px 8px;
+      border: 1px solid var(--chrome-line);
+      border-radius: var(--radius);
+      color: var(--chrome-ink);
+      background: var(--sidebar-hover);
+      color-scheme: dark;
+    }
+
+    .titlebar :focus-visible, .sidebar :focus-visible, .statusbar :focus-visible { outline-color: var(--sidebar-accent); }
+
+    .sidebar {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 9px;
+      border-right: 1px solid var(--chrome-edge);
+      background: var(--sidebar);
+      color: var(--chrome-ink);
+    }
+
+    .tools summary {
+      display: flex;
+      align-items: center;
+      min-height: 36px;
+      gap: 7px;
+      padding: 0 8px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      list-style: none;
+      font-weight: 600;
+    }
+
+    .tools summary::-webkit-details-marker { display: none; }
+    .tools summary:hover, .nav-button:hover { background: var(--sidebar-hover); }
+    .disclosure { color: var(--chrome-muted); }
+    .tools[open] .disclosure { transform: rotate(90deg); }
+    .tool-links { padding: 3px 0 8px 23px; }
+    .project-heading { padding: 12px 8px 7px; font-size: 14px; font-weight: 600; }
+
+    .project-search {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 4px 10px;
+      padding: 0 8px;
+      min-height: 32px;
+      border: 1px solid var(--chrome-line);
+      border-radius: var(--radius);
+      background: var(--chrome-edge);
+      color: var(--chrome-muted);
+    }
+
+    .project-search:focus-within { border-color: var(--sidebar-accent); }
+    .project-search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--chrome-ink);
+      color-scheme: dark;
+      font-size: 12px;
+    }
+
+    .project-search input::placeholder { color: var(--chrome-muted); }
+    .project-name { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 0 10px; }
+    .project-name .icon { color: var(--chrome-muted); }
+    .project[data-matches="false"] { display: none; }
+    .project-links { margin-left: 16px; padding-left: 8px; border-left: 1px solid var(--chrome-line); }
+    .no-projects { padding: 7px 8px; color: var(--chrome-muted); }
+
+    .nav-button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 35px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--chrome-ink);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .nav-button[aria-current="page"] {
+      background: var(--sidebar-active);
+      color: var(--sidebar-accent);
+      font-weight: 600;
+    }
+
+    .workspace { min-width: 0; min-height: 0; overflow: auto; padding: 16px; }
+    .page { display: grid; gap: var(--space); min-height: 100%; }
+    .flash-page { grid-template-rows: auto auto auto minmax(180px, 1fr); }
+    .flow-page { grid-template-rows: auto minmax(260px, 1fr) auto; }
+    .card {
+      min-width: 0;
+      min-height: 0;
+      padding: 10px var(--card-inset) 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--paper);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      min-height: 32px;
+      margin-bottom: 8px;
+    }
+
+    .card h2, .dialog-header h2 { font-size: 14px; font-weight: 600; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: var(--radius);
+      color: var(--accent);
+      background: transparent;
+      white-space: nowrap;
+    }
+
+    .action:hover { background: var(--accent-soft); }
+    .action.danger { color: var(--error); }
+    .action.danger:hover { background: var(--error-soft); }
+    .action:disabled, .action:disabled:hover { color: var(--disabled); background: transparent; cursor: default; }
+    .start-action { font-weight: 600; }
+
+    .connection {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      min-height: 54px;
+      padding-block: 8px;
+    }
+
+    .connection-details, .connection-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+    .connection-meta { color: var(--muted); }
+    .connection-meta span + span { padding-left: 12px; border-left: 1px solid var(--border); }
+
+    .badge {
+      --status-ink: var(--muted);
+      --status-fill: var(--surface);
+      --status-edge: var(--border);
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      min-height: 25px;
+      border: 1px solid var(--status-edge);
+      border-radius: 4px;
+      background: var(--status-fill);
+      color: var(--status-ink);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    [data-kind="success"] { --status-ink: var(--success); --status-fill: var(--success-soft); --status-edge: var(--success-border); }
+    [data-kind="running"] { --status-ink: var(--accent); --status-fill: var(--accent-soft); --status-edge: var(--accent-border); }
+    [data-kind="warning"] { --status-ink: var(--warning); --status-fill: var(--warning-soft); --status-edge: var(--warning-border); }
+    [data-kind="error"] { --status-ink: var(--error); --status-fill: var(--error-soft); --status-edge: var(--error-border); }
+
+    .task-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; }
+    .task-heading h2 { font-size: 17px; }
+    .task-overview { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+    .task-context { flex: 1 1 290px; min-width: 0; }
+    .task-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-top: 6px; color: var(--body); }
+    .task-message { min-width: 0; overflow-wrap: anywhere; }
+    .task-metrics { display: flex; flex: none; align-items: center; text-align: right; }
+    .task-metrics > div { min-width: 98px; }
+    .task-metrics > div + div { margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--divider); }
+    .task-metrics dt, .elapsed { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .task-metrics dd { font-size: 20px; font-weight: 600; line-height: 1.2; }
+    .elapsed strong { color: var(--body); }
+    #packages-done { color: var(--success); }
+    #packages-total { color: var(--body); font-size: 15px; }
+    #progress-value { color: var(--progress-fill); }
+
+    .task { --progress-fill: var(--accent); }
+    .task[data-kind="error"] { --progress-fill: var(--error); }
+    .task[data-kind="success"] { --progress-fill: var(--success); }
+    .task[data-result="canceled"] { --progress-fill: var(--warning); }
+
+    .task progress {
+      display: block;
+      width: 100%;
+      height: 10px;
+      margin: 10px 0 0;
+      overflow: hidden;
+      appearance: none;
+      border: 0;
+      border-radius: 4px;
+      background: #e2e4e7;
+      color: var(--progress-fill);
+    }
+
+    progress::-webkit-progress-bar { background: #e2e4e7; }
+    progress::-webkit-progress-value { border-radius: 4px; background: var(--progress-fill); }
+    progress::-moz-progress-bar { border-radius: 4px; background: var(--progress-fill); }
+
+    .task-stages { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--divider); }
+    .stage-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 6px; }
+    .stage-heading h3 { margin: 0; color: var(--body); font-size: 12px; font-weight: 600; }
+    .stage-heading .action { min-height: 26px; }
+    .download-stages {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .download-stage {
+      display: grid;
+      align-content: center;
+      min-width: 0;
+      min-height: 62px;
+      padding: 5px 6px;
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .stage-code, .stage-state { color: var(--muted); font-size: 11px; }
+    .stage-name { color: var(--body); font-size: 12px; overflow-wrap: anywhere; }
+    .download-stage:not([data-kind="neutral"]) { border-color: var(--status-edge); background: var(--status-fill); }
+    .download-stage:not([data-kind="neutral"]) .stage-state { color: var(--status-ink); font-weight: 600; }
+    .download-stage[aria-current="step"] { box-shadow: inset 0 -2px var(--accent); }
+    .download-stage[aria-current="step"] .stage-name { color: var(--accent); font-weight: 600; }
+
+    .firmware-rows { display: grid; gap: 6px; }
+    .firmware-row {
+      display: grid;
+      grid-template-columns: 86px minmax(0, 1fr) 176px 58px auto;
+      align-items: center;
+      gap: 5px 12px;
+    }
+
+    .firmware-label { color: var(--body); }
+    .file-name {
+      min-width: 0;
+      padding: 5px 8px;
+      overflow: hidden;
+      border: 1px solid var(--input-border);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--body);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-name.empty { border-color: var(--warning-border); background: var(--warning-soft); }
+    .file-meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .file-status, .row-state { color: var(--status-ink, var(--muted)); font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .firmware-row .action { justify-self: end; }
+
+    .log-card, .flow-card { display: flex; flex-direction: column; }
+    .table-scroll, .log-scroll {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--input-border) transparent;
+    }
+
+    .table-scroll { border: 1px solid var(--border); border-radius: 4px; }
+    .table-scroll, .log-card .log-scroll { scrollbar-width: none; }
+    .step-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+
+    .step-table th, .step-table td {
+      height: 28px;
+      padding: 3px 9px;
+      border-bottom: 1px solid var(--divider);
+      overflow: hidden;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .step-table th {
+      position: sticky;
+      z-index: 1;
+      top: 0;
+      height: 28px;
+      background: var(--canvas);
+      border-color: var(--border);
+      color: var(--body);
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .step-table td:first-child { box-shadow: inset 3px 0 transparent; color: var(--muted); }
+    .step-table .number-cell { width: 60px; }
+    .step-table .status-cell { width: 96px; }
+    .step-table .service-cell { width: 23%; }
+    .step-table .sub-cell { width: 84px; }
+    .step-table .file-cell { width: 104px; }
+    .step-table tr.active, .step-table tr.selected, .step-table tbody tr:hover { background: var(--accent-soft); }
+    .step-table tr.active td:first-child, .step-table tr.selected td:first-child { box-shadow: inset 3px 0 var(--accent); }
+    .step-table tr.failed { background: var(--error-soft); }
+    .step-table tr.failed td:first-child { box-shadow: inset 3px 0 var(--error); }
+    .step-table tr.canceled { background: var(--warning-soft); }
+    .step-table tr.canceled td:first-child { box-shadow: inset 3px 0 var(--warning); }
+
+    .step-button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 2px;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .step-button:hover { color: var(--accent); }
+    .step-button:focus-visible { outline-offset: -2px; }
+
+    .follow { display: inline-flex; align-items: center; gap: 5px; color: var(--body); font-size: 12px; white-space: nowrap; }
+    input[type="checkbox"], input[type="radio"] { margin: 0; accent-color: var(--accent); }
+    .log-list { list-style: none; margin: 0; padding: 0 3px 0 0; }
+    .log-entry {
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 4px;
+      padding: 5px 5px 5px 1px;
+      border-bottom: 1px solid var(--divider);
+      overflow-wrap: anywhere;
+      color: var(--body);
+    }
+
+    .log-entry:hover { background: var(--surface); }
+    .log-entry time { padding-top: 1px; color: var(--muted); font-size: 11px; }
+    .log-entry .level { margin-right: 6px; color: var(--status-ink, var(--muted)); font-size: 12px; font-weight: 600; }
+    .empty-log { display: grid; place-content: center; min-height: 100%; padding: 20px; color: var(--muted); text-align: center; }
+
+    .bus-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; }
+    .bus-meta { color: var(--muted); font-size: 12px; }
+    .parameters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px var(--space); }
+    .parameters div, .detail-meta div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+    .parameters dt, .detail-meta dt { color: var(--muted); font-size: 12px; }
+    .parameters dd { font-size: 13px; font-weight: 600; }
+    .detail-body { display: grid; gap: 10px; }
+    .detail-result { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; }
+    .detail-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+
+    .statusbar {
+      gap: 10px;
+      padding: 0 12px;
+      overflow: hidden;
+      border-top: 1px solid var(--chrome-edge);
+      font-size: 11px;
+    }
+
+    .footer-task, .footer-message { min-width: 0; padding-left: 10px; border-left: 1px solid var(--chrome-line); }
+    .footer-message { overflow: hidden; color: var(--chrome-muted); text-overflow: ellipsis; white-space: nowrap; }
+    .statusbar > span:first-child, .footer-task { flex: none; }
+    .status-link { width: auto; min-height: 23px; margin-left: auto; padding: 0 6px; font-size: 11px; }
+
+    dialog {
+      width: min(440px, calc(100% - 32px));
+      max-height: calc(100% - 32px);
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    dialog::backdrop { background: rgb(20 24 28 / 48%); }
+    .dialog-header, .dialog-body, .dialog-actions, .log-filters { padding: 12px var(--card-inset); }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--divider); }
+    .dialog-body { display: grid; gap: 10px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--divider); }
+    .dialog-button, .dialog-body select, .log-filters select, .log-filters input {
+      min-height: 32px;
+      padding: 4px 10px;
+      border: 1px solid var(--input-border);
+      border-radius: 4px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .dialog-button:hover { background: var(--surface); }
+    .dialog-button.confirm { border-color: var(--accent-border); color: var(--accent); }
+    .dialog-button:disabled { cursor: default; color: var(--disabled); border-color: var(--border); }
+    .file-choice { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; padding: 6px 0; cursor: pointer; }
+    .file-choice small { display: block; color: var(--muted); font-size: 11px; }
+    .adapter-row { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 12px; }
+    .logs-dialog { width: min(690px, calc(100% - 32px)); }
+    .log-filters, .log-filters label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+    .log-filters label:last-child { flex: 1; }
+    .log-filters input { flex: 1; min-width: 110px; }
+    .full-logs { min-height: 160px; max-height: 54vh; margin: 0 var(--card-inset) 16px; border-top: 1px solid var(--divider); }
+
+    @media (max-width: 990px) {
+      .shell { grid-template-columns: 204px minmax(0, 1fr); }
+      .workspace { padding: 12px; }
+      .download-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .firmware-row { grid-template-columns: 70px minmax(0, 1fr) 58px auto; }
+      .firmware-row .file-meta { grid-row: 2; grid-column: 2 / -1; }
+      .firmware-row .file-meta:empty { display: none; }
+      .step-table .sub-cell { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      .shell { display: block; height: auto; min-height: 100dvh; }
+      .titlebar { min-height: 50px; gap: 10px; padding: 8px 12px; }
+      .title-context, .project-heading, .project-search, .tool-links, .tools, .project-name { display: none; }
+      .project[data-matches="false"] { display: block; }
+      .no-projects { display: none; }
+      .sidebar { padding: 6px 12px; border: 0; }
+      .project-links { display: flex; justify-content: flex-start; gap: 6px; border: 0; margin: 0; padding: 0; }
+      .project-links .nav-button { width: auto; min-height: 33px; }
+      .workspace { overflow: visible; }
+      .flash-page, .flow-page { grid-template-rows: auto; }
+      .table-scroll, .log-scroll { flex-basis: auto; max-height: 340px; }
+      .log-card .log-scroll { min-height: 180px; }
+      .statusbar { min-height: 30px; }
+      .footer-message { display: none; }
+    }
+
+    @media (max-width: 460px) {
+      :root { --space: 10px; --card-inset: 11px; }
+      .brand h1 { font-size: 12px; }
+      .connection { align-items: flex-start; }
+      .task-metrics { text-align: left; }
+      .download-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .firmware-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+      .firmware-row .file-name { grid-row: 2; grid-column: 1 / -1; }
+      .firmware-row .file-meta { grid-row: 3; grid-column: 1 / -1; }
+      .firmware-row .action { padding-inline: 3px; }
+      .firmware-row + .firmware-row { padding-top: 6px; border-top: 1px solid var(--divider); }
+      .parameters { grid-template-columns: 1fr; }
+      .step-table .service-cell, .step-table .file-cell { display: none; }
+      .step-table .number-cell { width: 46px; }
+      .step-table .status-cell { width: 78px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="titlebar">
+      <div class="brand">
+        <span class="app-icon icon" data-icon="download" aria-hidden="true"></span>
+        <h1>BOOT 刷写工具</h1>
+      </div>
+      <div class="title-context">
+        <span>ECU 演示项目</span>
+        <span class="context-file mono" title="DemoBoot.json">DemoBoot.json</span>
+      </div>
+      <label class="scene-control">
+        <span>原型状态</span>
+        <select id="scene">
+          <option value="disconnected">待连接</option>
+          <option value="missing">缺少固件</option>
+          <option value="ready">已就绪</option>
+          <option value="running" selected>刷写中</option>
+          <option value="failed">刷写失败</option>
+          <option value="success">刷写完成</option>
+          <option value="canceled">已取消</option>
+        </select>
+      </label>
+    </header>
+
+    <aside class="sidebar" aria-label="工作区导航">
+      <details class="tools">
+        <summary><span class="icon disclosure" data-icon="chevron" aria-hidden="true"></span>工具与设置</summary>
+        <div class="tool-links">
+          <button type="button" class="nav-button" data-action="open-logs">
+            <span class="icon" data-icon="log" aria-hidden="true"></span>操作日志
+          </button>
+          <button type="button" class="nav-button" data-action="open-settings">
+            <span class="icon" data-icon="settings" aria-hidden="true"></span>适配器设置
+          </button>
+        </div>
+      </details>
+
+      <div class="project-heading">刷写项目</div>
+      <label class="project-search">
+        <span class="icon" data-icon="search" aria-hidden="true"></span>
+        <input type="search" id="project-search" placeholder="筛选项目…" aria-label="筛选项目">
+      </label>
+      <p class="no-projects" id="no-projects" hidden>暂无匹配的项目</p>
+      <nav class="project" id="project-nav" aria-label="ECU 演示项目">
+        <div class="project-name">
+          <span class="icon" data-icon="folder" aria-hidden="true"></span>ECU 演示项目
+        </div>
+        <div class="project-links">
+          <button type="button" class="nav-button" id="nav-flash" data-action="flash-view" aria-current="page">
+            <span class="icon" data-icon="flash" aria-hidden="true"></span>固件刷写
+          </button>
+          <button type="button" class="nav-button" id="nav-flow" data-action="flow-view">
+            <span class="icon" data-icon="steps" aria-hidden="true"></span>刷写流程
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="workspace" id="workspace">
+      <section class="page flash-page" id="flash-page" aria-label="固件刷写">
+        <section class="card connection" aria-label="CAN 连接">
+          <div class="connection-details">
+            <span class="badge" id="connection-badge">
+              <span class="icon" data-icon="plug" aria-hidden="true"></span><span id="connection-state"></span>
+            </span>
+            <div class="connection-meta">
+              <span class="mono">Mock</span>
+              <span id="channel-label"></span>
+              <span class="mono" id="connection-bus"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="action" id="adapter-action" data-action="open-settings">
+              <span class="icon" data-icon="settings" aria-hidden="true"></span>适配器设置
+            </button>
+            <button type="button" class="action" id="connection-action" data-action="connection">
+              <span class="icon" data-icon="plug" aria-hidden="true"></span><span id="connection-action-label"></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card task" aria-labelledby="task-title">
+          <header class="task-overview">
+            <div class="task-context">
+              <div class="task-heading">
+                <h2 id="task-title">刷写任务队列总览</h2>
+                <span class="badge" id="task-badge">
+                  <span class="icon" id="task-icon" data-icon="flash" aria-hidden="true"></span><span id="task-state"></span>
+                </span>
+              </div>
+              <div class="task-summary">
+                <span class="task-message" id="task-message" role="status"></span>
+                <span class="elapsed">用时 <strong class="mono" id="elapsed">—</strong></span>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" class="action start-action" id="start-action" data-action="start" aria-describedby="task-message">
+                <span class="icon" data-icon="download" aria-hidden="true"></span>开始刷写
+              </button>
+              <button type="button" class="action danger" id="stop-action" data-action="stop">
+                <span class="icon" data-icon="stop" aria-hidden="true"></span>停止刷写
+              </button>
+            </div>
+            <dl class="task-metrics">
+              <div>
+                <dt>已完成固件包</dt>
+                <dd class="mono"><span id="packages-done">0</span><span id="packages-total"></span></dd>
+              </div>
+              <div><dt>总进度</dt><dd class="mono" id="progress-value"></dd></div>
+            </dl>
+          </header>
+          <progress id="progress" aria-label="总进度" max="100" value="0"></progress>
+          <div class="task-stages">
+            <div class="stage-heading">
+              <h3 id="download-stages-title">下载阶段</h3>
+              <button type="button" class="action" id="view-current-flow" data-action="current-flow" aria-controls="flow-page">
+                <span class="icon" data-icon="arrow" aria-hidden="true"></span>查看刷写流程
+              </button>
+            </div>
+            <ol class="download-stages" id="download-stages" aria-labelledby="download-stages-title"></ol>
+          </div>
+        </section>
+
+        <section class="card firmware" aria-labelledby="firmware-title">
+          <header class="card-header"><h2 id="firmware-title">固件文件</h2></header>
+          <div class="firmware-rows" id="firmware-rows"></div>
+        </section>
+
+        <section class="card log-card" id="run-log-card" aria-labelledby="run-log-title">
+          <header class="card-header">
+            <h2 id="run-log-title">本次日志</h2>
+            <div class="actions">
+              <label class="follow"><input type="checkbox" id="follow-log" checked>跟随最新</label>
+              <button type="button" class="action" data-action="open-logs">
+                <span class="icon" data-icon="arrow" aria-hidden="true"></span>操作日志
+              </button>
+            </div>
+          </header>
+          <div class="log-scroll" id="run-logs" tabindex="0" aria-label="本次刷写日志"></div>
+        </section>
+      </section>
+
+      <section class="page flow-page" id="flow-page" aria-label="刷写流程" hidden>
+        <section class="card communication" aria-labelledby="bus-title">
+          <header class="card-header">
+            <div class="bus-heading">
+              <h2 id="bus-title">通信参数</h2><span class="mono bus-meta">CAN · 500 kbit/s · 标准帧</span>
+            </div>
+            <button type="button" class="action" data-action="flash-view">返回固件刷写</button>
+          </header>
+          <dl class="parameters">
+            <div><dt>物理请求 ID</dt><dd class="mono">0x7EA</dd></div>
+            <div><dt>功能请求 ID</dt><dd class="mono">0x7DF</dd></div>
+            <div><dt>响应 ID</dt><dd class="mono">0x7E2</dd></div>
+          </dl>
+        </section>
+
+        <section class="card flow-card" aria-labelledby="flow-title">
+          <header class="card-header"><h2 id="flow-title">流程节点</h2></header>
+          <div class="table-scroll" id="flow-scroll" tabindex="0" aria-label="流程节点列表">
+            <table class="step-table detailed-table">
+              <thead><tr>
+                <th scope="col" class="number-cell">顺序</th><th scope="col">步骤</th>
+                <th scope="col" class="service-cell">服务</th><th scope="col" class="sub-cell">子服务</th>
+                <th scope="col" class="file-cell">使用固件</th><th scope="col" class="status-cell">本次状态</th>
+              </tr></thead>
+              <tbody id="flow-rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card step-detail" aria-labelledby="detail-title">
+          <header class="card-header">
+            <h2 id="detail-title"></h2>
+            <button type="button" class="action" data-action="open-logs">
+              <span class="icon" data-icon="arrow" aria-hidden="true"></span>查看操作日志
+            </button>
+          </header>
+          <div class="detail-body">
+            <div class="detail-result">
+              <span class="badge" id="detail-badge">
+                <span class="icon" id="detail-icon" data-icon="steps" aria-hidden="true"></span><span id="detail-state"></span>
+              </span>
+              <span id="detail-message"></span>
+            </div>
+            <dl class="detail-meta" id="detail-meta"></dl>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="footer-device"></span>
+      <span class="footer-task" id="footer-task"></span>
+      <span class="footer-message" id="footer-message"></span>
+      <button type="button" class="nav-button status-link" data-action="open-logs">
+        <span class="icon" data-icon="log" aria-hidden="true"></span>查看日志
+      </button>
+    </footer>
+  </div>
+
+  <dialog id="firmware-dialog" aria-labelledby="firmware-dialog-title">
+    <form method="dialog">
+      <header class="dialog-header"><h2 id="firmware-dialog-title">选择演示固件</h2></header>
+      <div class="dialog-body" id="demo-files"></div>
+      <div class="dialog-actions">
+        <button class="dialog-button" value="cancel">取消</button>
+        <button class="dialog-button confirm" id="select-demo-file" value="select">使用此文件</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog">
+      <header class="dialog-header"><h2 id="settings-title">适配器设置</h2></header>
+      <div class="dialog-body adapter-form">
+        <div class="adapter-row"><span>设备类型</span><strong class="mono">Mock</strong></div>
+        <label class="adapter-row" for="adapter-channel">设备通道
+          <select id="adapter-channel"><option value="0">通道 0</option><option value="1">通道 1</option></select>
+        </label>
+        <p class="muted" id="adapter-hint" hidden>断开设备后可以更改通道。</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="dialog-button" value="cancel">关闭</button>
+        <button class="dialog-button confirm" id="save-adapter" value="save">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="logs-dialog" class="logs-dialog" aria-labelledby="logs-title">
+    <header class="dialog-header">
+      <h2 id="logs-title">操作日志</h2>
+      <form method="dialog"><button class="action" value="close">关闭</button></form>
+    </header>
+    <div class="log-filters">
+      <label>级别
+        <select id="log-level"><option value="">全部</option><option value="error">错误</option></select>
+      </label>
+      <label>关键词 <input type="search" id="log-query" placeholder="搜索日志…"></label>
+    </div>
+    <div class="full-logs log-scroll" id="full-logs" tabindex="0" aria-label="筛选后的操作日志"></div>
+  </dialog>
+
+  <script>
+    const projectName = "ECU 演示项目";
+    const transferStages = ["request", "transfer", "exit"];
+    const downloadStages = [
+      { key: "session", code: "0x10 / 0x27", label: "会话与安全解锁" },
+      { key: "erase", code: "0x31 (FF00)", label: "擦除目标内存", appOnly: true },
+      { key: "request", code: "0x34", label: "请求下载协商" },
+      { key: "transfer", code: "0x36", label: "分块数据传输" },
+      { key: "exit", code: "0x37", label: "退出数据传输" },
+      { key: "verify", code: "0x31 (0202)", label: "CRC32 校验", appOnly: true }
+    ];
+    const steps = [
+      { name: "读取 ECU 信息", service: "读取数据", sub: "—" },
+      { name: "进入编程会话", service: "诊断会话控制", sub: "02", stages: ["session"] },
+      { name: "获取安全访问种子", service: "安全访问", sub: "01", stages: ["session"] },
+      { name: "校验安全访问", service: "安全访问", sub: "02", stages: ["session"] },
+      { name: "下载驱动固件", service: "固件下载", sub: "—", firmware: "driver", stages: transferStages, completesPackage: true },
+      { name: "擦除应用区", service: "例程控制", sub: "01", firmware: "app", stages: ["erase"] },
+      { name: "下载应用固件", service: "固件下载", sub: "—", firmware: "app", stages: transferStages },
+      { name: "校验应用固件", service: "例程控制", sub: "01", firmware: "app", stages: ["verify"], completesPackage: true },
+      { name: "检查编程结果", service: "例程控制", sub: "03" },
+      { name: "ECU 复位", service: "ECU 复位", sub: "01" }
+    ];
+    const firmware = {
+      driver: {
+        label: "驱动固件",
+        address: "0x00001000",
+        samples: [
+          { name: "FlashDriverCropped.hex", size: "8,192 B" },
+          { name: "DemoDriver_1.1.hex", size: "9,216 B" }
+        ]
+      },
+      app: {
+        label: "应用固件",
+        address: "0x00040000",
+        samples: [
+          { name: "APPCropped.hex", size: "524,288 B" },
+          { name: "DemoApp_1.1.hex", size: "589,824 B" }
+        ]
+      }
+    };
+    const resultStates = {
+      running: { kind: "running", label: "刷写中", icon: "flash" },
+      failed: { kind: "error", label: "刷写失败", icon: "stop", reason: "等待 ECU 响应超时" },
+      success: { kind: "success", label: "刷写完成", icon: "check", reason: "全部步骤已完成。" },
+      canceled: { kind: "warning", label: "已取消", icon: "stop", reason: "任务已停止。" }
+    };
+    const stepStates = {
+      pending: { kind: "neutral", label: "待执行", icon: "steps", reason: "等待执行此步骤。" },
+      running: { kind: "running", label: "执行中", icon: "flash", reason: "正在执行此步骤。" },
+      failed: { kind: "error", label: "失败", icon: "stop", reason: resultStates.failed.reason },
+      success: { kind: "success", label: "完成", icon: "check", reason: "此步骤已完成。" },
+      canceled: { kind: "warning", label: "已取消", icon: "stop", reason: resultStates.canceled.reason }
+    };
+    const sampleActiveStepIndex = 6;
+    const byId = id => document.getElementById(id);
+
+    let task;
+    let timer;
+    let connected = true;
+    let channel = "0";
+    let selectedFiles;
+    let selectedStep = 0;
+    let chosenFirmware;
+    let taskLogs = [];
+    let operationLogs = [];
+
+    function write(id, value) {
+      const element = byId(id);
+      if (element.textContent !== value) {
+        element.textContent = value;
+      }
+    }
+
+    function clock(seconds) {
+      return [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, "0")).join(":");
+    }
+
+    function addLog(message, seconds, kind = "neutral") {
+      const entry = { time: "09:" + clock(42 * 60 + seconds), message, kind };
+      taskLogs.push(entry);
+      operationLogs.push(entry);
+    }
+
+    function resetTask() {
+      clearInterval(timer);
+      task = { phase: "idle", step: 0, stageIndex: 0, progress: 0, seconds: 0 };
+      taskLogs = [];
+      selectedStep = 0;
+    }
+
+    function loadScene(scene) {
+      resetTask();
+      connected = scene !== "disconnected";
+      selectedFiles = { driver: 0, app: scene === "missing" ? null : 0 };
+      operationLogs = [];
+
+      if (scene in resultStates) {
+        const completed = scene === "success";
+        const running = scene === "running";
+        task = {
+          phase: scene,
+          step: completed ? steps.length : sampleActiveStepIndex,
+          stageIndex: 1,
+          progress: completed ? 100 : 62,
+          seconds: running ? 32 : completed ? 58 : 45
+        };
+        selectedStep = Math.min(task.step, steps.length - 1);
+        addLog("开始刷写，正在复核 BOOT 配置和固件文件。", 0);
+        addLog("固件复核通过。", 1);
+        steps.slice(0, task.step).forEach((step, index) => addLog(step.name + "完成。", 3 + index * 5));
+        if (!completed) {
+          addLog("开始执行第 7 步 · 下载应用固件。", 30);
+        }
+        if (!running) {
+          addLog(resultStates[scene].reason, task.seconds, resultStates[scene].kind);
+        }
+      }
+      render();
+    }
+
+    function activeScenario() {
+      if (task.phase !== "idle") return task.phase;
+      if (!connected) return "disconnected";
+      if (selectedFiles.app === null) return "missing";
+      return "ready";
+    }
+
+    function taskStatus() {
+      switch (activeScenario()) {
+        case "disconnected":
+          return { kind: "warning", label: "未就绪", icon: "warning", message: "请先连接设备。" };
+        case "missing":
+          return { kind: "warning", label: "未就绪", icon: "warning", message: "请选择应用固件。" };
+        case "ready":
+          return { kind: "success", label: "已就绪", icon: "check", message: "固件已校验，等待按 BOOT 流程开始刷写。" };
+        case "running":
+          return { ...resultStates.running, message: "第 " + (task.step + 1) + " / " + steps.length + " 步 · " + steps[task.step].name };
+        case "failed":
+          return { ...resultStates.failed, message: "第 " + (task.step + 1) + " 步 · " + steps[task.step].name + " · " + resultStates.failed.reason };
+        default:
+          return { ...resultStates[task.phase], message: resultStates[task.phase].reason };
+      }
+    }
+
+    function renderConnection() {
+      byId("connection-badge").dataset.kind = connected ? "success" : "neutral";
+      write("connection-state", connected ? "已连接" : "未连接");
+      write("channel-label", "通道 " + channel);
+      write("connection-bus", connected ? "CAN · 500 kbit/s" : "待连接");
+      write("connection-action-label", connected ? "断开设备" : "连接设备");
+      byId("connection-action").classList.toggle("danger", connected);
+      byId("connection-action").disabled = task.phase === "running";
+      byId("adapter-action").disabled = connected;
+    }
+
+    function renderTask() {
+      const status = taskStatus();
+      byId("scene").value = activeScenario();
+      byId("task-badge").dataset.kind = status.kind;
+      const taskCard = byId("task-title").closest(".task");
+      taskCard.dataset.kind = status.kind;
+      taskCard.dataset.result = task.phase;
+      byId("task-icon").dataset.icon = status.icon;
+      write("task-state", status.label);
+      write("task-message", status.message);
+      write("elapsed", task.phase === "idle" ? "—" : clock(task.seconds));
+      byId("progress").value = task.progress;
+      write("progress-value", task.progress + "%");
+      renderDownloadStages();
+      byId("start-action").disabled = !connected || selectedFiles.app === null || task.phase === "running";
+      byId("stop-action").disabled = task.phase !== "running";
+
+      write("footer-device", connected ? "Mock / CAN / 通道 " + channel : "设备未连接");
+      write("footer-task", status.label);
+      const latest = operationLogs.at(-1)?.message ?? "已载入 BOOT 流程";
+      write("footer-message", latest);
+      byId("footer-message").title = latest;
+    }
+
+    function renderDownloadStages() {
+      const step = steps[task.step];
+      const firmwareKey = step?.firmware === "driver" ? "driver" : "app";
+      const completedSteps = steps.slice(0, task.step);
+      const completedStages = new Set(completedSteps
+        .filter(item => !item.firmware || item.firmware === firmwareKey)
+        .flatMap(item => item.stages ?? []));
+      const currentStages = step?.stages ?? [];
+      currentStages.slice(0, task.stageIndex).forEach(key => completedStages.add(key));
+      const activeStage = task.phase === "idle" ? undefined : currentStages[task.stageIndex];
+      write("packages-done", String(completedSteps.filter(item => item.completesPackage).length));
+      write("download-stages-title", firmware[firmwareKey].label + "下载阶段");
+
+      // 驱动和应用复用传输阶段。演示流程只为应用固件配置擦除与 CRC 校验。
+      const cards = byId("download-stages").children;
+      downloadStages.forEach((stage, index) => {
+        const card = cards[index];
+        let state = stepStates.pending;
+        if (stage.appOnly && firmwareKey === "driver") {
+          state = { kind: "neutral", label: "不适用" };
+        } else if (stage.key === activeStage) {
+          state = stepStates[task.phase];
+        } else if (completedStages.has(stage.key)) {
+          state = stepStates.success;
+        }
+        card.dataset.kind = state.kind;
+        const label = card.querySelector(".stage-state");
+        if (label.textContent !== state.label) {
+          label.textContent = state.label;
+        }
+        if (state.kind === "running") {
+          card.setAttribute("aria-current", "step");
+        } else {
+          card.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    function buildFirmwareRows() {
+      byId("firmware-rows").innerHTML = Object.entries(firmware).map(([key, item]) => [
+        '<div class="firmware-row">',
+        '<span class="firmware-label">' + item.label + '</span>',
+        '<span class="file-name mono" id="' + key + '-name"></span>',
+        '<span class="file-meta mono" id="' + key + '-meta" title="起始地址 · 数据大小"></span>',
+        '<span class="file-status" id="' + key + '-status"></span>',
+        '<button type="button" class="action" id="' + key + '-browse" data-action="choose-firmware" data-file="' + key + '"></button>',
+        '</div>'
+      ].join("")).join("");
+    }
+
+    function renderFirmware() {
+      for (const [key, item] of Object.entries(firmware)) {
+        const sample = item.samples[selectedFiles[key]];
+        const name = byId(key + "-name");
+        name.textContent = sample?.name ?? "请选择文件";
+        name.title = sample ? "C:\\Demo\\Firmware\\" + sample.name : "请选择" + item.label;
+        name.classList.toggle("empty", !sample);
+        write(key + "-meta", sample ? item.address + " · " + sample.size : "");
+        write(key + "-status", sample ? "已校验" : "必选");
+        byId(key + "-status").dataset.kind = sample ? "success" : "warning";
+        const button = byId(key + "-browse");
+        button.textContent = sample ? "更改文件…" : "选择文件…";
+        button.setAttribute("aria-label", (sample ? "更改" : "选择") + item.label);
+        button.disabled = task.phase === "running";
+      }
+    }
+
+    function buildStepRows() {
+      return steps.map((step, index) => [
+        '<tr>',
+        '<td class="mono">' + (index + 1) + '</td>',
+        '<td><button type="button" class="step-button" data-action="select-step" data-step="' + index +
+          '" title="' + step.name + '">' + step.name + '</button></td>',
+        '<td class="service-cell">' + step.service + '</td>',
+        '<td class="sub-cell mono">' + step.sub + '</td>',
+        '<td class="file-cell">' + (firmware[step.firmware]?.label ?? "—") + '</td>',
+        '<td><span class="row-state"></span></td>',
+        '</tr>'
+      ].join("")).join("");
+    }
+
+    function statusOfStep(index) {
+      if (index < task.step) return "success";
+      if (index === task.step && task.phase !== "idle") return task.phase;
+      return "pending";
+    }
+
+    function renderSteps() {
+      Array.from(byId("flow-rows").rows).forEach((row, index) => {
+        const status = statusOfStep(index);
+        const label = row.querySelector(".row-state");
+        label.textContent = stepStates[status].label;
+        label.dataset.kind = stepStates[status].kind;
+        const selected = index === selectedStep;
+        row.classList.toggle("selected", selected);
+        row.classList.toggle("active", status === "running");
+        row.classList.toggle("failed", status === "failed");
+        row.classList.toggle("canceled", status === "canceled");
+        row.querySelector("button").setAttribute("aria-pressed", selected);
+      });
+      const step = steps[selectedStep];
+      const status = stepStates[statusOfStep(selectedStep)];
+      write("detail-title", "第 " + (selectedStep + 1) + " 步 · " + step.name);
+      write("detail-state", status.label);
+      write("detail-message", status.reason);
+      byId("detail-badge").dataset.kind = status.kind;
+      byId("detail-icon").dataset.icon = status.icon;
+      const fields = [["服务", step.service], ["子服务", step.sub]];
+      if (step.firmware) {
+        const item = firmware[step.firmware].samples[selectedFiles[step.firmware]];
+        fields.push(["使用固件", item?.name ?? "请选择文件"]);
+      }
+      byId("detail-meta").innerHTML = fields.map(([label, value]) =>
+        '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join("");
+    }
+
+    function keepSelectedStepInView() {
+      const scroller = byId("flow-scroll");
+      if (!scroller.clientHeight) return;
+      const row = byId("flow-rows").rows[selectedStep];
+      const bounds = scroller.getBoundingClientRect();
+      const target = row.getBoundingClientRect();
+      if (target.bottom > bounds.bottom) {
+        scroller.scrollTop += target.bottom - bounds.bottom;
+      } else if (target.top < bounds.top + 28) {
+        scroller.scrollTop += target.top - bounds.top - 28;
+      }
+    }
+
+    function renderLogList(id, entries, emptyMessage) {
+      const list = byId(id);
+      const levels = { success: "成功", warning: "提示", error: "错误" };
+      list.innerHTML = entries.length ? '<ol class="log-list">' + entries.map(entry => [
+        '<li class="log-entry" data-kind="' + entry.kind + '">',
+        '<time class="mono">' + entry.time + '</time>',
+        '<div>' + (levels[entry.kind] ? '<span class="level">' + levels[entry.kind] + '</span>' : '') + entry.message + '</div>',
+        '</li>'
+      ].join("")).join("") + '</ol>' : '<p class="empty-log">' + emptyMessage + '</p>';
+    }
+
+    function renderFullLogs() {
+      const kind = byId("log-level").value;
+      const query = byId("log-query").value.trim().toLowerCase();
+      const entries = operationLogs.filter(entry =>
+        (!kind || entry.kind === kind) && (!query || entry.message.toLowerCase().includes(query)));
+      renderLogList("full-logs", entries, operationLogs.length ? "暂无匹配的日志" : "暂无操作日志");
+    }
+
+    function renderLogs() {
+      const list = byId("run-logs");
+      const scrollTop = list.scrollTop;
+      renderLogList("run-logs", taskLogs, "开始刷写后显示本次任务日志。");
+      list.scrollTop = byId("follow-log").checked ? list.scrollHeight : scrollTop;
+      if (byId("logs-dialog").open) {
+        renderFullLogs();
+      }
+    }
+
+    function render() {
+      renderConnection();
+      renderTask();
+      renderFirmware();
+      renderSteps();
+      renderLogs();
+      keepSelectedStepInView();
+    }
+
+    function showView(view) {
+      const flash = view === "flash";
+      byId("flash-page").hidden = !flash;
+      byId("flow-page").hidden = flash;
+      const active = byId(flash ? "nav-flash" : "nav-flow");
+      const inactive = byId(flash ? "nav-flow" : "nav-flash");
+      active.setAttribute("aria-current", "page");
+      inactive.removeAttribute("aria-current");
+      byId("workspace").scrollTop = 0;
+      if (active.getClientRects().length) {
+        active.focus({ preventScroll: true });
+      }
+      if (flash) {
+        renderLogs();
+      } else {
+        keepSelectedStepInView();
+      }
+    }
+
+    function changeConnection() {
+      if (task.phase === "running") return;
+      connected = !connected;
+      resetTask();
+      operationLogs.push({ time: "09:42:00", kind: "neutral", message: connected
+        ? "Mock 已连接 · 通道 " + channel + " · CAN · 500 kbit/s"
+        : "Mock 设备已断开。" });
+      render();
+    }
+
+    function startTask() {
+      if (byId("start-action").disabled) return;
+      resetTask();
+      task.phase = "running";
+      addLog("开始刷写，已复核演示固件。", 0);
+      addLog("开始执行第 1 步 · " + steps[0].name + "。", 0);
+      render();
+      let ticks = 0;
+      let stepTicks = 0;
+      const ticksForSteps = steps.map(step => Math.max(3, (step.stages?.length ?? 0) * 2));
+      const totalTicks = ticksForSteps.reduce((total, count) => total + count, 0);
+
+      // 定时器只重放界面状态，使用右上角选择器可以随时跳到任意状态。
+      timer = setInterval(() => {
+        ticks += 1;
+        stepTicks += 1;
+        task.seconds = Math.floor(ticks / 2);
+        task.progress = Math.floor(ticks * 100 / totalTicks);
+        const duration = ticksForSteps[task.step];
+        if (stepTicks < duration) {
+          const stageCount = steps[task.step].stages?.length ?? 0;
+          task.stageIndex = Math.floor(stepTicks * stageCount / duration);
+          renderTask();
+          return;
+        }
+
+        addLog(steps[task.step].name + "完成。", task.seconds);
+        if (selectedStep === task.step) {
+          selectedStep = Math.min(task.step + 1, steps.length - 1);
+        }
+        task.step += 1;
+        task.stageIndex = 0;
+        stepTicks = 0;
+        if (task.step === steps.length) {
+          finishTask("success");
+          return;
+        }
+        addLog("开始执行第 " + (task.step + 1) + " 步 · " + steps[task.step].name + "。", task.seconds);
+        render();
+      }, 500);
+    }
+
+    function finishTask(phase) {
+      if (task.phase !== "running") return;
+      clearInterval(timer);
+      task.phase = phase;
+      addLog(resultStates[phase].reason, task.seconds, resultStates[phase].kind);
+      render();
+    }
+
+    function openFirmwarePicker(key) {
+      chosenFirmware = key;
+      byId("firmware-dialog-title").textContent = "选择演示" + firmware[key].label;
+      byId("demo-files").innerHTML = firmware[key].samples.map((sample, index) => [
+        '<label class="file-choice">',
+        '<input type="radio" name="demo-file" value="' + index + '"' + (index === (selectedFiles[key] ?? 0) ? ' checked' : '') + '>',
+        '<span><span class="mono">' + sample.name + '</span><small>' + sample.size + '</small></span>',
+        '</label>'
+      ].join("")).join("");
+      byId("firmware-dialog").showModal();
+    }
+
+    function openSettings() {
+      const field = byId("adapter-channel");
+      field.value = channel;
+      field.disabled = connected;
+      byId("save-adapter").disabled = connected;
+      byId("adapter-hint").hidden = !connected;
+      byId("settings-dialog").showModal();
+    }
+
+    const actions = {
+      "flash-view": () => showView("flash"),
+      "flow-view": () => showView("flow"),
+      "current-flow": () => {
+        selectedStep = Math.min(task.step, steps.length - 1);
+        renderSteps();
+        showView("flow");
+        byId("flow-rows").rows[selectedStep].querySelector("button").focus({ preventScroll: true });
+      },
+      "open-settings": openSettings,
+      "open-logs": () => {
+        renderFullLogs();
+        byId("logs-dialog").showModal();
+      },
+      "connection": changeConnection,
+      "start": startTask,
+      "stop": () => finishTask("canceled"),
+      "choose-firmware": button => openFirmwarePicker(button.dataset.file),
+      "select-step": button => {
+        selectedStep = Number(button.dataset.step);
+        renderSteps();
+      }
+    };
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (button && !button.disabled) {
+        actions[button.dataset.action](button);
+      }
+    });
+
+    byId("scene").addEventListener("change", event => loadScene(event.currentTarget.value));
+    byId("project-search").addEventListener("input", event => {
+      const matches = projectName.toLowerCase().includes(event.currentTarget.value.trim().toLowerCase());
+      byId("project-nav").dataset.matches = matches;
+      byId("no-projects").hidden = matches;
+    });
+    byId("follow-log").addEventListener("change", renderLogs);
+    byId("log-level").addEventListener("change", renderFullLogs);
+    byId("log-query").addEventListener("input", renderFullLogs);
+    byId("select-demo-file").addEventListener("click", () => {
+      const selected = document.querySelector('input[name="demo-file"]:checked');
+      if (selected) {
+        selectedFiles[chosenFirmware] = Number(selected.value);
+        resetTask();
+        render();
+      }
+    });
+    byId("save-adapter").addEventListener("click", () => {
+      channel = byId("adapter-channel").value;
+      render();
+    });
+
+    buildFirmwareRows();
+    byId("flow-rows").innerHTML = buildStepRows();
+    byId("download-stages").innerHTML = downloadStages.map(stage => [
+      '<li class="download-stage" data-kind="neutral">',
+      '<span class="stage-code mono">' + stage.code + '</span>',
+      '<span class="stage-name">' + stage.label + '</span>',
+      '<span class="stage-state"></span>',
+      '</li>'
+    ].join("")).join("");
+    write("packages-total", " / " + steps.filter(step => step.completesPackage).length);
+    loadScene(byId("scene").value);
+  </script>
+</body>
+</html>

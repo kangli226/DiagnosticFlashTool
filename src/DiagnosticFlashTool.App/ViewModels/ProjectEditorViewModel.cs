@@ -10,6 +10,9 @@ namespace DiagnosticFlashTool.App.ViewModels;
 /// </remarks>
 public sealed class ProjectEditorViewModel : ObservableObject
 {
+    private sealed record EditableFields(string ProjectName, string CanProtocol, string BaudRate, string PhysicalRequestId,
+        string FunctionalRequestId, string ResponseAddressId, string BootConfigFile, string DriverFilePath, string ApplicationFilePath);
+
     private string _projectName = string.Empty;
     private string _canProtocol = "CAN";
     private string _baudRate = "500K";
@@ -21,6 +24,9 @@ public sealed class ProjectEditorViewModel : ObservableObject
     private string _applicationFilePath = string.Empty;
     private bool _isDriverFileRequired;
     private bool _isApplicationFileRequired;
+    private EditableFields? _baseline;
+
+    internal bool HasChanges => _baseline is not null && _baseline != CaptureFields();
 
     public string ProjectName
     {
@@ -129,7 +135,11 @@ public sealed class ProjectEditorViewModel : ObservableObject
         BootConfigFile = project.BootConfigFile;
         DriverFilePath = project.DriveFilePath;
         ApplicationFilePath = project.FlashFilePath;
+        _baseline = CaptureFields();
     }
+
+    private EditableFields CaptureFields() => new(ProjectName, CanProtocol, BaudRate, PhysicalRequestId,
+        FunctionalRequestId, ResponseAddressId, BootConfigFile, DriverFilePath, ApplicationFilePath);
 
     public ProjectConfigEntry? CreateProject(out string validationMessage)
     {

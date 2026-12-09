@@ -1,0 +1,14 @@
+<UserControl x:Class="DiagnosticFlashTool.App.Views.Controls.CanConnectionButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
+    <Button Command="{Binding ToggleConnectionCommand}"
+            Tag="{Binding Workspace.IsConnected}"
+            Style="{StaticResource Button.Normal}"
+            ToolTip="连接或断开当前 CAN 适配器">
+        <StackPanel Style="{StaticResource Button.InlineContent}">
+            <controls:FluentIcon Kind="PowerPlugOutline" Style="{StaticResource Button.Glyph.Current}" />
+            <TextBlock Text="{Binding ConnectionActionText}" Style="{StaticResource Button.IconLabel}" />
+        </StackPanel>
+    </Button>
+</UserControl>

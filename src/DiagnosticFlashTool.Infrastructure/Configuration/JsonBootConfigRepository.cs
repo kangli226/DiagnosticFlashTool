@@ -29,10 +29,11 @@ public sealed class JsonBootConfigRepository
     /// 获取 BOOT 配置目录下的所有 JSON 配置文件名。
     /// </summary>
     /// <returns>按名称排序的配置文件名；目录不存在时返回空列表。</returns>
-    public List<string> ListConfigFileNames()
+    /// <param name="requireExisting">显式选择 BOOT 目录时要求能够枚举该目录。</param>
+    public List<string> ListConfigFileNames(bool requireExisting = false)
     {
         var bootDirectory = _paths.BootConfigDirectory;
-        if (!Directory.Exists(bootDirectory))
+        if (!requireExisting && !Directory.Exists(bootDirectory))
         {
             return [];
         }
@@ -62,6 +63,10 @@ public sealed class JsonBootConfigRepository
         var json = File.ReadAllText(path);
         var config = JsonSerializer.Deserialize<BootConfig>(json, JsonOptions)
             ?? throw new InvalidDataException($"Invalid BOOT config: {path}");
+        if (config.Flow is null || config.Flow.Any(step => step is null))
+        {
+            throw new InvalidDataException($"BOOT 配置的 flow 必须包含有效的步骤数组：{path}");
+        }
 
         // 旧配置可能未声明名称，使用文件名保证日志和界面始终有可识别的名称。
         if (string.IsNullOrWhiteSpace(config.Name))

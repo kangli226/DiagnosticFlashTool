@@ -25,17 +25,26 @@ public sealed class IsoTpTransport : IDisposable
         _device.FrameReceived += OnFrameReceived;
     }
 
-    public async Task<byte[]> SendAndReceiveAsync(
+    public Task<byte[]> SendAndReceiveAsync(
         byte[] payload,
         UdsAddressing addressing,
         TimeSpan timeout,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) =>
+        SendAndReceiveAsync(payload, addressing, timeout, cancellationToken, null);
+
+    internal async Task<byte[]> SendAndReceiveAsync(
+        byte[] payload,
+        UdsAddressing addressing,
+        TimeSpan timeout,
+        CancellationToken cancellationToken,
+        UdsPayloadObserver? observePayload)
     {
         await _transactionGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             PrepareReceiveWaiter();
             await SendPayloadAsync(payload, addressing, cancellationToken).ConfigureAwait(false);
+            observePayload?.Invoke(isResponse: false, payload);
             return await WaitForPayloadAsync(timeout, cancellationToken).ConfigureAwait(false);
         }
         finally

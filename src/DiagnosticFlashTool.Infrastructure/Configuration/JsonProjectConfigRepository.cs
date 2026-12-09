@@ -24,16 +24,24 @@ public sealed class JsonProjectConfigRepository
         _paths = paths;
     }
 
-    public List<ProjectConfigEntry> LoadAll()
+    /// <summary>读取当前项目配置。</summary>
+    /// <param name="requireExisting">显式选择配置文件时要求文件存在且包含项目数组。</param>
+    public List<ProjectConfigEntry> LoadAll(bool requireExisting = false)
     {
         var projectFilePath = _paths.ProjectConfigPath;
-        if (!File.Exists(projectFilePath))
+        if (!requireExisting && !File.Exists(projectFilePath))
         {
             return [];
         }
 
         var json = File.ReadAllText(projectFilePath);
-        return JsonSerializer.Deserialize<List<ProjectConfigEntry>>(json, JsonOptions) ?? [];
+        var projects = JsonSerializer.Deserialize<List<ProjectConfigEntry>>(json, JsonOptions);
+        if (requireExisting && projects is null)
+        {
+            throw new InvalidDataException("项目配置必须包含项目数组。");
+        }
+
+        return projects ?? [];
     }
 
     public void SaveAll(IEnumerable<ProjectConfigEntry> projects)

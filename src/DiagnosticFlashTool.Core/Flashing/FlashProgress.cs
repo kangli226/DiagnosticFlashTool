@@ -11,6 +11,17 @@ public sealed record FlashProgress(int Percent, string Message, int? StepId = nu
 
     /// <summary>整个节点已完成，包括传输退出和固件校验相关处理。</summary>
     public bool IsStepComplete { get; init; }
+
+    /// <summary>正在执行的固件下载阶段。普通 UDS 节点和整个节点完成事件没有下载阶段。</summary>
+    public FirmwareDownloadPhase? DownloadPhase { get; init; }
+}
+
+/// <summary>当前地址块的常规下载阶段，失败后的清理请求不计入进度。</summary>
+public enum FirmwareDownloadPhase
+{
+    RequestDownload,
+    TransferData,
+    RequestTransferExit
 }
 
 public enum FlashFailureKind

@@ -4,6 +4,7 @@ using DiagnosticFlashTool.Core.Configuration;
 using DiagnosticFlashTool.Core.Diagnostics;
 using DiagnosticFlashTool.Core.Flashing;
 using DiagnosticFlashTool.Infrastructure.Security;
+using DiagnosticFlashTool.SeedKey;
 
 namespace DiagnosticFlashTool.Application;
 

@@ -22,8 +22,8 @@ public partial class ProjectConfigView : UserControl
         if (e.ChangedButton == MouseButton.Left
             && e.OriginalSource is DependencyObject source
             && ItemsControl.ContainerFromElement(ProjectsGrid, source) is DataGridRow row
-            && DataContext is MainViewModel viewModel
-            && ReferenceEquals(row.Item, viewModel.SelectedProject)
+            && DataContext is ProjectConfigViewModel viewModel
+            && ReferenceEquals(row.Item, viewModel.Workspace.SelectedProject)
             && viewModel.EditProjectCommand.CanExecute(null))
         {
             viewModel.EditProjectCommand.Execute(null);

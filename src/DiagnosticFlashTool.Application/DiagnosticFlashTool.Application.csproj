@@ -8,5 +8,6 @@
   <ItemGroup>
     <ProjectReference Include="..\DiagnosticFlashTool.Core\DiagnosticFlashTool.Core.csproj" />
     <ProjectReference Include="..\DiagnosticFlashTool.Infrastructure\DiagnosticFlashTool.Infrastructure.csproj" />
+    <ProjectReference Include="..\DiagnosticFlashTool.SeedKey\DiagnosticFlashTool.SeedKey.csproj" />
   </ItemGroup>
 </Project>

@@ -12,7 +12,7 @@
                       HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Hidden">
             <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}"
-                                       IsEnabled="{Binding CanChangeWorkspace}">
+                                       IsEnabled="{Binding Workspace.CanChangeWorkspace}">
                 <HeaderedContentControl Header="项目名称" Style="{StaticResource FormFieldRowStyle}">
                     <TextBox Text="{Binding ProjectEditor.ProjectName, UpdateSourceTrigger=PropertyChanged}"
                              Style="{StaticResource SoftTextBoxStyle}" />
@@ -36,7 +36,7 @@
                 <HeaderedContentControl Header="BOOT 配置" Style="{StaticResource FormFieldRowStyle}">
                     <ComboBox Width="Auto"
                               HorizontalAlignment="Stretch"
-                              ItemsSource="{Binding BootConfigFiles}"
+                              ItemsSource="{Binding Workspace.BootConfigFiles}"
                               SelectedItem="{Binding ProjectEditor.BootConfigFile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                               Style="{StaticResource StandardComboBoxStyle}">
                         <ComboBox.ItemTemplate>
@@ -51,7 +51,7 @@
                 <HeaderedContentControl Header="波特率" Style="{StaticResource FormFieldRowStyle}">
                     <ComboBox Width="Auto"
                               HorizontalAlignment="Stretch"
-                              ItemsSource="{Binding BaudRates}"
+                              ItemsSource="{Binding Workspace.BaudRates}"
                               SelectedItem="{Binding ProjectEditor.BaudRate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                               Style="{StaticResource StandardComboBoxStyle}" />
                 </HeaderedContentControl>
@@ -59,7 +59,7 @@
                 <HeaderedContentControl Header="CAN 协议" Style="{StaticResource FormFieldRowStyle}">
                     <ComboBox Width="Auto"
                               HorizontalAlignment="Stretch"
-                              ItemsSource="{Binding CanProtocols}"
+                              ItemsSource="{Binding Workspace.CanProtocols}"
                               SelectedItem="{Binding ProjectEditor.CanProtocol, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                               Style="{StaticResource StandardComboBoxStyle}" />
                 </HeaderedContentControl>

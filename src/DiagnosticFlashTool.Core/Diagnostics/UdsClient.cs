@@ -1,5 +1,7 @@
 namespace DiagnosticFlashTool.Core.Diagnostics;
 
+internal delegate void UdsPayloadObserver(bool isResponse, ReadOnlyMemory<byte> payload);
+
 /// <summary>通过 ISO-TP 发送 UDS 请求并等待响应。</summary>
 /// <remarks>
 /// 初次响应按 P2 等待。收到 <c>0x78</c> 后按 P2* 等待后续响应，并遵守配置的总超时。
@@ -30,19 +32,30 @@ public sealed class UdsClient
             cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<UdsResponse> SendAsync(
+    public Task<UdsResponse> SendAsync(
         byte serviceId,
         IEnumerable<byte> parameters,
         UdsAddressing addressing,
         UdsTimingOptions timing,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) =>
+        SendAsync(serviceId, parameters, addressing, timing, cancellationToken, null);
+
+    internal async Task<UdsResponse> SendAsync(
+        byte serviceId,
+        IEnumerable<byte> parameters,
+        UdsAddressing addressing,
+        UdsTimingOptions timing,
+        CancellationToken cancellationToken,
+        UdsPayloadObserver? observePayload)
     {
         await _requestGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             timing.Validate();
             var request = new[] { serviceId }.Concat(parameters).ToArray();
-            var response = await _transport.SendAndReceiveAsync(request, addressing, timing.P2ClientTimeout, cancellationToken).ConfigureAwait(false);
+            var response = await _transport.SendAndReceiveAsync(
+                request, addressing, timing.P2ClientTimeout, cancellationToken, observePayload).ConfigureAwait(false);
+            observePayload?.Invoke(isResponse: true, response);
 
             var deadline = timing.PendingOverallTimeout is { } overall
                 ? DateTimeOffset.UtcNow + overall
@@ -59,6 +72,7 @@ public sealed class UdsClient
                     ? remaining
                     : timing.P2StarClientTimeout;
                 response = await _transport.WaitForPayloadAsync(waitTimeout, cancellationToken).ConfigureAwait(false);
+                observePayload?.Invoke(isResponse: true, response);
             }
 
             return UdsResponse.FromPayload(request, response);
@@ -88,14 +102,22 @@ public sealed class UdsClient
         byte[] request,
         UdsAddressing addressing,
         UdsTimingOptions timing,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) =>
+        SendRawAsync(request, addressing, timing, cancellationToken, null);
+
+    internal Task<UdsResponse> SendRawAsync(
+        byte[] request,
+        UdsAddressing addressing,
+        UdsTimingOptions timing,
+        CancellationToken cancellationToken,
+        UdsPayloadObserver? observePayload)
     {
         if (request.Length == 0)
         {
             throw new ArgumentException("UDS 请求数据不能为空。", nameof(request));
         }
 
-        return SendAsync(request[0], request.Skip(1), addressing, timing, cancellationToken);
+        return SendAsync(request[0], request.Skip(1), addressing, timing, cancellationToken, observePayload);
     }
 
     public async Task SendNoResponseAsync(

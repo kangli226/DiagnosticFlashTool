@@ -222,6 +222,50 @@ public sealed class FlashSessionServiceTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_ReportsPendingAndFinalUdsPayloadsInNodeOrder()
+    {
+        await using var device = new ImmediatePendingCanDevice();
+        await device.OpenAsync(new CanDeviceOptions { DeviceType = "Mock" }, CancellationToken.None);
+        using var transport = new IsoTpTransport(device, new DiagnosticTransportOptions
+        {
+            PhysicalRequestId = 0x700,
+            FunctionalRequestId = 0x7DF,
+            ResponseId = 0x708
+        });
+        IFlashFlowExecutor executor = new FlashFlowExecutor(new UdsClient(transport));
+        var communications = new RecordingCommunications();
+        var config = new BootConfig
+        {
+            Flow =
+            [
+                new() { Id = 1, Name = "读标识", Service = "0x22", Extend = ["F1 90"] },
+                new() { Id = 2, Name = "进入编程会话", Service = "0x10", SubService = "0x02" }
+            ]
+        };
+
+        var result = await executor.ExecuteAsync(new FlashExecutionRequest(config, new FirmwareSet())
+        {
+            CommunicationProgress = communications
+        });
+
+        Assert.True(result.Success, result.UserMessage);
+        Assert.Equal(
+            new (int? StepIndex, bool IsResponse, string Hex)[]
+            {
+                (0, false, "22F190"), (0, true, "7F2278"), (0, true, "62F190"),
+                (1, false, "1002"), (1, true, "5002")
+            },
+            communications.Entries.Select(message => (message.StepIndex, message.IsResponse, Convert.ToHexString(message.Payload.Span))));
+    }
+
+    private sealed class RecordingCommunications : IProgress<FlashCommunication>
+    {
+        public List<FlashCommunication> Entries { get; } = [];
+
+        public void Report(FlashCommunication value) => Entries.Add(value);
+    }
+
+    [Fact]
     public async Task IsoTp_CanFdSingleFrame_Uses64ByteFrameWithBRS()
     {
         await using var device = new RecordingCanDevice();
@@ -332,6 +376,27 @@ public sealed class FlashSessionServiceTests
     }
 
     [Fact]
+    public async Task DisposeAsync_WaitsForActiveOperationAndRejectsQueuedWork()
+    {
+        using var cancellation = new CancellationTokenSource();
+        await using var session = new FlashSessionService();
+        await session.ConnectAsync(new CanDeviceOptions { DeviceType = "Mock", BaudRate = 500_000 });
+
+        var listening = session.WaitForBusTrafficAsync(TimeSpan.FromSeconds(5), cancellation.Token);
+        var queued = session.SendFrameAsync(new CanFrame(0x700, [], 0, false, false));
+        var closing = session.DisposeAsync().AsTask();
+
+        Assert.True(session.IsConnected);
+        Assert.False(closing.IsCompleted);
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => listening);
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => queued.WaitAsync(TimeSpan.FromSeconds(5)));
+        await closing.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(session.IsConnected);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_CancelDuringDownload_ExitsTransferAndReturnsToDefaultSession()
     {
         using var cancellation = new CancellationTokenSource();
@@ -376,9 +441,10 @@ public sealed class FlashSessionServiceTests
         };
 
         var logProgress = new RecordingLogProgress();
+        var progress = new RecordingProgress();
         var exception = await Record.ExceptionAsync(() => executor.ExecuteAsync(
             new FlashExecutionRequest(bootConfig, firmwareSet) { LogProgress = logProgress },
-            null,
+            progress,
             cancellation.Token));
 
         Assert.True(
@@ -387,6 +453,9 @@ public sealed class FlashSessionServiceTests
         Assert.Contains(logProgress.Messages, message => message.Contains("开始刷写", StringComparison.Ordinal));
         Assert.Contains(logProgress.Messages, message => message.Contains("刷写已取消", StringComparison.Ordinal));
         Assert.Contains(logProgress.Messages, message => message.Contains("已返回默认会话", StringComparison.Ordinal));
+        Assert.Equal(
+            new[] { FirmwareDownloadPhase.RequestDownload, FirmwareDownloadPhase.TransferData },
+            progress.Entries.Select(entry => entry.DownloadPhase).OfType<FirmwareDownloadPhase>().Distinct());
 
         var sent = device.SentSingleFramePayloads();
 
@@ -458,6 +527,15 @@ public sealed class FlashSessionServiceTests
             entry.Percent > 0 && entry.Message.Contains("应用固件下载", StringComparison.Ordinal));
         Assert.InRange(firstDownloadProgress.Percent, 1, 5);
         Assert.True(progress.Values.SequenceEqual(progress.Values.OrderBy(value => value)));
+        var phases = progress.Entries.Select(entry => entry.DownloadPhase).OfType<FirmwareDownloadPhase>().ToArray();
+        var transitions = phases.Where((phase, index) => index == 0 || phases[index - 1] != phase);
+        Assert.Equal(
+            new[]
+            {
+                FirmwareDownloadPhase.RequestDownload, FirmwareDownloadPhase.TransferData, FirmwareDownloadPhase.RequestTransferExit,
+                FirmwareDownloadPhase.RequestDownload, FirmwareDownloadPhase.TransferData, FirmwareDownloadPhase.RequestTransferExit
+            },
+            transitions);
     }
 
     [Theory]
@@ -704,18 +782,18 @@ public sealed class FlashSessionServiceTests
 
     /// <summary>收集刷写过程中报告的进度。</summary>
     /// <remarks>
-    /// 同时保留百分比序列以及带消息的记录，便于验证进度单调性和步骤提示。
+    /// 保留百分比序列和完整上报，便于验证进度单调性及阶段顺序。
     /// </remarks>
     private sealed class RecordingProgress : IProgress<DiagnosticFlashTool.Core.Flashing.FlashProgress>
     {
         public List<int> Values { get; } = [];
 
-        public List<(int Percent, string Message)> Entries { get; } = [];
+        public List<FlashProgress> Entries { get; } = [];
 
         public void Report(DiagnosticFlashTool.Core.Flashing.FlashProgress value)
         {
             Values.Add(value.Percent);
-            Entries.Add((value.Percent, value.Message));
+            Entries.Add(value);
         }
     }
 

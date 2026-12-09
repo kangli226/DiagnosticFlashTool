@@ -1,5 +1,4 @@
-<!-- 还原及构建均使用独立的 x86 运行时，不继承宿主命令行的架构和部署模式。 -->
-<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="RuntimeIdentifier;SelfContained">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -7,12 +6,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>DiagnosticFlashTool.SeedKeyWorker</AssemblyName>
     <RootNamespace>DiagnosticFlashTool.SeedKeyWorker</RootNamespace>
-    <PlatformTarget>x86</PlatformTarget>
-    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
-    <SelfContained>false</SelfContained>
+    <!-- 默认保留 x86 构建，发布时可按供应商 DLL 的位数指定运行时标识符。 -->
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x86</RuntimeIdentifier>
+    <PlatformTarget Condition="'$(RuntimeIdentifier)' == 'win-x86'">x86</PlatformTarget>
+    <PlatformTarget Condition="'$(RuntimeIdentifier)' == 'win-x64'">x64</PlatformTarget>
+    <SelfContained Condition="'$(SelfContained)' == ''">false</SelfContained>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DiagnosticFlashTool.Infrastructure\DiagnosticFlashTool.Infrastructure.csproj" />
+    <ProjectReference Include="..\DiagnosticFlashTool.SeedKey\DiagnosticFlashTool.SeedKey.csproj" />
   </ItemGroup>
 </Project>

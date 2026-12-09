@@ -1,4 +1,6 @@
 using DiagnosticFlashTool.Core.Algorithms;
+using DiagnosticFlashTool.Core.Configuration;
+using DiagnosticFlashTool.SeedKey;
 
 namespace DiagnosticFlashTool.Infrastructure.Security;
 
@@ -20,6 +22,36 @@ public sealed class DllSeedKeyAlgorithm : ISeedKeyAlgorithm
     }
 
     public string Name => _options.AlgorithmName;
+
+    /// <summary>按项目文件的位置解析 DLL 路径，并预先检查选项和文件是否存在。</summary>
+    /// <param name="config">项目条目中的 DLL 配置。</param>
+    /// <param name="projectConfigPath">包含该项目的 projects.json 路径。</param>
+    public static DllSeedKeyAlgorithm FromProjectConfig(ProjectSeedKeyDllConfig config, string projectConfigPath)
+    {
+        if (string.IsNullOrWhiteSpace(config.DllPath))
+        {
+            throw new ArgumentException("请填写 DllPath。", nameof(config));
+        }
+
+        if (string.IsNullOrWhiteSpace(config.AlgorithmName) || string.IsNullOrWhiteSpace(config.EntryPoint))
+        {
+            throw new ArgumentException("请填写 AlgorithmName 和 EntryPoint。", nameof(config));
+        }
+
+        var projectDirectory = Path.GetDirectoryName(Path.GetFullPath(projectConfigPath))!;
+        var options = new SeedKeyDllOptions
+        {
+            DllPath = Path.GetFullPath(config.DllPath.Trim(), projectDirectory),
+            AlgorithmName = config.AlgorithmName.Trim(),
+            EntryPoint = config.EntryPoint.Trim(),
+            CallingConvention = config.CallingConvention?.Trim() ?? string.Empty,
+            SecurityLevel = SeedKeyDllOptions.ParseSecurityLevel(config.SecurityLevel),
+            Variant = config.Variant ?? string.Empty,
+            Options = config.Options ?? string.Empty,
+            TimeoutMs = config.TimeoutMs
+        };
+        return new DllSeedKeyAlgorithm(options.Validate());
+    }
 
     public async ValueTask<byte[]> ComputeKeyAsync(
         byte[] seed,

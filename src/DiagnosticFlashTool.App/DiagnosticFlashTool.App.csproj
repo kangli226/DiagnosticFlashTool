@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\DiagnosticFlashTool.Application\DiagnosticFlashTool.Application.csproj" />
     <ProjectReference Include="..\DiagnosticFlashTool.Core\DiagnosticFlashTool.Core.csproj" />
     <ProjectReference Include="..\DiagnosticFlashTool.Infrastructure\DiagnosticFlashTool.Infrastructure.csproj" />
   </ItemGroup>
@@ -20,11 +21,35 @@
     <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)' == 'FlashProjects'">
+    <AssemblyName>DiagnosticFlashTool.FlashProjects</AssemblyName>
+    <DefineConstants>$(DefineConstants);FLASH_PROJECTS</DefineConstants>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
   <ItemGroup>
-    <Content Include="resources\**\*.*" Exclude="resources\download.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="resources\**\*.*" Exclude="resources\download.ico;resources\configs\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="resources\configs\**\*.*" CopyToOutputDirectory="PreserveNewest" Condition="'$(Configuration)' != 'FlashProjects'" />
     <!-- WPF 从程序集读取窗口图标，托盘从发布目录读取同一份文件。 -->
     <Resource Include="resources\download.ico" />
     <None Update="resources\download.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'FlashProjects' and '$(FlashProjectsConfigDirectory)' != ''">
+    <Content Include="$(FlashProjectsConfigDirectory)\projects.json"
+             Condition="Exists('$(FlashProjectsConfigDirectory)\projects.json')"
+             Link="resources\configs\projects.json" CopyToPublishDirectory="Always" />
+    <Content Include="$(FlashProjectsConfigDirectory)\Boot\*.json"
+             Link="resources\configs\Boot\%(Filename)%(Extension)" CopyToPublishDirectory="Always" />
+    <Content Include="$(FlashProjectsConfigDirectory)\SeedKey\**\*.*"
+             Link="resources\configs\SeedKey\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+
+  <Target Name="ValidateFlashProjectsPublish" BeforeTargets="PrepareForPublish">
+    <Error Condition="'$(PublishProfileName)' == 'FlashProjects-win-x64' and '$(Configuration)' != 'FlashProjects'"
+           Text="请使用 -c FlashProjects 发布刷写项目工具。" />
+    <Error Condition="'$(Configuration)' == 'FlashProjects' and ('$(FlashProjectsConfigDirectory)' == '' or !Exists('$(FlashProjectsConfigDirectory)\projects.json'))"
+           Text="请通过 -p:FlashProjectsConfigDirectory 指定包含 projects.json 的交付配置目录。" />
+  </Target>
 
 </Project>

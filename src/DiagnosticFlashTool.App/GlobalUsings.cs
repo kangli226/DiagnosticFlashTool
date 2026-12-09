@@ -1,4 +1,4 @@
-global using Application = System.Windows.Application;
+global using WpfApplication = System.Windows.Application;
 global using DataGrid = System.Windows.Controls.DataGrid;
 global using Key = System.Windows.Input.Key;
 global using KeyEventArgs = System.Windows.Input.KeyEventArgs;

@@ -53,6 +53,8 @@ dotnet publish src/DiagnosticFlashTool.App/DiagnosticFlashTool.App.csproj -c Rel
 
 交付 `artifacts/publish/DiagnosticFlashTool/` 的完整目录，目标机需要 x64 .NET 10 Desktop Runtime。使用 ZLG 设备时，安装对应驱动并保留发布目录中的 `resources/native/`。[目标机验收](docs/发布与验收说明.md#3-目标机验收)
 
+给操作人员交付时，可将选定项目发布为 `DiagnosticFlashTool.FlashProjects.exe`。独立版复用主程序的固件刷写、只读流程、操作日志和适配器设置，启动时读取随包提供的项目及 BOOT 配置。[刷写项目独立版](docs/发布与验收说明.md#4-刷写项目独立版)
+
 ## 文档
 
 - 功能范围、已知限制、Mock 和台架验收。[软件功能说明](docs/软件功能说明.md)
@@ -61,9 +63,9 @@ dotnet publish src/DiagnosticFlashTool.App/DiagnosticFlashTool.App.csproj -c Rel
 - 主窗口、页面导航、共享样式和界面验收。[界面设计规范](docs/界面设计规范.md)
 - 页面骨架、表单、表格、日志和按钮的 XAML 示例。[界面设计模板](docs/界面设计模板.md)
 - 发布命令、运行时和目标机验收。[发布与验收说明](docs/发布与验收说明.md)
-- 固定 ECU 的构建配置、Seed&Key DLL 和实车接入。[ECU-X 构建与配置说明](docs/ECU专用烧写工具配置说明.md)
 
 ### 历史记录
 
+- 全部改动的按日记录，按新增 / 变更 / 修复 / 移除 / 文档分类。[更新日志](CHANGELOG.md)
 - 桌面改版、Shell 演进、样式调整及当时的验收结果。[界面设计变更记录](docs/界面设计变更记录.md)
 - 功能缺口分析、改造批次和后续 UI 维护建议。[改造建议与功能缺口分析](docs/改造建议与功能缺口分析.md)

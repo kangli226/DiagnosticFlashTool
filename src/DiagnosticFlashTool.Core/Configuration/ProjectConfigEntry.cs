@@ -45,6 +45,10 @@ public sealed class ProjectConfigEntry : INotifyPropertyChanged
     [JsonPropertyName("FlashFilePath")]
     public string FlashFilePath { get; set; } = string.Empty;
 
+    [JsonPropertyName("SeedKeyDll")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ProjectSeedKeyDllConfig? SeedKeyDll { get; set; }
+
     [JsonIgnore]
     public bool IsDriverFileConfigured => !string.IsNullOrWhiteSpace(DriveFilePath);
 

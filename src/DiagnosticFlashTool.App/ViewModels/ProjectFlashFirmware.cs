@@ -16,4 +16,5 @@ public sealed record ProjectFlashFirmware(FirmwareImageKind Kind, string FilePat
     public DiagnosticStatusKind StatusKind { get; init; }
     public string StatusText { get; init; } = string.Empty;
     public string StatusDetail { get; init; } = string.Empty;
+    public string ImageSummary => StatusKind == DiagnosticStatusKind.Success ? StatusDetail : string.Empty;
 }

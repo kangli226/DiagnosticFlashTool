@@ -71,7 +71,7 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
         IProgress<FlashProgress>? progress,
         CancellationToken cancellationToken)
     {
-        var context = new FlashExecutionContext(request.LogProgress);
+        var context = new FlashExecutionContext(request);
 
         try
         {
@@ -108,6 +108,7 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var step = request.BootConfig.Flow[index];
+                context.StepIndex = index;
                 var stepWeight = weights[index];
                 var stepBaseWeight = completedWeight;
 
@@ -119,11 +120,12 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
                     return Math.Clamp((int)Math.Round(overall * 100), 0, 100);
                 }
 
-                void ReportStepProgress(int percentWithinStep, string message)
+                void ReportStepProgress(int percentWithinStep, string message, FirmwareDownloadPhase? phase = null)
                 {
                     progress?.Report(new FlashProgress(CalculateOverallProgress(percentWithinStep), message, step.Id)
                     {
-                        StepIndex = index
+                        StepIndex = index,
+                        DownloadPhase = phase
                     });
                 }
 
@@ -172,6 +174,7 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
                 });
                 completedWeight += stepWeight;
                 context.WriteLog($"步骤 {step.Id} 已完成：{step.Name}");
+                context.StepIndex = null;
             }
 
             if (context.PendingCrcVerifications.Count > 0)
@@ -299,7 +302,8 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
             parameters,
             FlashStepUdsSettings.ParseAddressing(step.AddressingMode),
             context.EffectiveTiming,
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken,
+            context.ObservePayload).ConfigureAwait(false);
 
         FlashStepUdsSettings.EnsurePositive(response);
         context.WriteLog($"接收：{response}");
@@ -325,7 +329,7 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
         FirmwareImage? image,
         FlashStepConfig step,
         FlashExecutionContext context,
-        Action<int, string> reportProgress,
+        Action<int, string, FirmwareDownloadPhase?> reportProgress,
         CancellationToken cancellationToken)
     {
         var firmware = RequireFirmware(image, FirmwareImageKind.Driver);
@@ -337,7 +341,7 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
             item =>
             {
                 var percent = CalculatePercent(item.TransferredBytes, item.TotalBytes);
-                reportProgress(percent, item.Message);
+                reportProgress(percent, item.Message, item.Phase);
             },
             context,
             cancellationToken).ConfigureAwait(false);
@@ -347,7 +351,7 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
         IReadOnlyList<FirmwareImage> images,
         FlashStepConfig step,
         FlashExecutionContext context,
-        Action<int, string> reportProgress,
+        Action<int, string, FirmwareDownloadPhase?> reportProgress,
         CancellationToken cancellationToken)
     {
         if (images.Count == 0)
@@ -385,7 +389,7 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
                 item =>
                 {
                     var percent = CalculatePercent(imageBaseBytes + item.TransferredBytes, totalBytes);
-                    reportProgress(percent, $"应用固件下载 {percent}%");
+                    reportProgress(percent, $"应用固件下载 {percent}%", item.Phase);
                 },
                 context,
                 cancellationToken).ConfigureAwait(false);
@@ -448,10 +452,11 @@ public sealed class FlashFlowExecutor : IFlashFlowExecutor
         }
 
         context.NonDefaultSessionActive = false;
+        context.StepIndex = null;
         try
         {
             var response = await _udsClient
-                .SendAsync(0x10, [0x01], UdsAddressing.Physical, CleanupTiming, CancellationToken.None)
+                .SendAsync(0x10, [0x01], UdsAddressing.Physical, CleanupTiming, CancellationToken.None, context.ObservePayload)
                 .ConfigureAwait(false);
             FlashStepUdsSettings.EnsurePositive(response);
             context.WriteLog("已返回默认会话（0x10 0x01）。");

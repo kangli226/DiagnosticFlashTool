@@ -10,13 +10,17 @@ public sealed class AsyncRelayCommand : ICommand
 {
     private readonly Func<CancellationToken, Task> _execute;
     private readonly Func<bool>? _canExecute;
+    private readonly Action<Exception>? _reportError;
     private CancellationTokenSource? _cts;
+    private Task _completion = Task.CompletedTask;
     private bool _isRunning;
 
-    public AsyncRelayCommand(Func<CancellationToken, Task> execute, Func<bool>? canExecute = null)
+    public AsyncRelayCommand(Func<CancellationToken, Task> execute, Func<bool>? canExecute = null,
+        Action<Exception>? reportError = null)
     {
         _execute = execute;
         _canExecute = canExecute;
+        _reportError = reportError;
     }
 
     public event EventHandler? CanExecuteChanged;
@@ -33,14 +37,16 @@ public sealed class AsyncRelayCommand : ICommand
             return;
         }
 
-        _isRunning = true;
-        RaiseCanExecuteChanged();
-
-        // Created per run so a cancel request can never leak into the next invocation.
         using var cts = new CancellationTokenSource();
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _completion = completion.Task;
         _cts = cts;
+        _isRunning = true;
         try
         {
+            // 通知触发的关闭操作也必须能取消并等待本次执行。
+            RaiseCanExecuteChanged();
+            cts.Token.ThrowIfCancellationRequested();
             await _execute(cts.Token);
         }
         catch (OperationCanceledException)
@@ -49,13 +55,20 @@ public sealed class AsyncRelayCommand : ICommand
         }
         catch (Exception ex)
         {
-            CommandErrorHandler.Report(ex);
+            CommandErrorHandler.Report(ex, _reportError);
         }
         finally
         {
             _cts = null;
             _isRunning = false;
-            RaiseCanExecuteChanged();
+            try
+            {
+                RaiseCanExecuteChanged();
+            }
+            finally
+            {
+                completion.SetResult();
+            }
         }
     }
 
@@ -72,6 +85,17 @@ public sealed class AsyncRelayCommand : ICommand
         {
             // The run completed between reading the field and cancelling it.
         }
+        catch (AggregateException ex)
+        {
+            CommandErrorHandler.Report(ex, _reportError);
+        }
+    }
+
+    internal Task CancelAndWaitAsync()
+    {
+        var completion = _completion;
+        Cancel();
+        return completion;
     }
 
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);

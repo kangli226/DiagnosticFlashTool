@@ -155,7 +155,7 @@
 
     <!-- 深色框架区按钮：沿用普通按钮模板，只替换前景与交互态画刷。 -->
     <ResourceDictionary x:Key="Button.OnChromeStateResources">
-        <!-- Fluent 模板的正常态前景取自 ButtonForeground 资源，仅设置 Foreground 属性不会改变菜单文字。 -->
+        <!-- Fluent 模板通过 ButtonForeground 资源获取按钮的正常态前景。 -->
         <SolidColorBrush x:Key="ButtonForeground" Color="{StaticResource Color.Chrome.Text}" />
         <SolidColorBrush x:Key="ButtonBackground" Color="Transparent" />
         <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />

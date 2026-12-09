@@ -4,7 +4,6 @@ using DiagnosticFlashTool.Core.Diagnostics;
 using DiagnosticFlashTool.Core.Firmware;
 using DiagnosticFlashTool.Core.Flashing;
 using DiagnosticFlashTool.Infrastructure.Can;
-using DiagnosticFlashTool.Infrastructure.Security;
 
 namespace DiagnosticFlashTool.Application;
 
@@ -14,12 +13,16 @@ namespace DiagnosticFlashTool.Application;
 /// </remarks>
 public sealed class FlashSessionService : IAsyncDisposable
 {
+    public sealed record ConnectionInfo(CanDeviceInfo? DeviceInfo, CanProtocol ActiveProtocol, uint BaudRate);
+
     private readonly CanDeviceFactory _deviceFactory;
     private readonly FirmwareLoader _firmwareLoader;
     private readonly SemaphoreSlim _operationGate = new(1, 1);
+    private readonly Lock _disposeLock = new();
     private ICanDevice? _device;
     private CanDeviceOptions? _connectedOptions;
-    private bool _disposed;
+    private volatile bool _closing;
+    private Task? _disposeTask;
 
     public FlashSessionService(
         CanDeviceFactory? deviceFactory = null,
@@ -33,6 +36,22 @@ public sealed class FlashSessionService : IAsyncDisposable
     public event EventHandler<CanFrame>? FrameSent;
 
     public bool IsConnected => _device?.IsOpen == true;
+    public ConnectionInfo? Connection { get; private set; }
+
+    public async Task<CanDeviceInfo?> ProbeAsync(string deviceType, CancellationToken cancellationToken = default)
+    {
+        await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfClosing();
+            return await _deviceFactory.CreateProbe(deviceType)
+                .ProbeAsync(deviceType, cancellationToken: cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _operationGate.Release();
+        }
+    }
 
     public async Task ConnectAsync(CanDeviceOptions options, CancellationToken cancellationToken = default)
     {
@@ -40,7 +59,7 @@ public sealed class FlashSessionService : IAsyncDisposable
         await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            ThrowIfDisposed();
+            ThrowIfClosing();
             if (IsConnected)
             {
                 if (ConnectionMatches(options, _connectedOptions))
@@ -62,8 +81,9 @@ public sealed class FlashSessionService : IAsyncDisposable
             try
             {
                 await device.OpenAsync(options, cancellationToken).ConfigureAwait(false);
-                _device = device;
                 _connectedOptions = CopyConnectionOptions(options);
+                Connection = new(device.DeviceInfo, device.ActiveProtocol, options.BaudRate);
+                _device = device;
             }
             catch
             {
@@ -84,7 +104,51 @@ public sealed class FlashSessionService : IAsyncDisposable
         await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            ThrowIfClosing();
             await DisconnectCoreAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _operationGate.Release();
+        }
+    }
+
+    public async Task SendFrameAsync(CanFrame frame, CancellationToken cancellationToken = default)
+    {
+        await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await GetConnectedDevice().SendAsync(frame, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _operationGate.Release();
+        }
+    }
+
+    public async Task<bool> WaitForBusTrafficAsync(TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var device = GetConnectedDevice();
+            var received = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void OnTraffic(object? sender, CanFrame frame) => received.TrySetResult();
+
+            device.FrameReceived += OnTraffic;
+            try
+            {
+                await received.Task.WaitAsync(timeout, cancellationToken).ConfigureAwait(false);
+                return true;
+            }
+            catch (TimeoutException)
+            {
+                return false;
+            }
+            finally
+            {
+                device.FrameReceived -= OnTraffic;
+            }
         }
         finally
         {
@@ -103,50 +167,18 @@ public sealed class FlashSessionService : IAsyncDisposable
         await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            ThrowIfDisposed();
-            var device = _device;
-            if (device is null || !device.IsOpen)
-            {
-                throw new InvalidOperationException("CAN 设备尚未连接。");
-            }
-
+            var device = GetConnectedDevice();
             if (!ConnectionMatches(options.Device, _connectedOptions))
             {
                 throw new InvalidOperationException("刷写参数与当前 CAN 连接不一致，请断开设备后重新连接。");
             }
 
-            if (device is MockCanDevice mockDevice)
-            {
-                mockDevice.ConfigureTransport(options.Transport);
-            }
-
             var firmwareSet = await Task.Run(
                 () => LoadFirmwareSet(options),
                 cancellationToken).ConfigureAwait(false);
-            using var transport = new IsoTpTransport(device, options.Transport);
-            var udsClient = new UdsClient(transport);
-            var algorithms = options.CreateAlgorithmRegistry();
-
-            var testerPresent = CreateTesterPresentScheduler(udsClient, options.Timing);
-            testerPresent?.Start();
-            try
-            {
-                IFlashFlowExecutor executor = new FlashFlowExecutor(udsClient, algorithms);
-                return await executor.ExecuteAsync(
-                    new FlashExecutionRequest(
-                        options.BootConfig,
-                        firmwareSet,
-                        options.Timing),
-                    progress,
-                    cancellationToken).ConfigureAwait(false);
-            }
-            finally
-            {
-                if (testerPresent is not null)
-                {
-                    await testerPresent.DisposeAsync().ConfigureAwait(false);
-                }
-            }
+            var request = new FlashExecutionRequest(options.BootConfig, firmwareSet, options.Timing);
+            return await ExecuteFlashAsync(device, request, options.Transport, options.CreateAlgorithmRegistry(),
+                progress, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -154,14 +186,68 @@ public sealed class FlashSessionService : IAsyncDisposable
         }
     }
 
-    public async ValueTask DisposeAsync()
+    /// <summary>执行宿主已校验并加载的刷写请求。</summary>
+    /// <remarks>调用方负责校验项目配置和加载固件。未提供时序时沿用 Core 的默认时序。</remarks>
+    public async Task<FlashResult> FlashAsync(
+        FlashExecutionRequest request,
+        DiagnosticTransportOptions transport,
+        SeedKeyAlgorithmRegistry algorithms,
+        IProgress<FlashProgress>? progress = null,
+        CancellationToken cancellationToken = default)
     {
-        if (_disposed)
+        await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            return;
+            var device = GetConnectedDevice();
+            if (transport.Channel != _connectedOptions!.Channel)
+            {
+                throw new InvalidOperationException("诊断传输通道必须与已连接的 CAN 通道一致。");
+            }
+
+            return await ExecuteFlashAsync(device, request, transport, algorithms, progress, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            _operationGate.Release();
+        }
+    }
+
+    private static async Task<FlashResult> ExecuteFlashAsync(
+        ICanDevice device,
+        FlashExecutionRequest request,
+        DiagnosticTransportOptions options,
+        SeedKeyAlgorithmRegistry algorithms,
+        IProgress<FlashProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        if (device is MockCanDevice mockDevice)
+        {
+            mockDevice.ConfigureTransport(options);
         }
 
-        _disposed = true;
+        using var transport = new IsoTpTransport(device, options);
+        var udsClient = new UdsClient(transport);
+        await using var testerPresent = request.Timing is { TesterPresentIntervalMs: > 0 } timing
+            ? new TesterPresentScheduler(udsClient, TimeSpan.FromMilliseconds(timing.TesterPresentIntervalMs), UdsAddressing.Physical)
+            : null;
+        testerPresent?.Start();
+
+        var executor = new FlashFlowExecutor(udsClient, algorithms);
+        return await executor.ExecuteAsync(request, progress, cancellationToken).ConfigureAwait(false);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        lock (_disposeLock)
+        {
+            _closing = true;
+            return new(_disposeTask ??= DisposeCoreAsync());
+        }
+    }
+
+    private async Task DisposeCoreAsync()
+    {
         await _operationGate.WaitAsync().ConfigureAwait(false);
         try
         {
@@ -169,8 +255,8 @@ public sealed class FlashSessionService : IAsyncDisposable
         }
         finally
         {
+            // 已排队的调用仍需进入操作门并检查关闭状态。
             _operationGate.Release();
-            _operationGate.Dispose();
         }
     }
 
@@ -194,24 +280,12 @@ public sealed class FlashSessionService : IAsyncDisposable
         };
     }
 
-    private static TesterPresentScheduler? CreateTesterPresentScheduler(UdsClient udsClient, UdsTimingOptions timing)
-    {
-        if (timing.TesterPresentIntervalMs <= 0)
-        {
-            return null;
-        }
-
-        return new TesterPresentScheduler(
-            udsClient,
-            TimeSpan.FromMilliseconds(timing.TesterPresentIntervalMs),
-            UdsAddressing.Physical);
-    }
-
     private async Task DisconnectCoreAsync(CancellationToken cancellationToken)
     {
         var device = _device;
         _device = null;
         _connectedOptions = null;
+        Connection = null;
         if (device is null)
         {
             return;
@@ -233,10 +307,15 @@ public sealed class FlashSessionService : IAsyncDisposable
 
     private void ForwardFrameSent(object? sender, CanFrame frame) => FrameSent?.Invoke(this, frame);
 
-    private void ThrowIfDisposed()
+    private ICanDevice GetConnectedDevice()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ThrowIfClosing();
+        return _device is { IsOpen: true } device
+            ? device
+            : throw new InvalidOperationException("CAN 设备尚未连接。");
     }
+
+    private void ThrowIfClosing() => ObjectDisposedException.ThrowIf(_closing, this);
 
     private static CanDeviceOptions CopyConnectionOptions(CanDeviceOptions options)
     {

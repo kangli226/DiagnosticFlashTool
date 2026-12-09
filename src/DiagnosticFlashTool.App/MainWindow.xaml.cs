@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -8,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using DiagnosticFlashTool.App.ViewModels;
+using DiagnosticFlashTool.App.Views;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
@@ -16,28 +16,38 @@ namespace DiagnosticFlashTool.App;
 
 /// <summary>承载通用刷写工具的主界面与托盘交互。</summary>
 /// <remarks>
-/// 开启后台运行时，关闭窗口会将应用隐藏到托盘。真正退出时释放视图模型持有的设备资源。
+/// 开启后台运行时，关闭窗口会将应用隐藏到托盘。真正退出前等待视图模型完成编辑确认和设备清理。
 /// </remarks>
 public partial class MainWindow : Window
 {
     private const int WmGetMinMaxInfo = 0x0024;
     private const int DwmWindowCornerPreferenceAttribute = 33;
     private Forms.NotifyIcon? _notifyIcon;
-    private System.Windows.Point? _newFlowProjectDialogDragStart;
-    private Vector _newFlowProjectDialogStartOffset;
-    private IInputElement? _newFlowProjectDialogPreviousFocus;
     private bool _exitRequested;
+    private bool _exitInProgress;
+    private bool _closeApproved;
 
-    public MainWindow() : this(new MainViewModel())
+    public MainWindow() : this(null)
     {
     }
 
-    public MainWindow(MainViewModel viewModel)
+    public MainWindow(MainViewModel? viewModel)
     {
         InitializeComponent();
-        viewModel.PropertyChanged += MainViewModel_PropertyChanged;
+        viewModel ??= new MainViewModel((name, action) => UnsavedChangesDialog.Prompt(name, action, this));
+        viewModel.Workspace.PropertyChanged += Workspace_PropertyChanged;
         DataContext = viewModel;
         SyncNotifyIcon(viewModel);
+        Loaded += MainWindow_Loaded;
+    }
+
+    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        Loaded -= MainWindow_Loaded;
+        if (DataContext is MainViewModel viewModel)
+        {
+            await viewModel.InitializeAsync();
+        }
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -76,39 +86,73 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (!_exitRequested
-            && DataContext is MainViewModel { KeepRunningInTray: true })
+        base.OnClosing(e);
+        if (e.Cancel || _closeApproved)
         {
-            e.Cancel = true;
+            return;
+        }
+
+        e.Cancel = true;
+        if (_exitInProgress)
+        {
+            return;
+        }
+
+        if (!_exitRequested
+            && DataContext is MainViewModel { Workspace.KeepRunningInTray: true })
+        {
             EnsureNotifyIcon();
             Hide();
             return;
         }
 
-        base.OnClosing(e);
+        _exitInProgress = true;
+        // 先结束本次 Closing。清理完成后才允许再次 Close，期间 Dispatcher 仍可处理任务的收尾通知。
+        _ = Dispatcher.InvokeAsync(CompleteExitAsync);
+    }
+
+    private async Task CompleteExitAsync()
+    {
+        try
+        {
+            if (DataContext is MainViewModel viewModel)
+            {
+                if (!IsVisible && viewModel.Workspace.HasPendingChanges)
+                {
+                    RestoreFromTray();
+                }
+                try
+                {
+                    if (!await viewModel.TryCloseAsync())
+                    {
+                        return;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    CommandErrorHandler.Report(ex, viewModel.Workspace.HandleCommandException);
+                    if (!viewModel.Workspace.IsClosing)
+                    {
+                        return;
+                    }
+                }
+            }
+
+            _closeApproved = true;
+            Close();
+        }
+        finally
+        {
+            _exitInProgress = false;
+            _exitRequested = false;
+        }
     }
 
     protected override void OnClosed(EventArgs e)
     {
         if (DataContext is MainViewModel viewModel)
         {
-            viewModel.PropertyChanged -= MainViewModel_PropertyChanged;
-
-            // The CAN device has to be released before the process exits, otherwise the
-            // native driver handle stays open. DisposeAsync is UI-free and every device
-            // implementation completes synchronously, so waiting here cannot deadlock.
-            // The wait is still bounded so a misbehaving driver can never hang the exit.
-            try
-            {
-                if (!viewModel.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5)))
-                {
-                    Debug.WriteLine("Timed out while releasing the CAN device.");
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Failed to release the CAN device: {ex}");
-            }
+            viewModel.Workspace.PropertyChanged -= Workspace_PropertyChanged;
         }
 
         _notifyIcon?.Dispose();
@@ -116,10 +160,10 @@ public partial class MainWindow : Window
         base.OnClosed(e);
     }
 
-    private void MainViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private void Workspace_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainViewModel.KeepRunningInTray)
-            && sender is MainViewModel viewModel)
+        if ((string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(WorkspaceViewModel.KeepRunningInTray))
+            && DataContext is MainViewModel viewModel)
         {
             SyncNotifyIcon(viewModel);
         }
@@ -127,7 +171,7 @@ public partial class MainWindow : Window
 
     private void SyncNotifyIcon(MainViewModel viewModel)
     {
-        if (viewModel.KeepRunningInTray)
+        if (viewModel.Workspace.KeepRunningInTray)
         {
             EnsureNotifyIcon();
             return;
@@ -139,150 +183,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private void MenuButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not System.Windows.Controls.Button button || button.ContextMenu is null)
-        {
-            return;
-        }
-
-        button.ContextMenu.PlacementTarget = button;
-        button.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
-        button.ContextMenu.IsOpen = true;
-    }
-
-    private void Navigate_Click(object sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainViewModel viewModel
-            || sender is not System.Windows.Controls.MenuItem menuItem
-            || menuItem.Tag is null
-            || !int.TryParse(menuItem.Tag.ToString(), out var shellIndex))
-        {
-            return;
-        }
-
-        viewModel.NavigateToUdsPage(shellIndex);
-    }
-
-    private void NavigateProject_Click(object sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainViewModel viewModel
-            || sender is not System.Windows.Controls.MenuItem menuItem
-            || !int.TryParse(menuItem.Tag?.ToString(), out var shellIndex))
-        {
-            return;
-        }
-
-        viewModel.NavigateToProjectPage(viewModel.SelectedProject, shellIndex);
-    }
-
     private void ShellNavigationPage_Checked(object sender, RoutedEventArgs e)
     {
         if (sender is RadioButton { DataContext: ShellNavigationItemViewModel { IsSelected: false } page })
         {
             // Checked 同时覆盖鼠标、方向键和辅助功能触发；业务选择由同一个命令处理。
             page.NavigateCommand.Execute(null);
-        }
-    }
-
-    private void FlowStepTemplateDialogOverlay_IsVisibleChanged(
-        object sender,
-        DependencyPropertyChangedEventArgs e)
-    {
-        if (e.NewValue is true)
-        {
-            Dispatcher.BeginInvoke(
-                System.Windows.Threading.DispatcherPriority.Input,
-                new Action(() => FlowStepTemplateComboBox.Focus()));
-        }
-    }
-
-    private void NewFlowProjectDialogOverlay_IsVisibleChanged(
-        object sender,
-        DependencyPropertyChangedEventArgs e)
-    {
-        if (e.NewValue is not true)
-        {
-            EndNewFlowProjectDialogDrag(NewFlowProjectDialogHeader);
-            var previousFocus = _newFlowProjectDialogPreviousFocus;
-            _newFlowProjectDialogPreviousFocus = null;
-            if (previousFocus is not null)
-            {
-                Dispatcher.BeginInvoke(
-                    System.Windows.Threading.DispatcherPriority.Input,
-                    new Action(() =>
-                    {
-                        if (previousFocus is UIElement { IsVisible: true, IsEnabled: true } element)
-                        {
-                            element.Focus();
-                        }
-                    }));
-            }
-
-            return;
-        }
-
-        _newFlowProjectDialogPreviousFocus = Keyboard.FocusedElement;
-        NewFlowProjectDialogTransform.X = 0;
-        NewFlowProjectDialogTransform.Y = 0;
-        Dispatcher.BeginInvoke(
-            System.Windows.Threading.DispatcherPriority.Input,
-            new Action(() => NewFlowProjectNameTextBox.Focus()));
-    }
-
-    private void NewFlowProjectDialogHeader_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.LeftButton != MouseButtonState.Pressed || sender is not UIElement header)
-        {
-            return;
-        }
-
-        _newFlowProjectDialogDragStart = e.GetPosition(NewFlowProjectDialogOverlay);
-        _newFlowProjectDialogStartOffset = new Vector(
-            NewFlowProjectDialogTransform.X,
-            NewFlowProjectDialogTransform.Y);
-        header.CaptureMouse();
-        e.Handled = true;
-    }
-
-    private void NewFlowProjectDialogHeader_MouseMove(object sender, MouseEventArgs e)
-    {
-        if (_newFlowProjectDialogDragStart is null || e.LeftButton != MouseButtonState.Pressed)
-        {
-            EndNewFlowProjectDialogDrag(sender);
-            return;
-        }
-
-        var currentPosition = e.GetPosition(NewFlowProjectDialogOverlay);
-        var horizontalLimit = Math.Max(
-            0,
-            (NewFlowProjectDialogOverlay.ActualWidth - NewFlowProjectDialogPanel.ActualWidth) / 2 - 16);
-        var verticalLimit = Math.Max(
-            0,
-            (NewFlowProjectDialogOverlay.ActualHeight - NewFlowProjectDialogPanel.ActualHeight) / 2 - 16);
-
-        NewFlowProjectDialogTransform.X = Math.Clamp(
-            _newFlowProjectDialogStartOffset.X + currentPosition.X - _newFlowProjectDialogDragStart.Value.X,
-            -horizontalLimit,
-            horizontalLimit);
-        NewFlowProjectDialogTransform.Y = Math.Clamp(
-            _newFlowProjectDialogStartOffset.Y + currentPosition.Y - _newFlowProjectDialogDragStart.Value.Y,
-            -verticalLimit,
-            verticalLimit);
-    }
-
-    private void NewFlowProjectDialogHeader_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-    {
-        EndNewFlowProjectDialogDrag(sender);
-        e.Handled = true;
-    }
-
-    private void EndNewFlowProjectDialogDrag(object sender)
-    {
-        _newFlowProjectDialogDragStart = null;
-        if (sender is UIElement header && header.IsMouseCaptured)
-        {
-            header.ReleaseMouseCapture();
         }
     }
 
@@ -393,13 +299,12 @@ public partial class MainWindow : Window
 
     private void ExitFromTray()
     {
-        _exitRequested = true;
-        if (_notifyIcon is not null)
+        if (_exitInProgress)
         {
-            _notifyIcon.Visible = false;
+            return;
         }
-
-        System.Windows.Application.Current.Shutdown();
+        _exitRequested = true;
+        Close();
     }
 
     [DllImport("dwmapi.dll")]

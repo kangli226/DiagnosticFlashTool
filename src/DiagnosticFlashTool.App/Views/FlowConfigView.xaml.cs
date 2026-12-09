@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using DiagnosticFlashTool.App.ViewModels;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
@@ -27,9 +28,109 @@ public partial class FlowConfigView : UserControl
     private DataGridRow? _dropTargetRow;
     private DropIndicatorAdorner? _dropIndicator;
 
+    private Point? _newFlowProjectDialogDragStart;
+    private Vector _newFlowProjectDialogStartOffset;
+    private UIElement? _flowStepTemplatePreviousFocus;
+    private UIElement? _newFlowProjectPreviousFocus;
+
     public FlowConfigView()
     {
         InitializeComponent();
+    }
+
+    private void FlowStepTemplateDialogOverlay_IsVisibleChanged(
+        object sender,
+        DependencyPropertyChangedEventArgs e)
+    {
+        UpdateDialogFocus(e.NewValue is true, FlowStepTemplateComboBox, ref _flowStepTemplatePreviousFocus);
+    }
+
+    private void NewFlowProjectDialogOverlay_IsVisibleChanged(
+        object sender,
+        DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is not true)
+        {
+            EndNewFlowProjectDialogDrag(NewFlowProjectDialogHeader);
+        }
+        else
+        {
+            NewFlowProjectDialogTransform.X = 0;
+            NewFlowProjectDialogTransform.Y = 0;
+        }
+        UpdateDialogFocus(e.NewValue is true, NewFlowProjectNameTextBox, ref _newFlowProjectPreviousFocus);
+    }
+
+    private void UpdateDialogFocus(bool visible, UIElement firstInput, ref UIElement? previousFocus)
+    {
+        var target = visible ? firstInput : previousFocus;
+        previousFocus = visible ? Keyboard.FocusedElement as UIElement : null;
+        if (target is not null)
+        {
+            _ = Dispatcher.InvokeAsync(() =>
+            {
+                if (target.IsVisible && target.IsEnabled)
+                {
+                    target.Focus();
+                }
+            }, DispatcherPriority.Input);
+        }
+    }
+
+    private void NewFlowProjectDialogHeader_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || sender is not UIElement header)
+        {
+            return;
+        }
+
+        _newFlowProjectDialogDragStart = e.GetPosition(NewFlowProjectDialogOverlay);
+        _newFlowProjectDialogStartOffset = new Vector(
+            NewFlowProjectDialogTransform.X,
+            NewFlowProjectDialogTransform.Y);
+        header.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void NewFlowProjectDialogHeader_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_newFlowProjectDialogDragStart is null || e.LeftButton != MouseButtonState.Pressed)
+        {
+            EndNewFlowProjectDialogDrag(sender);
+            return;
+        }
+
+        var currentPosition = e.GetPosition(NewFlowProjectDialogOverlay);
+        var horizontalLimit = Math.Max(
+            0,
+            (NewFlowProjectDialogOverlay.ActualWidth - NewFlowProjectDialogPanel.ActualWidth) / 2 - 16);
+        var verticalLimit = Math.Max(
+            0,
+            (NewFlowProjectDialogOverlay.ActualHeight - NewFlowProjectDialogPanel.ActualHeight) / 2 - 16);
+
+        NewFlowProjectDialogTransform.X = Math.Clamp(
+            _newFlowProjectDialogStartOffset.X + currentPosition.X - _newFlowProjectDialogDragStart.Value.X,
+            -horizontalLimit,
+            horizontalLimit);
+        NewFlowProjectDialogTransform.Y = Math.Clamp(
+            _newFlowProjectDialogStartOffset.Y + currentPosition.Y - _newFlowProjectDialogDragStart.Value.Y,
+            -verticalLimit,
+            verticalLimit);
+    }
+
+    private void NewFlowProjectDialogHeader_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        EndNewFlowProjectDialogDrag(sender);
+        e.Handled = true;
+    }
+
+    private void EndNewFlowProjectDialogDrag(object sender)
+    {
+        _newFlowProjectDialogDragStart = null;
+        if (sender is UIElement header && header.IsMouseCaptured)
+        {
+            header.ReleaseMouseCapture();
+        }
     }
 
     private void FlowDataGrid_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -117,7 +218,7 @@ public partial class FlowConfigView : UserControl
     {
         try
         {
-            if (DataContext is not MainViewModel viewModel
+            if (FlowDataGrid.DataContext is not FlowConfigViewModel viewModel
                 || e.Data.GetData(typeof(FlowStepEditorRow)) is not FlowStepEditorRow draggedStep
                 || FindParent<DataGridRow>(e.OriginalSource as DependencyObject) is not { Item: FlowStepEditorRow targetStep } targetRow)
             {

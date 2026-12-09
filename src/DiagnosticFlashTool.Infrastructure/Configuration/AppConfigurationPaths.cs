@@ -11,14 +11,18 @@ public sealed class AppConfigurationPaths
     private const string BootConfigDirectoryName = "Boot";
     private const string ScriptDirectoryName = "Scripts";
 
-    public string RootDirectory { get; init; } = AppContext.BaseDirectory;
+    // 测试同步创建实例时可指定临时目录，避免读写用户配置和安装资源。
+    [ThreadStatic]
+    internal static string? TestRootDirectory;
+
+    public string RootDirectory { get; init; } = TestRootDirectory ?? AppContext.BaseDirectory;
     public string BuiltInConfigDirectory => Path.Combine(RootDirectory, ResourcesDirectoryName, "configs");
     public string BuiltInProjectConfigPath => Path.Combine(BuiltInConfigDirectory, ProjectConfigFileName);
     public string BuiltInBootConfigDirectory => Path.Combine(BuiltInConfigDirectory, BootConfigDirectoryName);
     public string BuiltInScriptDirectory => Path.Combine(BuiltInConfigDirectory, ScriptDirectoryName);
     public string NativeDirectory => Path.Combine(RootDirectory, ResourcesDirectoryName, "native");
 
-    public string DefaultApplicationDataDirectory { get; init; } = Path.Combine(
+    public string DefaultApplicationDataDirectory { get; init; } = TestRootDirectory ?? Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "DOTRUST",
         "DiagnosticFlashTool");

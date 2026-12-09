@@ -8,7 +8,7 @@ namespace DiagnosticFlashTool.App;
 /// <remarks>
 /// 应用级样式在 <c>App.xaml</c> 中加载，启动后打开 <c>MainWindow</c>。
 /// </remarks>
-public partial class App : Application
+public partial class App : WpfApplication
 {
 }
 

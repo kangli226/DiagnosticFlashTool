@@ -7,13 +7,13 @@ DiagnosticFlashTool 是用于汽车 ECU BOOT 诊断和固件刷写的 Windows �
 | 源码项目 | 职责 | 直接依赖的仓库程序集 |
 | --- | --- | --- |
 | [DiagnosticFlashTool.Core](src/DiagnosticFlashTool.Core/) | CAN 抽象、ISO-TP、UDS、固件解析和通用刷写流程执行 | 无 |
-| [DiagnosticFlashTool.Infrastructure](src/DiagnosticFlashTool.Infrastructure/) | JSON 仓储、Mock 和 ZLG CAN 设备、外部 Seed&Key DLL 适配 | Core |
-| [DiagnosticFlashTool.Application](src/DiagnosticFlashTool.Application/) | 编排 ECU-X 的连接与刷写会话 | Core、Infrastructure |
-| [DiagnosticFlashTool.App](src/DiagnosticFlashTool.App/) | 通用 WPF 桌面工具和 MVVM 状态 | Core、Infrastructure |
-| [DiagnosticFlashTool.Product.EcuX](src/DiagnosticFlashTool.Product.EcuX/) | 面向固定 ECU 的 WPF 构建目标 | Core、Infrastructure、Application |
-| [DiagnosticFlashTool.SeedKeyWorker](src/DiagnosticFlashTool.SeedKeyWorker/) | 在独立 x86 进程中调用供应商 Seed&Key DLL | Infrastructure |
+| [DiagnosticFlashTool.SeedKey](src/DiagnosticFlashTool.SeedKey/) | 可复用的供应商 Seed&Key DLL 配置、Worker 客户端和进程通信协议 | 无 |
+| [DiagnosticFlashTool.Infrastructure](src/DiagnosticFlashTool.Infrastructure/) | JSON 仓储、Mock 和 ZLG CAN 设备、外部 Seed&Key DLL 算法适配 | Core、SeedKey |
+| [DiagnosticFlashTool.Application](src/DiagnosticFlashTool.Application/) | 可复用的设备连接与刷写会话编排 | Core、Infrastructure、SeedKey |
+| [DiagnosticFlashTool.App](src/DiagnosticFlashTool.App/) | 通用主程序与刷写项目独立版共用的 WPF 界面和 MVVM 状态 | Application、Core、Infrastructure |
+| [DiagnosticFlashTool.SeedKeyWorker](src/DiagnosticFlashTool.SeedKeyWorker/) | 在独立 x86 或 x64 进程中调用供应商 Seed&Key DLL | SeedKey |
 
-`Product.EcuX` 在构建时生成 Worker 产物，运行时通过进程调用 Worker。功能范围与发布入口见 [README.md](README.md)。
+功能范围与两种发布入口见 [README.md](README.md)。
 
 ## 构建与运行
 
@@ -24,14 +24,14 @@ dotnet build DiagnosticFlashTool.slnx -c Debug
 dotnet run --project src/DiagnosticFlashTool.App
 ```
 
-主程序的 Debug 产物为 `src/DiagnosticFlashTool.App/bin/Debug/net10.0-windows/DiagnosticFlashTool.exe`。ECU-X 构建目标的发布与运行时要求见 [ECU-X 构建与配置说明](docs/ECU专用烧写工具配置说明.md)。
+主程序的 Debug 产物为 `src/DiagnosticFlashTool.App/bin/Debug/net10.0-windows/DiagnosticFlashTool.exe`。独立版使用 App 的 `FlashProjects` 构建配置。[刷写项目独立版](docs/发布与验收说明.md#4-刷写项目独立版)
 
 ## 代码约定
 
 ### 技术栈与 C#
 
 - 仅使用明确适用于 C#/.NET/WPF 且符合本仓库技术栈的专用技能、规范和模板，使用前核对适用范围。没有匹配项时，依据本文件、仓库文档、现有源码和微软 .NET/WPF 官方规范执行。确实无法在该技术栈内完成时，停止相关实现并说明冲突。
-- 通用协议与刷写执行放 Core，保持纯 `net10.0` 且无外部依赖。ECU-X 的会话编排放 Application。硬件接口定义在 Core，实现放 Infrastructure，例如 `ICanDevice` 与 `MockCanDevice`、`ZlgCanDevice`。
+- 通用协议与刷写执行放 Core，保持纯 `net10.0` 且无外部依赖。可复用的会话编排放 Application。硬件接口定义在 Core，实现放 Infrastructure，例如 `ICanDevice` 与 `MockCanDevice`、`ZlgCanDevice`。
 - 使用文件范围命名空间 `namespace DiagnosticFlashTool.X;`，类默认 `sealed`，简单不可变模型用 `record`。保持 `Nullable` 和 `ImplicitUsings` 启用。
 - 默认使用具体类型。有实际调用需求时再使用接口，例如需要替换实现、接收多种集合类型或遵守框架契约。
 - 注释用于解释设计原因、关键约束和容易误用的边界。代码行为变化时，同步更新相关注释。
@@ -39,9 +39,10 @@ dotnet run --project src/DiagnosticFlashTool.App
 
 ### MVVM 与 WPF
 
+- WPF 界面必须遵循 MVVM 模式。View 负责界面呈现和视图特有的交互，ViewModel 负责界面状态和命令。
 - ViewModel 继承 `ObservableObject`，用 `SetProperty<T>(ref field, value)` 发送通知，使用 `ObservableCollection<T>` 并用 `[]` 初始化。通用 App 沿用 `MainViewModel` 构造函数中的手动装配方式，不引入 DI 容器。
 - 同步命令用 `RelayCommand`，异步命令用防重入的 `AsyncRelayCommand`（`Func<CancellationToken, Task>`）。长操作传递取消令牌，保持 UI 线程可响应。托盘回调经 `Dispatcher.Invoke` 切回 UI 线程（见通用 App 的 `MainWindow`）。
-- 通用 App 的新页面接入 Shell 导航（`MainViewModel.SelectedShellIndex`），事件处理沿用 `Views/*.xaml.cs`。新增 UI 文案用中文，WPF 类型沿用通用 App 的全局别名。[GlobalUsings.cs](src/DiagnosticFlashTool.App/GlobalUsings.cs)
+- 通用 App 的新页面接入 Shell 导航（`ShellPage` 和 `MainViewModel.SelectedShellPage`），事件处理沿用 `Views/*.xaml.cs`。新增 UI 文案用中文，WPF 类型沿用通用 App 的全局别名。[GlobalUsings.cs](src/DiagnosticFlashTool.App/GlobalUsings.cs)
 - 使用 .NET 10 WPF 官方 Fluent 主题和 `Styles/` 语义资源。通用 App 在 `App.xaml` 合并 `Styles/AppStyles.xaml`，图标使用 `FluentIcon`（Segoe Fluent Icons，回退到 Segoe MDL2 Assets）。禁止重新引入 MaterialDesign 控件主题或图标依赖。
 
 ### 界面修改流程
@@ -71,6 +72,7 @@ dotnet test tests/DiagnosticFlashTool.App.Tests/DiagnosticFlashTool.App.Tests.cs
 - 配置模型用 `[JsonPropertyName("...")]` 显式映射，以该映射为准，尤其是 `ProjectConfigEntry`。JSON 使用 `PropertyNameCaseInsensitive = true` 和 `WriteIndented = true`，BOOT 配置另启用 `ReadCommentHandling = JsonCommentHandling.Skip` 和 `AllowTrailingCommas = true`。
 - **保存已有 BOOT JSON 时，`JsonBootConfigRepository.Save` 只重写 `flow` 数组，保留 `scripts` 和所有未编辑字段。**
 - 配置路径统一经 `AppConfigurationPaths`，默认运行目录为 `%AppData%\DOTRUST\DiagnosticFlashTool`，包含 `projects.json`、`Boot/`、`Scripts/` 与 `settings.json`。系统设置切换数据根目录时，未单独指定的配置路径随之切换，原目录保留。默认目录中的 `data-location.json` 只记录数据根目录入口，安装包的 `resources/configs` 只补充缺失的配置。
+- 刷写项目独立版直接读取发布目录中的 `resources/configs/projects.json` 与 `Boot/`，本机设置和默认日志位于 `%AppData%\DOTRUST\DiagnosticFlashTool.FlashProjects`。
 
 ### CAN、UDS 与刷写
 
@@ -82,7 +84,15 @@ dotnet test tests/DiagnosticFlashTool.App.Tests/DiagnosticFlashTool.App.Tests.cs
 ## 安全注意事项
 
 - 真实凭据和生产密钥留在仓库之外。提交或共享诊断日志和配置样例时使用脱敏数据。
-- 部署供应商 Seed&Key DLL 或接入实车台架时，核对对应构建的环境与验证步骤。[ECU-X 构建与配置说明](docs/ECU专用烧写工具配置说明.md)
+- 部署供应商 Seed&Key DLL 或接入实车台架时，核对对应构建的环境与验证步骤。[实车与外部 DLL 验收](docs/软件功能说明.md#113-实车与外部-dll-验收)
+
+## 变更记录
+
+- 任何文件改动——源码、样式、配置、文档、目录结构和删除——都要在根目录 [CHANGELOG.md](CHANGELOG.md) 的 `## [Unreleased]` 下按分类追加一条，并与改动同一次提交，不允许改完再补。
+- 分类用 `### 新增` / `### 变更` / `### 修复` / `### 移除` / `### 文档`，只写用得到的。条目前写本地日期 `YYYY-MM-DD`（Asia/Shanghai），句式是「做了什么 + 为什么 + 影响范围」，影响范围列到文件或目录级。
+- 已提交的历史条目只允许改错别字，纠错另起一条。删除或改名要写明原路径和新路径。
+- `.githooks/pre-commit` 拒绝「改了文件但没暂存 `CHANGELOG.md`」的提交，仓库已启用 `git config core.hooksPath .githooks`，换克隆后要重新执行一次。跑不了钩子的环境用 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-changelog.ps1` 自查，输出必须是「通过」；该脚本必须保存为 UTF-8 with BOM，否则 Windows PowerShell 5.1 会把中文按 GBK 解析而报语法错误。钩子被触发时补写条目再提交，不用 `git commit --no-verify`；确需跳过时在提交说明里写明原因。
+- 界面改动的设计层细节仍写在 [界面设计变更记录](docs/界面设计变更记录.md)，CHANGELOG 只记一行结论并链接该文档，不重复叙述。
 
 ## 提交与 PR
 

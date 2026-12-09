@@ -7,9 +7,10 @@ namespace DiagnosticFlashTool.Core.Flashing;
 
 /// <summary>报告一次固件数据传输的进度。</summary>
 /// <remarks>
-/// 进度依据已收到正响应的固件字节数和镜像总字节数，供流程汇总整体进度。
+/// 字节数只包含已收到正响应的数据。阶段切换可以在字节数未变化时上报。
 /// </remarks>
-internal sealed record FirmwareTransferProgress(long TransferredBytes, long TotalBytes, string Message);
+internal sealed record FirmwareTransferProgress(
+    long TransferredBytes, long TotalBytes, string Message, FirmwareDownloadPhase Phase);
 
 /// <summary>执行 UDS 固件下载。</summary>
 /// <remarks>
@@ -29,13 +30,26 @@ internal sealed class UdsFirmwareDownloader(UdsClient udsClient, UdsTimingOption
         var requestTiming = context.EffectiveTiming;
         long completedBytes = 0;
 
+        void ReportProgress(long transferredBytes, FirmwareDownloadPhase phase)
+        {
+            if (reportProgress is null)
+            {
+                return;
+            }
+
+            var percent = (int)Math.Round(transferredBytes * 100.0 / image.Length);
+            reportProgress(new(transferredBytes, image.Length, $"{GetKindName(kind)}下载 {percent}%", phase));
+        }
+
         foreach (var block in image.Blocks)
         {
+            ReportProgress(completedBytes, FirmwareDownloadPhase.RequestDownload);
             var ecuMaximumBlockLength = await RequestDownloadAsync(
                 block.Address,
                 block.Data.Length,
                 addressing,
                 requestTiming,
+                context.ObservePayload,
                 cancellationToken).ConfigureAwait(false);
 
             // 从此处开始，ECU 将等待 RequestTransferExit。finally 块确保传输取消或失败时
@@ -44,6 +58,7 @@ internal sealed class UdsFirmwareDownloader(UdsClient udsClient, UdsTimingOption
             try
             {
                 var payloadSize = ResolveTransferDataSize(step, ecuMaximumBlockLength);
+                ReportProgress(completedBytes, FirmwareDownloadPhase.TransferData);
                 var blockCounter = 1;
                 for (var offset = 0; offset < block.Data.Length; offset += payloadSize)
                 {
@@ -58,23 +73,21 @@ internal sealed class UdsFirmwareDownloader(UdsClient udsClient, UdsTimingOption
                         payload,
                         addressing,
                         requestTiming,
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken,
+                        context.ObservePayload).ConfigureAwait(false);
                     FlashStepUdsSettings.EnsurePositive(response);
 
                     blockCounter = (blockCounter + 1) & 0xFF;
-                    var transferredBytes = completedBytes + offset + count;
-                    var percent = (int)Math.Round(transferredBytes * 100.0 / image.Length);
-                    reportProgress?.Invoke(new FirmwareTransferProgress(
-                        transferredBytes,
-                        image.Length,
-                        $"{GetKindName(kind)}下载 {percent}%"));
+                    ReportProgress(completedBytes + offset + count, FirmwareDownloadPhase.TransferData);
                 }
 
+                ReportProgress(completedBytes + block.Data.Length, FirmwareDownloadPhase.RequestTransferExit);
                 var exitResponse = await udsClient.SendRawAsync(
                     [0x37],
                     addressing,
                     requestTiming,
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken,
+                    context.ObservePayload).ConfigureAwait(false);
                 FlashStepUdsSettings.EnsurePositive(exitResponse);
                 transferOpen = false;
             }
@@ -96,6 +109,7 @@ internal sealed class UdsFirmwareDownloader(UdsClient udsClient, UdsTimingOption
         int length,
         UdsAddressing addressing,
         UdsTimingOptions timing,
+        UdsPayloadObserver? observePayload,
         CancellationToken cancellationToken)
     {
         var request = new byte[11];
@@ -109,7 +123,8 @@ internal sealed class UdsFirmwareDownloader(UdsClient udsClient, UdsTimingOption
             request,
             addressing,
             timing,
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken,
+            observePayload).ConfigureAwait(false);
         FlashStepUdsSettings.EnsurePositive(response);
         return ParseMaximumBlockLength(response.Payload);
     }
@@ -127,7 +142,7 @@ internal sealed class UdsFirmwareDownloader(UdsClient udsClient, UdsTimingOption
         try
         {
             var response = await udsClient
-                .SendRawAsync([0x37], addressing, cleanupTiming, CancellationToken.None)
+                .SendRawAsync([0x37], addressing, cleanupTiming, CancellationToken.None, context.ObservePayload)
                 .ConfigureAwait(false);
             FlashStepUdsSettings.EnsurePositive(response);
             context.WriteLog($"{GetKindName(kind)}块 0x{block.Address:X8} 已中止，已补发 0x37 结束传输。");

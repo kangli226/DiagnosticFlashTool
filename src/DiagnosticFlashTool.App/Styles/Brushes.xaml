@@ -10,7 +10,10 @@
     <CornerRadius x:Key="CornerRadius.Brand">4</CornerRadius>
     <CornerRadius x:Key="CornerRadius.Card">3</CornerRadius>
     <CornerRadius x:Key="CornerRadius.Control">3</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.InputGroupLeading">3,0,0,3</CornerRadius>
     <CornerRadius x:Key="CornerRadius.Compact">2</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.SegmentedControl">10</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.SegmentedControlItem">7</CornerRadius>
 
     <SolidColorBrush x:Key="ChromeBrush" Color="{StaticResource Color.Chrome.Background}" />
     <SolidColorBrush x:Key="ChromeBorderBrush" Color="{StaticResource Color.Chrome.Border}" />
@@ -83,7 +86,7 @@
     <SolidColorBrush x:Key="DangerBorderBrush" Color="{StaticResource Color.Danger.Border}" />
     <SolidColorBrush x:Key="DangerTextBrush" Color="{StaticResource Color.Danger.Text}" />
     <SolidColorBrush x:Key="NeutralSoftBrush" Color="{StaticResource Color.Neutral.Soft}" />
-    <!-- 深色框架语义画刷：只用于标题栏、菜单栏、侧栏与状态栏。 -->
+    <!-- 深色框架语义画刷：只用于标题栏、侧栏与状态栏。 -->
     <SolidColorBrush x:Key="ChromeTextBrush" Color="{StaticResource Color.Chrome.Text}" />
     <SolidColorBrush x:Key="ChromeMutedTextBrush" Color="{StaticResource Color.Chrome.TextMuted}" />
     <SolidColorBrush x:Key="ChromeAccentBrush" Color="{StaticResource Color.Chrome.Accent}" />

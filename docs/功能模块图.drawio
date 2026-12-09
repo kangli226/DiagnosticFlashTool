@@ -24,22 +24,19 @@
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
 
-        <mxCell id="dedicated" value="ECU-X 专用工具 · Product.EcuX" style="swimlane;html=1;rounded=1;arcSize=8;startSize=40;swimlaneLine=0;collapsible=0;container=1;fillColor=#F5F1FC;swimlaneFillColor=#F5F1FC;strokeColor=#A79ACD;fontColor=#443469;fontSize=16;fontStyle=1;fontFamily=Microsoft YaHei UI;" vertex="1" parent="1">
+        <mxCell id="dedicated" value="刷写项目独立版 · FlashProjects" style="swimlane;html=1;rounded=1;arcSize=8;startSize=40;swimlaneLine=0;collapsible=0;container=1;fillColor=#F5F1FC;swimlaneFillColor=#F5F1FC;strokeColor=#A79ACD;fontColor=#443469;fontSize=16;fontStyle=1;fontFamily=Microsoft YaHei UI;" vertex="1" parent="1">
           <mxGeometry x="480" y="130" width="310" height="320" as="geometry"/>
         </mxCell>
-        <mxCell id="profile" value="&lt;b&gt;产品配置&lt;/b&gt;&lt;br&gt;固定 BOOT 流程与固件槽位" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#A79ACD;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="dedicated">
+        <mxCell id="profile" value="&lt;b&gt;交付配置&lt;/b&gt;&lt;br&gt;项目列表与关联的 BOOT" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#A79ACD;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="dedicated">
           <mxGeometry x="20" y="54" width="270" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="session" value="&lt;b&gt;刷写会话 · Application&lt;/b&gt;&lt;br&gt;连接 · 多镜像刷写 · 进度与取消&lt;br&gt;UDS 计时 · Tester Present" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#A79ACD;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="dedicated">
+        <mxCell id="workspace" value="&lt;b&gt;共用项目工作区&lt;/b&gt;&lt;br&gt;固件刷写 · 刷写流程（只读）" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#A79ACD;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="dedicated">
           <mxGeometry x="20" y="140" width="270" height="70" as="geometry"/>
         </mxCell>
-        <mxCell id="worker" value="&lt;b&gt;SeedKeyWorker（x86）&lt;/b&gt;&lt;br&gt;调用供应商 Seed&amp;amp;Key DLL" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FBF9FF;strokeColor=#A79ACD;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;dashed=1;" vertex="1" parent="dedicated">
+        <mxCell id="operations" value="&lt;b&gt;操作日志&lt;/b&gt;&lt;br&gt;适配器与本机设置" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#A79ACD;fontColor=#182B44;fontSize=14;fontFamily=Microsoft YaHei UI;" vertex="1" parent="dedicated">
           <mxGeometry x="20" y="236" width="270" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="profile-session" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="dedicated" source="profile" target="session">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="session-worker" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=1;" edge="1" parent="dedicated" source="session" target="worker">
+        <mxCell id="profile-workspace" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#64748B;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="dedicated" source="profile" target="workspace">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
 

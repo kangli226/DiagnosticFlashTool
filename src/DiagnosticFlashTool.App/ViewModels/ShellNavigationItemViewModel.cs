@@ -12,20 +12,21 @@ public sealed class ShellNavigationItemViewModel : ObservableObject
     private bool _isSelected;
     private bool _isVisible = true;
 
-    public ShellNavigationItemViewModel(
-        string title, FluentIconKind icon, int pageIndex, ProjectConfigEntry? project,
-        Action navigate, Func<bool> canNavigate)
+    internal ShellNavigationItemViewModel(
+        string title, FluentIconKind icon, ShellPage page, int pageIndex, ProjectConfigEntry? project, RelayCommand navigate)
     {
         Title = title;
         Icon = icon;
+        Page = page;
         PageIndex = pageIndex;
         Project = project;
-        NavigateCommand = new RelayCommand(navigate, canNavigate);
+        NavigateCommand = navigate;
         NavigateCommand.CanExecuteChanged += (_, _) => OnPropertyChanged(nameof(CanNavigate));
     }
 
     public string Title { get; }
     public FluentIconKind Icon { get; }
+    public ShellPage Page { get; }
     public int PageIndex { get; }
     public ProjectConfigEntry? Project { get; }
     public RelayCommand NavigateCommand { get; }
@@ -57,12 +58,11 @@ public sealed class ProjectNavigationGroupViewModel : ObservableObject
 {
     private bool _isExpanded;
 
-    public ProjectNavigationGroupViewModel(
-        ProjectConfigEntry project, ShellNavigationItemViewModel firmwareFlashPage, ShellNavigationItemViewModel flashFlowPage)
+    internal ProjectNavigationGroupViewModel(ProjectConfigEntry project, IReadOnlyList<ShellNavigationItemViewModel> pages)
     {
         Project = project;
-        Pages = [firmwareFlashPage, flashFlowPage];
-        OpenCommand = firmwareFlashPage.NavigateCommand;
+        Pages = pages;
+        OpenCommand = Pages.First(page => page.Page == ShellPage.ProjectFirmwareFlash).NavigateCommand;
         foreach (var page in Pages)
         {
             page.IsVisible = false;

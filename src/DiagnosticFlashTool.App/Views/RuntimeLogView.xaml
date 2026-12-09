@@ -3,9 +3,61 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
     <controls:HeaderedCard Header="日志" Style="{StaticResource HeaderedCard.Panel}">
-        <controls:LogEntryList ItemsSource="{Binding WorkspaceLogEntries}"
-                               AutomationProperties.Name="当前操作日志"
-                               EmptyText="暂无操作日志"
-                               EmptyHintText="连接设备、保存配置或开始刷写后，这里会显示操作过程。" />
+        <Grid>
+            <ListBox x:Name="Nodes" ItemsSource="{Binding Nodes}"
+                     SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                     AutomationProperties.Name="刷写节点日志"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.Style>
+                    <Style TargetType="ListBox" BasedOn="{StaticResource LogListBoxStyle}">
+                        <Style.Triggers>
+                            <Trigger Property="SelectedItem" Value="{x:Null}">
+                                <Setter Property="controls:ListBoxAutoScrollBehavior.IsEnabled" Value="True" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.Style>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" FontWeight="Medium" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding StatusText}" Tag="{Binding StatusKind}"
+                                           Style="{StaticResource StatusValueTextStyle}" />
+                                <TextBlock Grid.Column="2" Text="{Binding TimingText}"
+                                           Style="{StaticResource MonoAssistTextStyle}" />
+                            </Grid>
+                            <TextBlock x:Name="Result" Text="{Binding ResultDetail}"
+                                       Style="{StaticResource HintTextStyle}" />
+                        </StackPanel>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding ResultDetail}" Value="{x:Null}">
+                                <Setter TargetName="Result" Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+                          VerticalAlignment="Center" Padding="{StaticResource LogContentPadding}">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasItems, ElementName=Nodes}" Value="False">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+                <TextBlock Text="{Binding EmptyLogText}" TextAlignment="Center" Style="{StaticResource HintTextStyle}" />
+            </ScrollViewer>
+        </Grid>
     </controls:HeaderedCard>
 </UserControl>

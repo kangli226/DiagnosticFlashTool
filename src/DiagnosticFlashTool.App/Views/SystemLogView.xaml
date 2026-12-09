@@ -73,22 +73,22 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Tag="{Binding LogFileStatusKind}"
+                    <Border Grid.Column="0" Tag="{Binding Workspace.LogFileStatusKind}"
                             VerticalAlignment="Center" Margin="0,0,10,0"
                             ToolTip="文件日志关闭时仅保留本次运行记录，可在日志设置中开启"
                             Style="{StaticResource StatusBadgeBorderStyle}">
-                        <TextBlock Text="{Binding LogFileStatusText}" Style="{StaticResource StatusBadgeTextStyle}" />
+                        <TextBlock Text="{Binding Workspace.LogFileStatusText}" Style="{StaticResource StatusBadgeTextStyle}" />
                     </Border>
 
-                    <TextBlock Grid.Column="1" Text="{Binding LogFileStatusPathText}"
-                               ToolTip="{Binding LogFilePathFullPath}"
+                    <TextBlock Grid.Column="1" Text="{Binding Workspace.LogFileStatusPathText}"
+                               ToolTip="{Binding Workspace.LogFilePathFullPath}"
                                Style="{StaticResource MonoAssistTextStyle}" />
 
                     <Button Grid.Column="2" Command="{Binding NavigateToLogSettingsCommand}"
                             Style="{StaticResource Button.Normal}" Margin="8,0,12,0" Content="日志设置" />
 
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                        <ToggleButton IsChecked="{Binding LogAutoScrollEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <ToggleButton IsChecked="{Binding Workspace.LogAutoScrollEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       AutomationProperties.Name="日志自动滚动"
                                       Style="{StaticResource SoftSwitchStyle}"
                                       ToolTip="开启后自动滚动到最新日志" />
@@ -101,9 +101,10 @@
 
                 <!-- 保留滚动条，便于在完整日志中拖动定位。 -->
                 <controls:LogEntryList Grid.Row="2"
+                                       ReportError="{Binding ReportError}"
                                        ItemsSource="{Binding FilteredLogEntries}"
                                        AutomationProperties.Name="操作日志列表"
-                                       AutoScrollEnabled="{Binding LogAutoScrollEnabled}"
+                                       AutoScrollEnabled="{Binding Workspace.LogAutoScrollEnabled}"
                                        VerticalScrollBarVisibility="Auto"
                                        EmptyText="{Binding LogEmptyStateText}"
                                        EmptyHintText="{Binding LogEmptyStateHintText}" />

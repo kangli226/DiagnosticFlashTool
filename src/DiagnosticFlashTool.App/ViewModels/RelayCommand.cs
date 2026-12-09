@@ -4,17 +4,19 @@ namespace DiagnosticFlashTool.App.ViewModels;
 
 /// <summary>将同步操作封装为 WPF 命令。</summary>
 /// <remarks>
-/// 执行前先检查可执行条件。处理程序抛出的异常交由 <c>CommandErrorHandler</c> 报告。
+/// 执行前先检查可执行条件。执行异常由创建命令时提供的回调报告。
 /// </remarks>
 public sealed class RelayCommand : ICommand
 {
     private readonly Action _execute;
     private readonly Func<bool>? _canExecute;
+    private readonly Action<Exception>? _reportError;
 
-    public RelayCommand(Action execute, Func<bool>? canExecute = null)
+    public RelayCommand(Action execute, Func<bool>? canExecute = null, Action<Exception>? reportError = null)
     {
         _execute = execute;
         _canExecute = canExecute;
+        _reportError = reportError;
     }
 
     public event EventHandler? CanExecuteChanged;
@@ -34,7 +36,7 @@ public sealed class RelayCommand : ICommand
         }
         catch (Exception ex)
         {
-            CommandErrorHandler.Report(ex);
+            CommandErrorHandler.Report(ex, _reportError);
         }
     }
 

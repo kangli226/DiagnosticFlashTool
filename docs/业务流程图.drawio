@@ -1,0 +1,576 @@
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="workflow-overview" name="业务总览">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="858" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="backdrop" parent="0" value="版面"/>
+        <mxCell id="1" parent="0" value="流程"/>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=32;fontStyle=1;fontColor=#203A5B;connectable=0;" vertex="1" parent="backdrop" id="title" value="DiagnosticFlashTool 业务流程图">
+          <mxGeometry x="44" y="27" width="910" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=16;fontStyle=0;fontColor=#465C72;connectable=0;" vertex="1" parent="backdrop" id="subtitle" value="项目配置与交付、ECU 固件刷写和操作结果">
+          <mxGeometry x="45" y="76" width="940" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#D5E0EB;strokeColor=#D5E0EB;connectable=0;pointerEvents=0;" vertex="1" parent="backdrop" id="header-rule" value="">
+          <mxGeometry x="44" y="106" width="1352" height="1" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#203A5B;fillColor=#E8F1FC;strokeColor=#8CAFD2;connectable=0;" vertex="1" parent="1" id="tab-workflow-overview" value="业务总览">
+          <mxGeometry x="1001" y="37" width="116" height="36" as="geometry"/>
+        </mxCell>
+        <UserObject id="tab-workflow-configuration" label="配置与交付" link="data:page/id,workflow-configuration">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;connectable=0;" vertex="1" parent="1">
+            <mxGeometry x="1127" y="37" width="130" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="tab-workflow-flash" label="固件刷写" link="data:page/id,workflow-flash">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;connectable=0;" vertex="1" parent="1">
+            <mxGeometry x="1267" y="37" width="129" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F3F7FC;strokeColor=#D4E1EF;connectable=0;pointerEvents=0;" vertex="1" parent="backdrop" id="setup-band" value="">
+          <mxGeometry x="44" y="123" width="1352" height="285" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F1F8F6;strokeColor=#CFE2DA;connectable=0;pointerEvents=0;" vertex="1" parent="backdrop" id="run-band" value="">
+          <mxGeometry x="44" y="430" width="1352" height="372" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=19;fontStyle=1;fontColor=#203A5B;connectable=0;" vertex="1" parent="backdrop" id="setup-heading" value="启动与选择项目">
+          <mxGeometry x="68" y="135" width="302" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=19;fontStyle=1;fontColor=#205044;connectable=0;" vertex="1" parent="backdrop" id="run-heading" value="执行与结果">
+          <mxGeometry x="68" y="443" width="270" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=0;fontColor=#465C72;connectable=0;" vertex="1" parent="backdrop" id="developer-note" value="系统管理员可在「开发者选项」使用 CAN 报文收发与监控。">
+          <mxGeometry x="68" y="810" width="938" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=50;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#FFFFFF;fillColor=#203A5B;strokeColor=#203A5B;strokeWidth=1.3;" vertex="1" parent="1" id="launch" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;启动工具&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="80" y="241" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell style="ellipse;aspect=fixed;fillColor=#526B82;strokeColor=none;" vertex="1" parent="1" id="release-junction" value="">
+          <mxGeometry x="267" y="267" width="8" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#203A5B;fillColor=#ECF4FF;strokeColor=#6B94C1;strokeWidth=1.3;" vertex="1" parent="1" id="main-app" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;通用主程序&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;读取应用数据目录中的配置&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="314" y="205" width="238" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#49356C;fillColor=#F5F0FC;strokeColor=#A08DBC;strokeWidth=1.3;" vertex="1" parent="1" id="standalone" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;刷写项目独立版&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;读取随包提供的项目与 BOOT&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="314" y="319" width="238" height="64" as="geometry"/>
+        </mxCell>
+        <UserObject id="configure" label="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;配置项目与 BOOT&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;系统管理员 · 可打包交付&lt;/div&gt;&lt;/div&gt;" link="data:page/id,workflow-configuration">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#203A5B;fillColor=#ECF4FF;strokeColor=#6B94C1;strokeWidth=1.3;" vertex="1" parent="1">
+            <mxGeometry x="620" y="157" width="270" height="62" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#182B44;fillColor=#FFFFFF;strokeColor=#8DA6BE;strokeWidth=1.3;" vertex="1" parent="1" id="choose-project" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;选择刷写项目&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;查看已保存的 BOOT 流程&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="1032" y="247" width="270" height="74" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#203A5B;fillColor=#ECF4FF;strokeColor=#6B94C1;strokeWidth=1.3;" vertex="1" parent="1" id="prepare" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;准备固件并连接 CAN&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按 BOOT 要求选文件 · Mock 或 ZLG&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="1032" y="478" width="270" height="74" as="geometry"/>
+        </mxCell>
+        <UserObject id="ready" label="&lt;b&gt;允许开始&lt;br&gt;刷写？&lt;/b&gt;" tooltip="设备空闲、已连接且兼容当前项目，项目与 BOOT 配置有效，所需固件均已通过预检。">
+          <mxCell style="rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#48340E;fillColor=#FFF5DE;strokeColor=#B28A42;strokeWidth=1.4;" vertex="1" parent="1">
+            <mxGeometry x="748" y="459" width="184" height="112" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#63431F;fillColor=#FFF3E3;strokeColor=#B58A55;strokeWidth=1.3;" vertex="1" parent="1" id="fix-issues" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;按就绪提示处理&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;更正配置、换固件、重连或等待&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="712" y="590" width="256" height="63" as="geometry"/>
+        </mxCell>
+        <UserObject id="start-flash" label="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;开始刷写&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;查看步骤状态与总进度&lt;/div&gt;&lt;/div&gt;" link="data:page/id,workflow-flash">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#205044;fillColor=#E9F6F1;strokeColor=#75A999;strokeWidth=1.3;" vertex="1" parent="1">
+            <mxGeometry x="386" y="478" width="252" height="74" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#182B44;fillColor=#FFFFFF;strokeColor=#8DA6BE;strokeWidth=1.3;" vertex="1" parent="1" id="view-result" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;确认本次结果&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;完成、失败或已取消&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="386" y="686" width="252" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#182B44;fillColor=#FFFFFF;strokeColor=#8DA6BE;strokeWidth=1.3;" vertex="1" parent="1" id="view-log" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;查看操作日志&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按需筛选或导出&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="77" y="686" width="225" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=45;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#194331;fillColor=#E6F4EC;strokeColor=#679B7C;strokeWidth=1.3;" vertex="1" parent="1" id="end-operation" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;结束操作&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按需手动断开 CAN&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="1032" y="688" width="270" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-launch-release-junction" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=none;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="launch" target="release-junction">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-release-junction-main-app" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="release-junction" target="main-app">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="271" y="237"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-release-junction-standalone" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="release-junction" target="standalone">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="271" y="351"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-main-app-configure" value="需维护配置" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#F3F7FC;" edge="1" parent="1" source="main-app" target="configure">
+          <mxGeometry relative="1" as="geometry" x="0.15">
+            <Array as="points">
+              <mxPoint x="433" y="188"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-main-app-choose-project" value="已有项目" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.25;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#F3F7FC;" edge="1" parent="1" source="main-app" target="choose-project">
+          <mxGeometry relative="1" as="geometry" x="-0.23">
+            <Array as="points">
+              <mxPoint x="942" y="237"/>
+              <mxPoint x="942" y="265.5"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-standalone-choose-project" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.75;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="standalone" target="choose-project">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="942" y="351"/>
+              <mxPoint x="942" y="302.5"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-configure-choose-project" value="配置已保存" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#F3F7FC;" edge="1" parent="1" source="configure" target="choose-project">
+          <mxGeometry relative="1" as="geometry" x="-0.36">
+            <Array as="points">
+              <mxPoint x="1167" y="188"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-choose-project-prepare" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="choose-project" target="prepare">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-prepare-ready" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="prepare" target="ready">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-ready-fix-issues" value="否" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#89602C;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#89602C;labelBackgroundColor=#F1F8F6;" edge="1" parent="1" source="ready" target="fix-issues">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="13" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-fix-issues-prepare" value="处理后复查" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#89602C;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#89602C;labelBackgroundColor=#F1F8F6;" edge="1" parent="1" source="fix-issues" target="prepare">
+          <mxGeometry relative="1" as="geometry" x="-0.37">
+            <Array as="points">
+              <mxPoint x="1167" y="621.5"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-ready-start-flash" value="是" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#386D5F;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#386D5F;labelBackgroundColor=#F1F8F6;" edge="1" parent="1" source="ready" target="start-flash">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-start-flash-view-result" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="start-flash" target="view-result">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-view-result-view-log" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=1;dashPattern=5 4;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="view-result" target="view-log">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-view-result-end-operation" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="view-result" target="end-operation">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="workflow-configuration" name="配置与交付">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="1008" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="backdrop" parent="0" value="版面"/>
+        <mxCell id="1" parent="0" value="流程"/>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=32;fontStyle=1;fontColor=#203A5B;connectable=0;" vertex="1" parent="backdrop" id="title" value="项目配置与交付">
+          <mxGeometry x="44" y="27" width="910" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=16;fontStyle=0;fontColor=#465C72;connectable=0;" vertex="1" parent="backdrop" id="subtitle" value="在通用主程序中准备项目参数和 BOOT 流程，再按需发布独立版">
+          <mxGeometry x="45" y="76" width="940" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#D5E0EB;strokeColor=#D5E0EB;connectable=0;pointerEvents=0;" vertex="1" parent="backdrop" id="header-rule" value="">
+          <mxGeometry x="44" y="106" width="1352" height="1" as="geometry"/>
+        </mxCell>
+        <UserObject id="tab-workflow-overview" label="业务总览" link="data:page/id,workflow-overview">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;connectable=0;" vertex="1" parent="1">
+            <mxGeometry x="1001" y="37" width="116" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#203A5B;fillColor=#E8F1FC;strokeColor=#8CAFD2;connectable=0;" vertex="1" parent="1" id="tab-workflow-configuration" value="配置与交付">
+          <mxGeometry x="1127" y="37" width="130" height="36" as="geometry"/>
+        </mxCell>
+        <UserObject id="tab-workflow-flash" label="固件刷写" link="data:page/id,workflow-flash">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;connectable=0;" vertex="1" parent="1">
+            <mxGeometry x="1267" y="37" width="129" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F3F7FC;strokeColor=#D4E1EF;connectable=0;pointerEvents=0;" vertex="1" parent="backdrop" id="edit-band" value="">
+          <mxGeometry x="44" y="123" width="1352" height="594" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F7F4FC;strokeColor=#E0D7EC;connectable=0;pointerEvents=0;" vertex="1" parent="backdrop" id="delivery-band" value="">
+          <mxGeometry x="44" y="737" width="1352" height="234" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=19;fontStyle=1;fontColor=#203A5B;connectable=0;" vertex="1" parent="backdrop" id="edit-heading" value="通用主程序 · 系统管理员">
+          <mxGeometry x="68" y="137" width="350" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=19;fontStyle=1;fontColor=#49356C;connectable=0;" vertex="1" parent="backdrop" id="delivery-heading" value="使用与交付">
+          <mxGeometry x="68" y="751" width="300" height="31" as="geometry"/>
+        </mxCell>
+        <UserObject id="open-tools" label="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;进入「工具与设置」&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;" tooltip="通过「系统设置 → 权限设置」切换到系统管理员角色。">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=50;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#FFFFFF;fillColor=#203A5B;strokeColor=#203A5B;strokeWidth=1.3;" vertex="1" parent="1">
+            <mxGeometry x="585" y="154" width="270" height="56" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#48340E;fillColor=#FFF5DE;strokeColor=#B28A42;strokeWidth=1.4;" vertex="1" parent="1" id="choose-edit" value="&lt;b&gt;需要配置&lt;br&gt;哪些内容？&lt;/b&gt;">
+          <mxGeometry x="620" y="238" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#182B44;fillColor=#FFFFFF;strokeColor=#8DA6BE;strokeWidth=1.3;" vertex="1" parent="1" id="edit-project" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;项目配置&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;新增或编辑项目，关联已有 BOOT&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;填写 CAN 参数与可选固件路径&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="114" y="370" width="306" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#182B44;fillColor=#FFFFFF;strokeColor=#8DA6BE;strokeWidth=1.3;" vertex="1" parent="1" id="edit-boot" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;流程配置&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;加载现有 BOOT&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按模板编辑和排序流程节点&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="567" y="370" width="306" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#182B44;fillColor=#FFFFFF;strokeColor=#8DA6BE;strokeWidth=1.3;" vertex="1" parent="1" id="new-project" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;流程配置 · 新建配置&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;从空白或已有模板创建项目草稿&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按模板编排流程节点&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="1020" y="370" width="306" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#203A5B;fillColor=#ECF4FF;strokeColor=#6B94C1;strokeWidth=1.3;" vertex="1" parent="1" id="save-project" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;校验项目并保存&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;写入 projects.json&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="114" y="477" width="306" height="82" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#203A5B;fillColor=#ECF4FF;strokeColor=#6B94C1;strokeWidth=1.3;" vertex="1" parent="1" id="save-boot" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;校验流程并保存&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;更新已有 BOOT 的 flow&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;保留 scripts 和其他未编辑字段&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="567" y="477" width="306" height="82" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#203A5B;fillColor=#ECF4FF;strokeColor=#6B94C1;strokeWidth=1.3;" vertex="1" parent="1" id="save-new" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;校验流程与项目并保存&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;先写 BOOT，再写 projects.json&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;失败时尝试删除新建 BOOT&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="1020" y="477" width="306" height="82" as="geometry"/>
+        </mxCell>
+        <mxCell style="ellipse;aspect=fixed;fillColor=#526B82;strokeColor=none;" vertex="1" parent="1" id="save-junction" value="">
+          <mxGeometry x="716" y="580" width="8" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell style="rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#48340E;fillColor=#FFF5DE;strokeColor=#B28A42;strokeWidth=1.4;" vertex="1" parent="1" id="saved" value="&lt;b&gt;校验与保存&lt;br&gt;成功？&lt;/b&gt;">
+          <mxGeometry x="615" y="604" width="210" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#682F32;fillColor=#FCEEEE;strokeColor=#B87070;strokeWidth=1.3;" vertex="1" parent="1" id="save-error" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;显示校验或保存错误&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按提示返回编辑&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="1020" y="620" width="306" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#194331;fillColor=#E6F4EC;strokeColor=#679B7C;strokeWidth=1.3;" vertex="1" parent="1" id="available" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;已保存的项目与 BOOT&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;更新只读流程与固件要求&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="567" y="760" width="306" height="67" as="geometry"/>
+        </mxCell>
+        <UserObject id="use-main" label="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;在通用主程序中使用&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;选择项目并核对流程&lt;/div&gt;&lt;/div&gt;" link="data:page/id,workflow-flash">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#203A5B;fillColor=#ECF4FF;strokeColor=#6B94C1;strokeWidth=1.3;" vertex="1" parent="1">
+            <mxGeometry x="114" y="870" width="306" height="72" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="publish" label="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;发布刷写项目独立版&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;随包提供项目清单及关联的 BOOT&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;由操作者按流程选择固件&lt;/div&gt;&lt;/div&gt;" link="data:page/id,workflow-flash">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#49356C;fillColor=#F5F0FC;strokeColor=#A08DBC;strokeWidth=1.3;" vertex="1" parent="1">
+            <mxGeometry x="1002" y="861" width="342" height="90" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="edge-open-tools-choose-edit" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="open-tools" target="choose-edit">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-choose-edit-edit-project" value="项目基础信息" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#F3F7FC;" edge="1" parent="1" source="choose-edit" target="edit-project">
+          <mxGeometry relative="1" as="geometry" x="-0.38">
+            <Array as="points">
+              <mxPoint x="267" y="288"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-choose-edit-edit-boot" value="现有 BOOT" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#F3F7FC;" edge="1" parent="1" source="choose-edit" target="edit-boot">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="44" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-choose-edit-new-project" value="新建项目及 BOOT" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#F3F7FC;" edge="1" parent="1" source="choose-edit" target="new-project">
+          <mxGeometry relative="1" as="geometry" x="-0.38">
+            <Array as="points">
+              <mxPoint x="1173" y="288"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-edit-project-save-project" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="edit-project" target="save-project">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-edit-boot-save-boot" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="edit-boot" target="save-boot">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-new-project-save-new" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="new-project" target="save-new">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-save-project-save-junction" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=none;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="save-project" target="save-junction">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="267" y="584"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-save-boot-save-junction" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=none;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="save-boot" target="save-junction">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-save-new-save-junction" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=none;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="save-new" target="save-junction">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1173" y="584"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-save-junction-saved" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="save-junction" target="saved">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-saved-save-error" value="否" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#955252;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#955252;labelBackgroundColor=#F3F7FC;" edge="1" parent="1" source="saved" target="save-error">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-save-error-choose-edit" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#955252;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=1;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.75;entryY=0.25;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#955252;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="save-error" target="choose-edit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1370" y="654"/>
+              <mxPoint x="1370" y="227"/>
+              <mxPoint x="770" y="227"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-saved-available" value="是" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#386D5F;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#386D5F;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="saved" target="available">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="14" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-available-use-main" value="直接使用" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#F7F4FC;" edge="1" parent="1" source="available" target="use-main">
+          <mxGeometry relative="1" as="geometry" x="-0.24">
+            <Array as="points">
+              <mxPoint x="267" y="793.5"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-available-publish" value="打包交付" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#F7F4FC;" edge="1" parent="1" source="available" target="publish">
+          <mxGeometry relative="1" as="geometry" x="-0.26">
+            <Array as="points">
+              <mxPoint x="1173" y="793.5"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="workflow-flash" name="固件刷写">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="1298" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="backdrop" parent="0" value="版面"/>
+        <mxCell id="1" parent="0" value="流程"/>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=32;fontStyle=1;fontColor=#203A5B;connectable=0;" vertex="1" parent="backdrop" id="title" value="固件刷写流程">
+          <mxGeometry x="44" y="27" width="910" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=16;fontStyle=0;fontColor=#465C72;connectable=0;" vertex="1" parent="backdrop" id="subtitle" value="通用主程序与刷写项目独立版共用的刷写准备、执行与收尾">
+          <mxGeometry x="45" y="76" width="940" height="23" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#D5E0EB;strokeColor=#D5E0EB;connectable=0;pointerEvents=0;" vertex="1" parent="backdrop" id="header-rule" value="">
+          <mxGeometry x="44" y="106" width="1352" height="1" as="geometry"/>
+        </mxCell>
+        <UserObject id="tab-workflow-overview" label="业务总览" link="data:page/id,workflow-overview">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;connectable=0;" vertex="1" parent="1">
+            <mxGeometry x="1001" y="37" width="116" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="tab-workflow-configuration" label="配置与交付" link="data:page/id,workflow-configuration">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#465C72;fillColor=#FFFFFF;strokeColor=#C7D5E2;connectable=0;" vertex="1" parent="1">
+            <mxGeometry x="1127" y="37" width="130" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=14;fontStyle=1;fontColor=#203A5B;fillColor=#E8F1FC;strokeColor=#8CAFD2;connectable=0;" vertex="1" parent="1" id="tab-workflow-flash" value="固件刷写">
+          <mxGeometry x="1267" y="37" width="129" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F3F7FC;strokeColor=#D4E1EF;connectable=0;pointerEvents=0;" vertex="1" parent="backdrop" id="prepare-band" value="">
+          <mxGeometry x="44" y="123" width="1352" height="323" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F1F8F6;strokeColor=#CFE2DA;connectable=0;pointerEvents=0;" vertex="1" parent="backdrop" id="execute-band" value="">
+          <mxGeometry x="44" y="474" width="1352" height="518" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=18;fillColor=#F6F8FB;strokeColor=#DCE5EF;connectable=0;pointerEvents=0;" vertex="1" parent="backdrop" id="result-band" value="">
+          <mxGeometry x="44" y="1020" width="1352" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=19;fontStyle=1;fontColor=#203A5B;connectable=0;" vertex="1" parent="backdrop" id="prepare-heading" value="刷写准备">
+          <mxGeometry x="102" y="134" width="269" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=19;fontStyle=1;fontColor=#205044;connectable=0;" vertex="1" parent="backdrop" id="execute-heading" value="按 BOOT 流程执行">
+          <mxGeometry x="102" y="488" width="306" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell style="text;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=wrap;fontFamily=Microsoft YaHei UI;fontSize=19;fontStyle=1;fontColor=#203A5B;connectable=0;" vertex="1" parent="backdrop" id="result-heading" value="结果与收尾">
+          <mxGeometry x="102" y="1031" width="306" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#203A5B;fillColor=#ECF4FF;strokeColor=#6B94C1;strokeWidth=1.3;" vertex="1" parent="1" id="load-project" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;选择项目并加载 BOOT&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;核对只读流程与 CAN 参数&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="90" y="188" width="272" height="72" as="geometry"/>
+        </mxCell>
+        <UserObject id="inputs" label="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;准备固件与 CAN 连接&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按 BOOT 要求选择并预检固件&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;选择 Mock 或 ZLG、配置通道并连接&lt;/div&gt;&lt;/div&gt;" tooltip="固件预检检查文件存在性、格式与可刷写数据。独立版使用所选项目的协议和波特率连接。">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#203A5B;fillColor=#ECF4FF;strokeColor=#6B94C1;strokeWidth=1.3;" vertex="1" parent="1">
+            <mxGeometry x="435" y="180" width="400" height="88" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="can-start" label="&lt;b&gt;满足刷写&lt;br&gt;条件？&lt;/b&gt;" tooltip="设备空闲、连接与项目兼容、项目和 BOOT 有效，且各必需固件通过预检。">
+          <mxCell style="rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#48340E;fillColor=#FFF5DE;strokeColor=#B28A42;strokeWidth=1.4;" vertex="1" parent="1">
+            <mxGeometry x="990" y="170" width="200" height="108" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#203A5B;fillColor=#ECF4FF;strokeColor=#6B94C1;strokeWidth=1.3;" vertex="1" parent="1" id="start-and-recheck" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;点击「开始刷写」&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;重新读取 BOOT 并与预览核对&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;重新解析本次使用的固件&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="927" y="332" width="326" height="86" as="geometry"/>
+        </mxCell>
+        <UserObject id="rechecked" label="&lt;b&gt;复查与流程&lt;br&gt;校验通过？&lt;/b&gt;" tooltip="发送诊断请求前核对 BOOT 流程是否有变化、重新装载固件，并执行共享流程校验。">
+          <mxCell style="rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#48340E;fillColor=#FFF5DE;strokeColor=#B28A42;strokeWidth=1.4;" vertex="1" parent="1">
+            <mxGeometry x="528" y="323" width="214" height="104" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#205044;fillColor=#E9F6F1;strokeColor=#75A999;strokeWidth=1.3;" vertex="1" parent="1" id="current-step" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;读取当前 flow 节点&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按数组顺序推进并报告进度&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="485" y="510" width="300" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell style="rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#48340E;fillColor=#FFF5DE;strokeColor=#B28A42;strokeWidth=1.4;" vertex="1" parent="1" id="step-type" value="&lt;b&gt;当前步骤&lt;br&gt;类型？&lt;/b&gt;">
+          <mxGeometry x="538" y="598" width="194" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#182B44;fillColor=#FFFFFF;strokeColor=#8DA6BE;strokeWidth=1.3;" vertex="1" parent="1" id="uds-step" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;执行普通 UDS 步骤&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;执行会话、例程、安全访问等请求&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;相关步骤取得 ECU 的 CRC 确认&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="164" y="604" width="286" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#205044;fillColor=#E9F6F1;strokeColor=#75A999;strokeWidth=1.3;" vertex="1" parent="1" id="download-step" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;下载驱动或应用固件&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按地址块分段传输固件&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按需计算 CRC，供后续步骤确认&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="818" y="604" width="292" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell style="ellipse;aspect=fixed;fillColor=#526B82;strokeColor=none;" vertex="1" parent="1" id="step-junction" value="">
+          <mxGeometry x="631" y="717" width="8" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell style="rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#48340E;fillColor=#FFF5DE;strokeColor=#B28A42;strokeWidth=1.4;" vertex="1" parent="1" id="step-finished" value="&lt;b&gt;当前步骤&lt;br&gt;已完成？&lt;/b&gt;">
+          <mxGeometry x="535" y="746" width="200" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell style="rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#48340E;fillColor=#FFF5DE;strokeColor=#B28A42;strokeWidth=1.4;" vertex="1" parent="1" id="more-steps" value="&lt;b&gt;还有&lt;br&gt;下一步？&lt;/b&gt;">
+          <mxGeometry x="539" y="872" width="192" height="100" as="geometry"/>
+        </mxCell>
+        <UserObject id="crc-complete" label="&lt;b&gt;还有待确认&lt;br&gt;的 CRC？&lt;/b&gt;" tooltip="流程声明 CRC 时，后续消费对应 CRC 的 UDS 步骤收到 ECU 肯定响应后，解除待确认标记。">
+          <mxCell style="rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fontFamily=Microsoft YaHei UI;fontSize=16;fontColor=#48340E;fillColor=#FFF5DE;strokeColor=#B28A42;strokeWidth=1.4;" vertex="1" parent="1">
+            <mxGeometry x="862" y="872" width="216" height="100" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="stop-execution" label="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;停止后续步骤&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;按需尝试退出传输&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;并恢复默认诊断会话&lt;/div&gt;&lt;/div&gt;" tooltip="下载未正常结束时尽力结束传输。仍处于非默认 UDS 会话时尽力恢复默认会话。">
+          <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#63431F;fillColor=#FFF3E3;strokeColor=#B58A55;strokeWidth=1.3;" vertex="1" parent="1">
+            <mxGeometry x="1152" y="756" width="212" height="88" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#63431F;fillColor=#FFF3E3;strokeColor=#B58A55;strokeWidth=1.3;" vertex="1" parent="1" id="prepare-outcome" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;准备失败或已取消&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;显示原因，流程步骤保持待执行&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="96" y="1074" width="294" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#194331;fillColor=#E6F4EC;strokeColor=#679B7C;strokeWidth=1.3;" vertex="1" parent="1" id="success-outcome" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;刷写完成&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;总进度更新为 100%&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="578" y="1074" width="284" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#682F32;fillColor=#FCEEEE;strokeColor=#B87070;strokeWidth=1.3;" vertex="1" parent="1" id="stop-outcome" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;刷写失败或已取消&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;显示原因及当前步骤状态&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="1127" y="1074" width="237" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell style="rounded=1;absoluteArcSize=1;arcSize=42;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fontFamily=Microsoft YaHei UI;fontSize=17;fontColor=#205044;fillColor=#E9F6F1;strokeColor=#75A999;strokeWidth=1.3;" vertex="1" parent="1" id="finish-task" value="&lt;div style=&quot;line-height:1.3;&quot;&gt;&lt;div&gt;&lt;b&gt;结束本次任务&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:14px;&quot;&gt;释放任务诊断资源，解除忙碌状态&lt;/div&gt;&lt;/div&gt;">
+          <mxGeometry x="516" y="1191" width="408" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-load-project-inputs" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="load-project" target="inputs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-inputs-can-start" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="inputs" target="can-start">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-can-start-inputs" value="否 · 按就绪提示处理" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#89602C;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#89602C;labelBackgroundColor=#F3F7FC;" edge="1" parent="1" source="can-start" target="inputs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1090" y="151"/>
+              <mxPoint x="635" y="151"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-can-start-start-and-recheck" value="是" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#386D5F;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#386D5F;labelBackgroundColor=#F3F7FC;" edge="1" parent="1" source="can-start" target="start-and-recheck">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="14" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-start-and-recheck-rechecked" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="start-and-recheck" target="rechecked">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-rechecked-current-step" value="是" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#386D5F;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#386D5F;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="rechecked" target="current-step">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="14" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-rechecked-prepare-outcome" value="失败或取消" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#955252;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#955252;labelBackgroundColor=#F3F7FC;" edge="1" parent="1" source="rechecked" target="prepare-outcome">
+          <mxGeometry relative="1" as="geometry" x="-0.62">
+            <Array as="points">
+              <mxPoint x="70" y="375"/>
+              <mxPoint x="70" y="1110"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-current-step-step-type" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="current-step" target="step-type">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-step-type-uds-step" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="step-type" target="uds-step">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-step-type-download-step" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="step-type" target="download-step">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-uds-step-step-junction" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=none;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="uds-step" target="step-junction">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="307" y="721"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-download-step-step-junction" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=none;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="download-step" target="step-junction">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="964" y="721"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-step-junction-step-finished" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="step-junction" target="step-finished">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-step-finished-more-steps" value="是" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#386D5F;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#386D5F;labelBackgroundColor=#F1F8F6;" edge="1" parent="1" source="step-finished" target="more-steps">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="13" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-step-finished-stop-execution" value="失败或取消" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#955252;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#955252;labelBackgroundColor=#F1F8F6;" edge="1" parent="1" source="step-finished" target="stop-execution">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-more-steps-current-step" value="有 · 推进到下一步" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#386D5F;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#386D5F;labelBackgroundColor=#F1F8F6;" edge="1" parent="1" source="more-steps" target="current-step">
+          <mxGeometry relative="1" as="geometry" x="-0.65">
+            <Array as="points">
+              <mxPoint x="126" y="922"/>
+              <mxPoint x="126" y="541"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-more-steps-crc-complete" value="无" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#F1F8F6;" edge="1" parent="1" source="more-steps" target="crc-complete">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-crc-complete-stop-execution" value="有" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#955252;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#955252;labelBackgroundColor=#F1F8F6;" edge="1" parent="1" source="crc-complete" target="stop-execution">
+          <mxGeometry relative="1" as="geometry" x="-0.37">
+            <Array as="points">
+              <mxPoint x="1258" y="922"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-crc-complete-success-outcome" value="无" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#386D5F;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#386D5F;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="crc-complete" target="success-outcome">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="1006"/>
+              <mxPoint x="720" y="1006"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-stop-execution-stop-outcome" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#955252;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=1;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#955252;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="stop-execution" target="stop-outcome">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1382" y="800"/>
+              <mxPoint x="1382" y="1110"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-prepare-outcome-finish-task" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="prepare-outcome" target="finish-task">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="243" y="1221"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-success-outcome-finish-task" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#386D5F;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#386D5F;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="success-outcome" target="finish-task">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge-stop-outcome-finish-task" value="" style="edgeStyle=segmentEdgeStyle;rounded=1;arcSize=8;html=1;strokeColor=#526B82;strokeWidth=1.7;startArrow=none;endArrow=block;endSize=8;endFill=1;dashed=0;dashPattern=5 4;exitX=0.5;exitY=1;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;fontFamily=Microsoft YaHei UI;fontSize=14;fontColor=#526B82;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="stop-outcome" target="finish-task">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1245.5" y="1221"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

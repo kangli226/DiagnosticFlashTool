@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!--
         桌面工具调色板（v3.3 深色框架 + 浅色内容，主题仍固定 Light）。
-        深灰石墨框架（标题栏/菜单栏/侧栏/状态栏）+ 低成本浅色内容区 + 单一工业蓝强调。
+        深灰石墨框架（标题栏/侧栏/状态栏）+ 低成本浅色内容区 + 单一工业蓝强调。
         色值只在此处定义，业务页面与样式不得再硬编码十六进制颜色。
     -->
     <Color x:Key="Color.App.Background">#E9EDF1</Color>

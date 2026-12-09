@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DiagnosticFlashTool.Core\DiagnosticFlashTool.Core.csproj" />
+    <ProjectReference Include="..\DiagnosticFlashTool.SeedKey\DiagnosticFlashTool.SeedKey.csproj" />
+    <InternalsVisibleTo Include="DiagnosticFlashTool.App.Tests" />
   </ItemGroup>
 
   <PropertyGroup>

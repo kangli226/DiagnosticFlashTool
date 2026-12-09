@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# 仓库规则：任何改动都必须同时写入 CHANGELOG.md
+# 规则见 AGENTS.md 的「变更记录」一节。确需跳过用 git commit --no-verify，并在提交说明里写明原因。
+# 与 tools/check-changelog.ps1 的判断逻辑保持一致。
+
+set -u
+
+changelog_staged=0
+others=()
+
+while IFS= read -r -d '' f; do
+  if [ "$f" = "CHANGELOG.md" ]; then
+    changelog_staged=1
+  else
+    others+=("$f")
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMRD -z)
+
+# 没有任何改动（例如空提交）直接放行
+if [ "${#others[@]}" -eq 0 ]; then
+  exit 0
+fi
+
+if [ "$changelog_staged" -eq 1 ]; then
+  exit 0
+fi
+
+echo ""
+echo "✗ 提交被拒绝：改了文件，但没有同时更新 CHANGELOG.md"
+echo ""
+echo "  规则：AGENTS.md「变更记录」—— 所有修改必须与 CHANGELOG.md 条目在同一次提交里。"
+echo ""
+echo "  本次涉及（最多列 10 个）："
+for f in "${others[@]:0:10}"; do
+  echo "    $f"
+done
+echo ""
+echo "  补救："
+echo "    1) 在 CHANGELOG.md 的 ## [Unreleased] 下按分类（新增/变更/修复/移除/文档）追加一条"
+echo "    2) git add CHANGELOG.md"
+echo "    3) 重新提交"
+echo ""
+echo "  确需跳过：git commit --no-verify（请在提交说明里写清原因）"
+echo ""
+exit 1

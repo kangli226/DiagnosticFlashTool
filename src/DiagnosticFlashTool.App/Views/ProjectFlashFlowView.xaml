@@ -14,17 +14,17 @@
         </Grid.RowDefinitions>
 
         <controls:PageHeader Style="{StaticResource PageHeader.Standard}"
-                             BadgeText="{Binding ProjectFlashHeaderText}"
-                             ToolTip="{Binding FlowConfigFilePath}">
+                             BadgeText="{Binding Session.ProjectFlashHeaderText}"
+                             ToolTip="{Binding Workspace.FlowConfigFilePath}">
             <controls:PageHeader.Actions>
                 <StackPanel Orientation="Horizontal">
                     <Button Command="{Binding OpenActiveProjectConfigCommand}"
-                            Visibility="{Binding IsSystemAdministrator, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            Visibility="{Binding Workspace.IsSystemAdministrator, Converter={StaticResource BooleanToVisibilityConverter}}"
                             Style="{StaticResource Button.Normal}">
                         <TextBlock Text="项目配置" Style="{StaticResource Button.IconLabel}" />
                     </Button>
                     <Button Command="{Binding OpenActiveProjectFlowConfigCommand}"
-                            Visibility="{Binding IsSystemAdministrator, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            Visibility="{Binding Workspace.IsSystemAdministrator, Converter={StaticResource BooleanToVisibilityConverter}}"
                             Style="{StaticResource Button.Normal}">
                         <TextBlock Text="流程配置" Style="{StaticResource Button.IconLabel}" />
                     </Button>
@@ -38,22 +38,22 @@
 
         <controls:HeaderedCard Grid.Row="2"
                                Header="通信参数"
-                               Visibility="{Binding HasSelectedProject, Converter={StaticResource BooleanToVisibilityConverter}}"
+                               Visibility="{Binding Workspace.HasSelectedProject, Converter={StaticResource BooleanToVisibilityConverter}}"
                                Style="{StaticResource HeaderedCard.Form}">
             <controls:HeaderedCard.Actions>
-                <TextBlock Text="{Binding ProjectFlashBusText}" Style="{StaticResource MonoAssistTextStyle}" />
+                <TextBlock Text="{Binding Session.ProjectFlashBusText}" Style="{StaticResource MonoAssistTextStyle}" />
             </controls:HeaderedCard.Actions>
             <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}">
                 <HeaderedContentControl Header="物理请求 ID" Style="{StaticResource FormFieldRowStyle}">
-                    <TextBlock Text="{Binding SelectedProject.PhysicalRequestId, Mode=OneWay}"
+                    <TextBlock Text="{Binding Workspace.SelectedProject.PhysicalRequestId, Mode=OneWay}"
                                Style="{StaticResource MonoAssistTextStyle}" />
                 </HeaderedContentControl>
                 <HeaderedContentControl Header="功能请求 ID" Style="{StaticResource FormFieldRowStyle}">
-                    <TextBlock Text="{Binding SelectedProject.FunctionalRequestId, Mode=OneWay}"
+                    <TextBlock Text="{Binding Workspace.SelectedProject.FunctionalRequestId, Mode=OneWay}"
                                Style="{StaticResource MonoAssistTextStyle}" />
                 </HeaderedContentControl>
                 <HeaderedContentControl Header="响应 ID" Style="{StaticResource FormFieldRowStyle}">
-                    <TextBlock Text="{Binding SelectedProject.ResponseAddressId, Mode=OneWay}"
+                    <TextBlock Text="{Binding Workspace.SelectedProject.ResponseAddressId, Mode=OneWay}"
                                Style="{StaticResource MonoAssistTextStyle}" />
                 </HeaderedContentControl>
             </controls:CardContentPanel>
@@ -61,13 +61,13 @@
 
         <Border Grid.Row="4"
                 Margin="{StaticResource PageCardBottomGap}"
-                Visibility="{Binding HasProjectFlashConfigurationError, Converter={StaticResource BooleanToVisibilityConverter}}"
+                Visibility="{Binding Session.HasProjectFlashConfigurationError, Converter={StaticResource BooleanToVisibilityConverter}}"
                 Style="{StaticResource Card.Compact}">
             <Grid Style="{StaticResource Card.ContentRow}">
                 <ScrollViewer MaxHeight="120"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <TextBlock Text="{Binding ProjectFlashConfigurationError}"
+                    <TextBlock Text="{Binding Session.ProjectFlashConfigurationError}"
                                Tag="{x:Static vm:DiagnosticStatusKind.Error}"
                                TextWrapping="Wrap"
                                VerticalAlignment="Center"
@@ -78,7 +78,15 @@
 
         <controls:HeaderedCard Grid.Row="5" Header="流程节点" Style="{StaticResource HeaderedCard.Data}">
             <Grid>
-                <DataGrid ItemsSource="{Binding ProjectFlowSteps}"
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <DataGrid x:Name="FlowGrid"
+                          ItemsSource="{Binding Session.ProjectFlowSteps}"
+                          SelectedItem="{Binding SelectedProjectFlowStep, Mode=TwoWay}"
+                          Loaded="ScrollSelectedStepIntoView"
+                          SelectionChanged="ScrollSelectedStepIntoView"
                           AutomationProperties.Name="刷写流程"
                           RowStyle="{StaticResource DataGrid.RowRunning}"
                           IsReadOnly="True"
@@ -132,12 +140,28 @@
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <TextBlock Text="{Binding ProjectFlowNotice}"
+                <TextBlock Text="{Binding Session.ProjectFlowNotice}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                            TextAlignment="Center"
                            IsHitTestVisible="False"
                            Style="{StaticResource SettingAssistTextStyle}" />
+                <TextBlock Grid.Row="1"
+                           Text="{Binding SelectedProjectFlowStep.ResultDetail}"
+                           Tag="{Binding SelectedProjectFlowStep.StatusKind}"
+                           ToolTip="{Binding SelectedProjectFlowStep.ResultDetail}"
+                           Margin="{StaticResource PageContentTopGap}"
+                           TextTrimming="CharacterEllipsis">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource StatusValueTextStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedProjectFlowStep.ResultDetail}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </Grid>
         </controls:HeaderedCard>
     </Grid>

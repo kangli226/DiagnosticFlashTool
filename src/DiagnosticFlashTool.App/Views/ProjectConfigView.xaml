@@ -18,7 +18,7 @@
                                    Style="{StaticResource HeaderedCard.Data.Actions}">
                 <controls:HeaderedCard.Actions>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Command="{Binding RefreshProjectsCommand}"
+                        <Button Command="{Binding Workspace.RefreshProjectsCommand}"
                                 Style="{StaticResource Button.Normal}"
                                 ToolTip="重新读取项目配置列表">
                             <StackPanel Style="{StaticResource Button.InlineContent}">
@@ -30,7 +30,7 @@
 
                         <Button x:Name="NewProjectButton"
                                 Command="{Binding NewProjectCommand}"
-                                Visibility="{Binding IsSystemAdministrator, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                Visibility="{Binding Workspace.IsSystemAdministrator, Converter={StaticResource BooleanToVisibilityConverter}}"
                                 Margin="0"
                                 Style="{StaticResource Button.Normal}"
                                 ToolTip="新建项目配置">
@@ -45,8 +45,8 @@
 
                 <Grid>
                     <DataGrid x:Name="ProjectsGrid"
-                              ItemsSource="{Binding Projects}"
-                              SelectedItem="{Binding SelectedProject, Mode=TwoWay}"
+                              ItemsSource="{Binding Workspace.Projects}"
+                              SelectedItem="{Binding Workspace.SelectedProject, Mode=TwoWay}"
                               IsReadOnly="True"
                               ScrollViewer.VerticalScrollBarVisibility="Hidden"
                               AutomationProperties.HelpText="双击项目行查看详情"
@@ -170,7 +170,7 @@
                             <Style TargetType="StackPanel">
                                 <Setter Property="Visibility" Value="Collapsed" />
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Projects.Count}" Value="0">
+                                    <DataTrigger Binding="{Binding Workspace.Projects.Count}" Value="0">
                                         <Setter Property="Visibility" Value="Visible" />
                                     </DataTrigger>
                                 </Style.Triggers>

@@ -1,14 +1,8 @@
 using System.ComponentModel;
 using System.Windows;
+using DiagnosticFlashTool.App.ViewModels;
 
 namespace DiagnosticFlashTool.App.Views;
-
-internal enum UnsavedChangesChoice
-{
-    Cancel,
-    Save,
-    Discard
-}
 
 /// <summary>询问如何处理尚未保存的配置修改。</summary>
 /// <remarks>
@@ -18,15 +12,28 @@ public sealed partial class UnsavedChangesDialog : Window
 {
     internal UnsavedChangesChoice Choice { get; private set; } = UnsavedChangesChoice.Cancel;
 
+    internal static UnsavedChangesChoice Prompt(string configName, string action) =>
+        Prompt(configName, action, WpfApplication.Current?.MainWindow);
+
+    internal static UnsavedChangesChoice Prompt(string configName, string action, Window? owner)
+    {
+        var dialog = new UnsavedChangesDialog(configName, action);
+        if (owner is { IsVisible: true })
+        {
+            dialog.Owner = owner;
+        }
+        else
+        {
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        }
+        _ = dialog.ShowDialog();
+        return dialog.Choice;
+    }
+
     public UnsavedChangesDialog(string configName, string action)
     {
         InitializeComponent();
         PromptTextBlock.Text = $"配置“{configName}”存在未保存的修改。{action}前是否保存？";
-
-        if (Application.Current?.MainWindow is { IsVisible: true } mainWindow)
-        {
-            Owner = mainWindow;
-        }
 
         ContentRendered += (_, _) => SaveButton.Focus();
     }

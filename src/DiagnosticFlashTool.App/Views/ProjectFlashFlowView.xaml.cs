@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 
 namespace DiagnosticFlashTool.App.Views;
@@ -11,5 +12,13 @@ public partial class ProjectFlashFlowView : UserControl
     public ProjectFlashFlowView()
     {
         InitializeComponent();
+    }
+
+    private void ScrollSelectedStepIntoView(object sender, RoutedEventArgs e)
+    {
+        if (FlowGrid.SelectedItem is { } step)
+        {
+            FlowGrid.ScrollIntoView(step);
+        }
     }
 }

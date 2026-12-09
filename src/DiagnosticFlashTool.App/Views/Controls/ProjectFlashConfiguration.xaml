@@ -19,6 +19,8 @@
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                                        <ColumnDefinition Width="210" />
+                                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
                                         <ColumnDefinition Width="82" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
@@ -26,12 +28,17 @@
                                         <TextBlock Text="{Binding FileName}" Style="{StaticResource PathDisplayTextStyle}" />
                                     </Border>
                                     <TextBlock Grid.Column="2"
+                                               Text="{Binding ImageSummary}"
+                                               ToolTip="{Binding ImageSummary}"
+                                               AutomationProperties.Name="固件起始地址和数据大小"
+                                               Style="{StaticResource MonoAssistTextStyle}" />
+                                    <TextBlock Grid.Column="4"
                                                Tag="{Binding StatusKind}"
                                                Text="{Binding StatusText}"
                                                ToolTip="{Binding StatusDetail}"
                                                VerticalAlignment="Center"
                                                Style="{StaticResource StatusValueTextStyle}" />
-                                    <Button Grid.Column="3"
+                                    <Button Grid.Column="5"
                                             Command="{Binding BrowseCommand}"
                                             AutomationProperties.HelpText="{Binding Label}"
                                             Style="{StaticResource Button.Normal}">

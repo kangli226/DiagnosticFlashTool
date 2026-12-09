@@ -1,22 +1,15 @@
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using DiagnosticFlashTool.Core.Util;
-using DiagnosticFlashTool.Infrastructure.Security;
+using DiagnosticFlashTool.SeedKey;
 
 namespace DiagnosticFlashTool.SeedKeyWorker;
 
 /// <summary>承载供应商 Seed&amp;Key DLL 的独立调用入口。</summary>
 /// <remarks>
-/// 每次启动读取一行标准输入 JSON，并在标准输出写入一条结果。ECU-X 随附的 Worker 以 x86 进程运行。
+/// Worker 以和 DLL 位数匹配的进程运行，每次启动读取一行标准输入 JSON，并在标准输出写入一条结果。
 /// </remarks>
 internal static class Program
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        WriteIndented = false
-    };
-
     public static async Task<int> Main()
     {
         try
@@ -28,13 +21,13 @@ internal static class Program
                 return 2;
             }
 
-            var request = JsonSerializer.Deserialize<SeedKeyWorkerRequest>(line, JsonOptions)
+            var request = JsonSerializer.Deserialize<SeedKeyWorkerRequest>(line, SeedKeyWorkerProtocol.JsonOptions)
                 ?? throw new InvalidDataException("Seed-key worker request is empty.");
             var key = GenerateKey(request);
             WriteResponse(new SeedKeyWorkerResponse
             {
                 Success = true,
-                KeyHex = HexUtil.ToHex(key)
+                KeyHex = SeedKeyWorkerProtocol.FormatHex(key)
             });
             return 0;
         }
@@ -56,12 +49,13 @@ internal static class Program
             throw new ArgumentException("Seed-key DLL path is required.");
         }
 
-        if (!File.Exists(request.DllPath))
+        var dllPath = Path.GetFullPath(request.DllPath);
+        if (!File.Exists(dllPath))
         {
             throw new FileNotFoundException("Seed-key DLL was not found.", request.DllPath);
         }
 
-        var seed = HexUtil.ParseBytes(request.SeedHex);
+        var seed = SeedKeyWorkerProtocol.ParseHex(request.SeedHex);
         if (seed.Length == 0)
         {
             throw new ArgumentException("Seed cannot be empty.");
@@ -70,9 +64,9 @@ internal static class Program
         var callingConvention = ParseCallingConvention(request.CallingConvention);
         var entryPoint = string.IsNullOrWhiteSpace(request.EntryPoint) ? "GenerateKeyEx" : request.EntryPoint.Trim();
 
-        Environment.CurrentDirectory = Path.GetDirectoryName(Path.GetFullPath(request.DllPath))
+        Environment.CurrentDirectory = Path.GetDirectoryName(dllPath)
             ?? Environment.CurrentDirectory;
-        var library = NativeLibrary.Load(request.DllPath);
+        var library = NativeLibrary.Load(dllPath);
         try
         {
             var (export, usesOptions) = ResolveExport(library, entryPoint);
@@ -199,7 +193,7 @@ internal static class Program
 
     private static void WriteResponse(SeedKeyWorkerResponse response)
     {
-        Console.Out.WriteLine(JsonSerializer.Serialize(response, JsonOptions));
+        Console.Out.WriteLine(JsonSerializer.Serialize(response, SeedKeyWorkerProtocol.JsonOptions));
         Console.Out.Flush();
     }
 

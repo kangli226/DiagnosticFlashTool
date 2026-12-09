@@ -9,7 +9,7 @@
     <Project Path="src/DiagnosticFlashTool.Application/DiagnosticFlashTool.Application.csproj" />
     <Project Path="src/DiagnosticFlashTool.Core/DiagnosticFlashTool.Core.csproj" />
     <Project Path="src/DiagnosticFlashTool.Infrastructure/DiagnosticFlashTool.Infrastructure.csproj" />
-    <Project Path="src/DiagnosticFlashTool.Product.EcuX/DiagnosticFlashTool.Product.EcuX.csproj" />
+    <Project Path="src/DiagnosticFlashTool.SeedKey/DiagnosticFlashTool.SeedKey.csproj" />
     <Project Path="src/DiagnosticFlashTool.SeedKeyWorker/DiagnosticFlashTool.SeedKeyWorker.csproj" />
   </Folder>
   <Folder Name="/tests/">

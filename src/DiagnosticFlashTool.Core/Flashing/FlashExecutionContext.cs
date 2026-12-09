@@ -6,10 +6,26 @@ namespace DiagnosticFlashTool.Core.Flashing;
 /// <remarks>
 /// 运行时固件变量、当前诊断会话时序和日志都在本次执行中维护。日志可通过接收器实时上报。
 /// </remarks>
-internal sealed class FlashExecutionContext(IProgress<string>? logProgress = null)
+internal sealed class FlashExecutionContext
 {
     private readonly Dictionary<string, ulong> _runtimeVariables = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _pendingCrcVerifications = new(StringComparer.OrdinalIgnoreCase);
+    private readonly IProgress<string>? _logProgress;
+
+    public FlashExecutionContext(FlashExecutionRequest request)
+    {
+        _logProgress = request.LogProgress;
+        if (request.CommunicationProgress is { } communication)
+        {
+            // 按请求传入观察器，避免并发的 Tester Present 归入当前流程节点。
+            ObservePayload = (isResponse, payload) =>
+                communication.Report(new(StepIndex, DateTimeOffset.Now, isResponse, payload));
+        }
+    }
+
+    public int? StepIndex { get; set; }
+
+    public UdsPayloadObserver? ObservePayload { get; }
 
     public UdsTimingOptions ConfiguredTiming { get; private set; } = new();
 
@@ -59,6 +75,6 @@ internal sealed class FlashExecutionContext(IProgress<string>? logProgress = nul
     {
         var line = $"[{DateTime.Now:HH:mm:ss}] {message}";
         Logs.Add(line);
-        logProgress?.Report(line);
+        _logProgress?.Report(line);
     }
 }

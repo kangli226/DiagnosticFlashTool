@@ -13,226 +13,465 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Style="{StaticResource PageRootGridStyle}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
-            <RowDefinition Height="*" />
-            <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
-            <RowDefinition Height="Auto" MaxHeight="220" />
-        </Grid.RowDefinitions>
+    <Grid>
+        <Grid Style="{StaticResource PageRootGridStyle}">
+            <Grid.InputBindings>
+                <KeyBinding Key="R" Modifiers="Control" Command="{Binding LoadFlowCommand}" />
+                <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveFlowCommand}" />
+                <KeyBinding Key="F5" Command="{Binding ValidateFlowCommand}" />
+            </Grid.InputBindings>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
+                <RowDefinition Height="*" />
+                <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
+                <RowDefinition Height="Auto" MaxHeight="220" />
+            </Grid.RowDefinitions>
 
-        <!-- 配置来源与文件级操作：紧凑单行，不随表体滚动。 -->
-        <Border Grid.Row="0" Style="{StaticResource Card.Toolbar}">
-            <Grid Style="{StaticResource Card.ContentRow}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <!-- 配置来源与文件级操作：紧凑单行，不随表体滚动。 -->
+            <Border Grid.Row="0" Style="{StaticResource Card.Toolbar}">
+                <Grid Style="{StaticResource Card.ContentRow}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <controls:WorkspaceProjectSelector Grid.Column="0" />
+                    <controls:WorkspaceProjectSelector Grid.Column="0" DataContext="{Binding Workspace}" />
 
-                <StackPanel Grid.Column="1" Margin="10,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Command="{Binding LoadFlowCommand}"
-                            ToolTip="重新加载当前流程配置"
-                            Style="{StaticResource Button.Normal}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="Refresh"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="重新加载" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding NewFlowCommand}"
-                            ToolTip="新建流程配置"
-                            Style="{StaticResource Button.Normal}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="Plus"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="新建配置" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding SaveFlowCommand}"
-                            ToolTip="保存流程配置"
-                            Margin="0"
-                            Style="{StaticResource Button.Normal}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="ContentSaveOutline"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="保存" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Border>
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Command="{Binding LoadFlowCommand}"
+                                ToolTip="重新加载当前流程配置"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="Refresh"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="重新加载" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding NewFlowCommand}"
+                                ToolTip="新建流程配置"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="Plus"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="新建配置" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding SaveFlowCommand}"
+                                ToolTip="保存流程配置"
+                                Margin="0"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="ContentSaveOutline"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="保存" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-        <controls:HeaderedCard Grid.Row="2"
-                               Header="流程节点"
-                               Style="{StaticResource HeaderedCard.Data.Actions}">
-            <controls:HeaderedCard.Actions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Command="{Binding AddFlowStepCommand}"
-                            ToolTip="从模板添加节点"
-                            Style="{StaticResource Button.Normal}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="Plus"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="添加节点" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding ReplaceFlowStepTemplateCommand}"
-                            ToolTip="更换选中节点的模板并清除不兼容配置"
-                            Style="{StaticResource Button.Normal}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="Change"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="更换模板" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding DeleteFlowStepCommand}"
-                            ToolTip="删除选中节点"
-                            Style="{StaticResource Button.Danger}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="DeleteOutline"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="删除节点" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding MoveFlowStepUpCommand}"
-                            ToolTip="上移选中节点"
-                            Style="{StaticResource Button.Normal}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="HandPointingUp"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="上移" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding MoveFlowStepDownCommand}"
-                            ToolTip="下移选中节点"
-                            Style="{StaticResource Button.Normal}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="HandPointingDown"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="下移" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                    <Button Command="{Binding ValidateFlowCommand}"
-                            ToolTip="校验当前流程配置，结果显示在本页的校验结果区域"
-                            Margin="0"
-                            Style="{StaticResource Button.Normal}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="CheckCircleOutline"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="校验" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-            </controls:HeaderedCard.Actions>
+            <controls:HeaderedCard Grid.Row="2"
+                                   Header="流程节点"
+                                   Style="{StaticResource HeaderedCard.Data.Actions}">
+                <controls:HeaderedCard.Actions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Command="{Binding AddFlowStepCommand}"
+                                ToolTip="从模板添加节点"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="Plus"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="添加节点" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ReplaceFlowStepTemplateCommand}"
+                                ToolTip="更换选中节点的模板并清除不兼容配置"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="Change"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="更换模板" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding DeleteFlowStepCommand}"
+                                ToolTip="删除选中节点"
+                                Style="{StaticResource Button.Danger}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="DeleteOutline"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="删除节点" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding MoveFlowStepUpCommand}"
+                                ToolTip="上移选中节点"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="HandPointingUp"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="上移" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding MoveFlowStepDownCommand}"
+                                ToolTip="下移选中节点"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="HandPointingDown"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="下移" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ValidateFlowCommand}"
+                                ToolTip="校验当前流程配置，结果显示在本页的校验结果区域"
+                                Margin="0"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="CheckCircleOutline"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="校验" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </controls:HeaderedCard.Actions>
 
-            <Grid>
-                <DataGrid x:Name="FlowDataGrid"
-                          ItemsSource="{Binding FlowRows}"
-                          SelectedItem="{Binding SelectedFlowStep, Mode=TwoWay}"
-                          ItemContainerStyle="{StaticResource DataGrid.RowRunning}"
-                          AutoGenerateColumns="False"
-                          AllowDrop="True"
-                          PreviewMouseLeftButtonDown="FlowDataGrid_PreviewMouseLeftButtonDown"
-                          PreviewMouseLeftButtonUp="FlowDataGrid_PreviewMouseLeftButtonUp"
-                          PreviewMouseMove="FlowDataGrid_PreviewMouseMove"
-                          DragOver="FlowDataGrid_DragOver"
-                          DragLeave="FlowDataGrid_DragLeave"
-                          Drop="FlowDataGrid_Drop"
-                          ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                          ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="ID"
-                                                Width="56"
-                                                IsReadOnly="True">
-                            <DataGridTemplateColumn.CellTemplate>
+                <Grid>
+                    <DataGrid x:Name="FlowDataGrid"
+                              ItemsSource="{Binding FlowRows}"
+                              SelectedItem="{Binding SelectedFlowStep, Mode=TwoWay}"
+                              ItemContainerStyle="{StaticResource DataGrid.RowRunning}"
+                              AutoGenerateColumns="False"
+                              AllowDrop="True"
+                              PreviewMouseLeftButtonDown="FlowDataGrid_PreviewMouseLeftButtonDown"
+                              PreviewMouseLeftButtonUp="FlowDataGrid_PreviewMouseLeftButtonUp"
+                              PreviewMouseMove="FlowDataGrid_PreviewMouseMove"
+                              DragOver="FlowDataGrid_DragOver"
+                              DragLeave="FlowDataGrid_DragLeave"
+                              Drop="FlowDataGrid_Drop"
+                              ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="ID"
+                                                    Width="56"
+                                                    IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="20" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="⋮⋮"
+                                                       Tag="FlowDragHandle"
+                                                       Cursor="SizeNS"
+                                                       ToolTip="拖动调整顺序"
+                                                       Foreground="{StaticResource IconMutedBrush}"
+                                                       FontSize="14"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Id}"
+                                                       FontWeight="Medium"
+                                                       Foreground="{StaticResource LabelTextBrush}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="名称" Width="*" MinWidth="120" IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}"
+                                                   ToolTip="名称由节点模板决定"
+                                                   Style="{StaticResource DataGrid.CellText}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="服务"
+                                                    Width="52"
+                                                    IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Service}"
+                                                   ToolTip="服务 ID 由节点模板决定"
+                                                   Style="{StaticResource DataGrid.MonoCellText}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="子服务"
+                                                    Width="56"
+                                                    IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding SubService}"
+                                                   ToolTip="子服务 ID 由节点模板决定"
+                                                   Style="{StaticResource DataGrid.MonoCellText}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="扩展数据" Width="240">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <TextBox Text="{Binding ExtendText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     ToolTip="CRC 校验例程需显式填写例程参数及运行时变量，例如 0xF2, 0x04, ${application.start:u32be}, ${application.length:u32be}, ${application.crc:u32be}">
+                                                <TextBox.Style>
+                                                    <Style TargetType="TextBox" BasedOn="{StaticResource FlowCellTextBoxStyle}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding CanEditExtend}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBox.Style>
+                                            </TextBox>
+                                            <TextBlock Text="{Binding ExtendText}"
+                                                       ToolTip="{Binding ExtendText}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource DataGrid.MonoCellText}">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding CanEditExtend}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="算法" Width="160">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <ComboBox ItemsSource="{Binding DataContext.FlowSecurityAlgorithmOptions, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                      SelectedItem="{Binding SecurityAlgorithm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      ToolTip="仅发送 Key 节点可配置安全算法"
+                                                      Width="Auto"
+                                                      Height="24"
+                                                      HorizontalAlignment="Stretch">
+                                                <ComboBox.Style>
+                                                    <Style TargetType="ComboBox" BasedOn="{StaticResource StandardComboBoxStyle}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding CanEditSecurityAlgorithm}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ComboBox.Style>
+                                            </ComboBox>
+                                            <ComboBox ItemsSource="{Binding DataContext.FlowCrcAlgorithmOptions, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                      SelectedItem="{Binding CrcAlgorithm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      ToolTip="下载节点计算固件 CRC；必须由后续 CRC 校验例程显式消费"
+                                                      Width="Auto"
+                                                      Height="24"
+                                                      HorizontalAlignment="Stretch">
+                                                <ComboBox.Style>
+                                                    <Style TargetType="ComboBox" BasedOn="{StaticResource StandardComboBoxStyle}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding CanEditCrcAlgorithm}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ComboBox.Style>
+                                            </ComboBox>
+                                            <TextBlock Text="{Binding AlgorithmDisplayText}"
+                                                       ToolTip="{Binding AlgorithmDisplayText}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource DataGrid.CellText}">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding CanEditSecurityAlgorithm}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding CanEditCrcAlgorithm}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="算法参数" Width="140">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBox Text="{Binding AlgorithmParamsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 IsEnabled="{Binding CanEditSecurityAlgorithm}"
+                                                 ToolTip="仅发送 Key 节点可配置，多个参数可用逗号分隔"
+                                                 Style="{StaticResource FlowCellTextBoxStyle}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                IsHitTestVisible="False">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding FlowRows.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="当前流程没有节点"
+                                   Style="{StaticResource EmptyStateTitleTextStyle}" />
+                        <TextBlock Text="点击「添加节点」从模板添加流程节点。"
+                                   Margin="0,6,0,0"
+                                   HorizontalAlignment="Center"
+                                   Style="{StaticResource SettingAssistTextStyle}" />
+                    </StackPanel>
+                </Grid>
+            </controls:HeaderedCard>
+
+            <controls:HeaderedCard Grid.Row="4"
+                                   Header="校验结果"
+                                   Style="{StaticResource HeaderedCard.Panel}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 状态胶囊：底色、图标与文字同时表达结果，不单靠颜色。 -->
+                    <Border Grid.Row="0"
+                            Height="24"
+                            Padding="8,0"
+                            Margin="0,0,0,6"
+                            HorizontalAlignment="Left"
+                            BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{StaticResource StatusNeutralSoftBrush}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource StatusNeutralBorderBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Success">
+                                        <Setter Property="Background" Value="{StaticResource StatusSuccessSoftBrush}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource StatusSuccessBorderBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Warning">
+                                        <Setter Property="Background" Value="{StaticResource StatusWarningSoftBrush}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource StatusWarningBorderBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Error">
+                                        <Setter Property="Background" Value="{StaticResource StatusErrorSoftBrush}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource StatusErrorBorderBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="●" Margin="0,0,6,0" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+                                        <Setter Property="Foreground" Value="{StaticResource StatusNeutralBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Success">
+                                                <Setter Property="Foreground" Value="{StaticResource StatusSuccessBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Warning">
+                                                <Setter Property="Foreground" Value="{StaticResource StatusWarningBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Error">
+                                                <Setter Property="Foreground" Value="{StaticResource StatusErrorBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <TextBlock Text="{Binding FlowValidationStatusText}" FontWeight="Medium" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+                                        <Setter Property="Foreground" Value="{StaticResource StatusNeutralBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Success">
+                                                <Setter Property="Foreground" Value="{StaticResource StatusSuccessBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Warning">
+                                                <Setter Property="Foreground" Value="{StaticResource StatusWarningBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Error">
+                                                <Setter Property="Foreground" Value="{StaticResource StatusErrorBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <TextBlock Text="{Binding FlowValidationSummaryText}"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="{StaticResource FontSize.Caption}"
+                                       Foreground="{StaticResource SubtleTextBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1"
+                                  MaxHeight="150"
+                                  VerticalScrollBarVisibility="Hidden"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding FlowValidationLines}">
+                            <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid>
+                                    <Grid Margin="0,0,0,2">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="18" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0"
-                                                   Text="⋮⋮"
-                                                   Tag="FlowDragHandle"
-                                                   Cursor="SizeNS"
-                                                   ToolTip="拖动调整顺序"
-                                                   Foreground="{StaticResource IconMutedBrush}"
-                                                   FontSize="14"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding Id}"
-                                                   FontWeight="Medium"
-                                                   Foreground="{StaticResource LabelTextBrush}"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
-                                    </Grid>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
 
-                        <DataGridTemplateColumn Header="名称" Width="*" MinWidth="120" IsReadOnly="True">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Name}"
-                                               ToolTip="名称由节点模板决定"
-                                               Style="{StaticResource DataGrid.CellText}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-
-                        <DataGridTemplateColumn Header="服务"
-                                                Width="52"
-                                                IsReadOnly="True">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Service}"
-                                               ToolTip="服务 ID 由节点模板决定"
-                                               Style="{StaticResource DataGrid.MonoCellText}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-
-                        <DataGridTemplateColumn Header="子服务"
-                                                Width="56"
-                                                IsReadOnly="True">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding SubService}"
-                                               ToolTip="子服务 ID 由节点模板决定"
-                                               Style="{StaticResource DataGrid.MonoCellText}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-
-                        <DataGridTemplateColumn Header="扩展数据" Width="240">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Grid>
-                                        <TextBox Text="{Binding ExtendText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                 ToolTip="CRC 校验例程需显式填写例程参数及运行时变量，例如 0xF2, 0x04, ${application.start:u32be}, ${application.length:u32be}, ${application.crc:u32be}">
-                                            <TextBox.Style>
-                                                <Style TargetType="TextBox" BasedOn="{StaticResource FlowCellTextBoxStyle}">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                        <TextBlock Grid.Column="0" Text="{Binding Icon}" VerticalAlignment="Top">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="FontSize" Value="{StaticResource FontSize.Assist}" />
+                                                    <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding CanEditExtend}" Value="True">
-                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource StatusWarningBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource StatusErrorBrush}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </TextBox.Style>
-                                        </TextBox>
-                                        <TextBlock Text="{Binding ExtendText}"
-                                                   ToolTip="{Binding ExtendText}">
+                                            </TextBlock.Style>
+                                        </TextBlock>
+
+                                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap">
                                             <TextBlock.Style>
-                                                <Style TargetType="TextBlock" BasedOn="{StaticResource DataGrid.MonoCellText}">
-                                                    <Setter Property="Visibility" Value="Visible" />
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+                                                    <Setter Property="FontSize" Value="{StaticResource FontSize.Assist}" />
+                                                    <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding CanEditExtend}" Value="True">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource StatusWarningBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource StatusErrorBrush}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -240,244 +479,336 @@
                                         </TextBlock>
                                     </Grid>
                                 </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </controls:HeaderedCard>
 
-                        <DataGridTemplateColumn Header="算法" Width="160">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Grid>
-                                        <ComboBox ItemsSource="{Binding DataContext.FlowSecurityAlgorithmOptions, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
-                                                  SelectedItem="{Binding SecurityAlgorithm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  ToolTip="仅发送 Key 节点可配置安全算法"
-                                                  Width="Auto"
-                                                  Height="24"
-                                                  HorizontalAlignment="Stretch">
-                                            <ComboBox.Style>
-                                                <Style TargetType="ComboBox" BasedOn="{StaticResource StandardComboBoxStyle}">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding CanEditSecurityAlgorithm}" Value="True">
-                                                            <Setter Property="Visibility" Value="Visible" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </ComboBox.Style>
-                                        </ComboBox>
-                                        <ComboBox ItemsSource="{Binding DataContext.FlowCrcAlgorithmOptions, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
-                                                  SelectedItem="{Binding CrcAlgorithm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  ToolTip="下载节点计算固件 CRC；必须由后续 CRC 校验例程显式消费"
-                                                  Width="Auto"
-                                                  Height="24"
-                                                  HorizontalAlignment="Stretch">
-                                            <ComboBox.Style>
-                                                <Style TargetType="ComboBox" BasedOn="{StaticResource StandardComboBoxStyle}">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding CanEditCrcAlgorithm}" Value="True">
-                                                            <Setter Property="Visibility" Value="Visible" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </ComboBox.Style>
-                                        </ComboBox>
-                                        <TextBlock Text="{Binding AlgorithmDisplayText}"
-                                                   ToolTip="{Binding AlgorithmDisplayText}">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock" BasedOn="{StaticResource DataGrid.CellText}">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding CanEditSecurityAlgorithm}" Value="True">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding CanEditCrcAlgorithm}" Value="True">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </Grid>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
+        </Grid>
 
-                        <DataGridTemplateColumn Header="算法参数" Width="140">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBox Text="{Binding AlgorithmParamsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             IsEnabled="{Binding CanEditSecurityAlgorithm}"
-                                             ToolTip="仅发送 Key 节点可配置，多个参数可用逗号分隔"
-                                             Style="{StaticResource FlowCellTextBoxStyle}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
+        <Border x:Name="NewFlowProjectDialogOverlay"
+                IsVisibleChanged="NewFlowProjectDialogOverlay_IsVisibleChanged">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource DialogOverlayStyle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsNewFlowProjectDialogVisible}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
 
-                <StackPanel HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            IsHitTestVisible="False">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding FlowRows.Count}" Value="0">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-                    <TextBlock Text="当前流程没有节点"
-                               Style="{StaticResource EmptyStateTitleTextStyle}" />
-                    <TextBlock Text="点击「添加节点」从模板添加流程节点。"
-                               Margin="0,6,0,0"
-                               HorizontalAlignment="Center"
-                               Style="{StaticResource SettingAssistTextStyle}" />
-                </StackPanel>
-            </Grid>
-        </controls:HeaderedCard>
+            <Border x:Name="NewFlowProjectDialogPanel"
+                    Width="420"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource DialogPanelStyle}">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="NewFlowProjectDialogTransform" />
+                </Border.RenderTransform>
+                <Grid KeyboardNavigation.TabNavigation="Cycle">
+                    <Grid.InputBindings>
+                        <KeyBinding Key="Enter" Command="{Binding ConfirmNewFlowProjectCommand}" />
+                        <KeyBinding Key="Escape" Command="{Binding CancelNewFlowProjectCommand}" />
+                    </Grid.InputBindings>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="16" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" MinHeight="16" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-        <controls:HeaderedCard Grid.Row="4"
-                               Header="校验结果"
-                               Style="{StaticResource HeaderedCard.Panel}">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+                    <Grid x:Name="NewFlowProjectDialogHeader"
+                          Background="Transparent"
+                          Cursor="SizeAll"
+                          MouseLeftButtonDown="NewFlowProjectDialogHeader_MouseLeftButtonDown"
+                          MouseMove="NewFlowProjectDialogHeader_MouseMove"
+                          MouseLeftButtonUp="NewFlowProjectDialogHeader_MouseLeftButtonUp">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:FluentIcon Grid.Column="0"
+                                             Kind="FolderPlusOutline"
+                                             Width="24"
+                                             Height="24"
+                                             FontSize="22"
+                                             Foreground="{StaticResource PrimaryBrush}"
+                                             HorizontalAlignment="Left"
+                                             VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="新建配置"
+                                   Style="{StaticResource DialogTitleTextStyle}" />
+                    </Grid>
 
-                <!-- 状态胶囊：底色、图标与文字同时表达结果，不单靠颜色。 -->
-                <Border Grid.Row="0"
-                        Height="24"
-                        Padding="8,0"
-                        Margin="0,0,0,6"
-                        HorizontalAlignment="Left"
-                        BorderThickness="1">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="Background" Value="{StaticResource StatusNeutralSoftBrush}" />
-                            <Setter Property="BorderBrush" Value="{StaticResource StatusNeutralBorderBrush}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Success">
-                                    <Setter Property="Background" Value="{StaticResource StatusSuccessSoftBrush}" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource StatusSuccessBorderBrush}" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Warning">
-                                    <Setter Property="Background" Value="{StaticResource StatusWarningSoftBrush}" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource StatusWarningBorderBrush}" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Error">
-                                    <Setter Property="Background" Value="{StaticResource StatusErrorSoftBrush}" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource StatusErrorBorderBrush}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
+                    <Grid Grid.Row="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="26" />
+                            <RowDefinition Height="16" />
+                            <RowDefinition Height="32" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="●" Margin="0,0,6,0" VerticalAlignment="Center">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
-                                    <Setter Property="Foreground" Value="{StaticResource StatusNeutralBrush}" />
+                        <TextBlock Grid.Row="0"
+                                   Grid.Column="0"
+                                   Text="配置名称"
+                                   Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="NewFlowProjectNameTextBox"
+                                 Grid.Column="1"
+                                 Width="Auto"
+                                 Margin="0"
+                                 HorizontalAlignment="Stretch"
+                                 Text="{Binding NewFlowProjectName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource SoftTextBoxStyle}" />
+
+                        <TextBlock Grid.Row="2"
+                                   Grid.Column="0"
+                                   Text="创建方式"
+                                   Style="{StaticResource FieldLabelStyle}" />
+                        <StackPanel Grid.Row="2"
+                                    Grid.Column="1"
+                                    Orientation="Horizontal">
+                            <RadioButton Content="基于已有配置创建"
+                                         GroupName="FlowProjectCreationMode"
+                                         Margin="0,0,24,0"
+                                         VerticalAlignment="Center"
+                                         IsEnabled="{Binding HasBootConfigTemplates}"
+                                         IsChecked="{Binding CreateFlowProjectFromTemplate, Mode=TwoWay}" />
+                            <RadioButton Content="空白创建"
+                                         GroupName="FlowProjectCreationMode"
+                                         VerticalAlignment="Center"
+                                         IsChecked="{Binding CreateBlankFlowProject, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Row="0"
+                                   Grid.Column="0"
+                                   Text="模板配置"
+                                   Style="{StaticResource FieldLabelStyle}" />
+                        <Grid Grid.Row="0"
+                              Grid.Column="1"
+                              HorizontalAlignment="Stretch">
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Opacity" Value="1" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Success">
-                                            <Setter Property="Foreground" Value="{StaticResource StatusSuccessBrush}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Warning">
-                                            <Setter Property="Foreground" Value="{StaticResource StatusWarningBrush}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Error">
-                                            <Setter Property="Foreground" Value="{StaticResource StatusErrorBrush}" />
+                                        <DataTrigger Binding="{Binding CreateFlowProjectFromTemplate}" Value="False">
+                                            <Setter Property="Opacity" Value="0.56" />
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                         From="1"
+                                                                         To="0.56"
+                                                                         Duration="0:0:0.16"
+                                                                         FillBehavior="Stop">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <QuadraticEase EasingMode="EaseOut" />
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                         From="0.56"
+                                                                         To="1"
+                                                                         Duration="0:0:0.16"
+                                                                         FillBehavior="Stop">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <QuadraticEase EasingMode="EaseOut" />
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.ExitActions>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                            </Grid.Style>
+                            <ComboBox Width="Auto"
+                                       HorizontalAlignment="Stretch"
+                                       ItemsSource="{Binding Workspace.BootConfigFiles}"
+                                       SelectedItem="{Binding SelectedFlowProjectTemplate, Mode=TwoWay}"
+                                       IsEnabled="{Binding CreateFlowProjectFromTemplate}"
+                                       Style="{StaticResource StandardComboBoxStyle}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource FileNameConverter}}"
+                                                   ToolTip="{Binding}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </Grid>
+                    </Grid>
 
-                        <TextBlock Text="{Binding FlowValidationStatusText}" FontWeight="Medium" VerticalAlignment="Center">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
-                                    <Setter Property="Foreground" Value="{StaticResource StatusNeutralBrush}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Success">
-                                            <Setter Property="Foreground" Value="{StaticResource StatusSuccessBrush}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Warning">
-                                            <Setter Property="Foreground" Value="{StaticResource StatusWarningBrush}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding FlowValidationStateKind}" Value="Error">
-                                            <Setter Property="Foreground" Value="{StaticResource StatusErrorBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                    <TextBlock Grid.Row="5"
+                               Text="{Binding NewFlowProjectValidationText}"
+                               Margin="0,0,0,16"
+                               Foreground="{StaticResource StatusErrorBrush}"
+                               FontSize="{StaticResource FontSize.Body}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
 
-                        <TextBlock Text="{Binding FlowValidationSummaryText}"
-                                   Margin="8,0,0,0"
-                                   VerticalAlignment="Center"
-                                   FontSize="{StaticResource FontSize.Caption}"
-                                   Foreground="{StaticResource SubtleTextBrush}" />
+                    <StackPanel Grid.Row="6"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right">
+                        <Button Command="{Binding CancelNewFlowProjectCommand}"
+                                Width="88"
+                                Margin="0,0,12,0"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="Close"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="取消" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ConfirmNewFlowProjectCommand}"
+                                Width="104"
+                                Margin="0"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="CheckCircleOutline"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="创建" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
-                </Border>
+                </Grid>
+            </Border>
+        </Border>
 
-                <ScrollViewer Grid.Row="1"
-                              MaxHeight="150"
-                              VerticalScrollBarVisibility="Hidden"
-                              HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding FlowValidationLines}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,0,0,2">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="18" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
+        <Border x:Name="FlowStepTemplateDialogOverlay"
+                IsVisibleChanged="FlowStepTemplateDialogOverlay_IsVisibleChanged">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource DialogOverlayStyle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsAddFlowStepDialogVisible}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
 
-                                    <TextBlock Grid.Column="0" Text="{Binding Icon}" VerticalAlignment="Top">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="FontSize" Value="{StaticResource FontSize.Assist}" />
-                                                <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsWarning}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource StatusWarningBrush}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsError}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource StatusErrorBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+            <Border Width="700"
+                    Padding="28"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource DialogPanelStyle}">
+                <Grid KeyboardNavigation.TabNavigation="Cycle">
+                    <Grid.InputBindings>
+                        <KeyBinding Key="Enter" Command="{Binding ConfirmAddFlowStepCommand}" />
+                        <KeyBinding Key="Escape" Command="{Binding CancelAddFlowStepCommand}" />
+                    </Grid.InputBindings>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="24" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                                    <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
-                                                <Setter Property="FontSize" Value="{StaticResource FontSize.Assist}" />
-                                                <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsWarning}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource StatusWarningBrush}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsError}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource StatusErrorBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </Grid>
-        </controls:HeaderedCard>
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:FluentIcon Grid.Column="0"
+                                             Kind="Plus"
+                                             Width="24"
+                                             Height="24"
+                                             FontSize="22"
+                                             Foreground="{StaticResource PrimaryBrush}"
+                                             HorizontalAlignment="Left"
+                                             VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{Binding FlowStepTemplateDialogTitle}"
+                                       Style="{StaticResource DialogTitleTextStyle}" />
+                            <TextBlock Text="{Binding FlowStepTemplateDialogDescription}"
+                                       Margin="0,4,0,0"
+                                       Style="{StaticResource HintTextStyle}" />
+                        </StackPanel>
+                    </Grid>
 
+                    <Border Grid.Row="2" Style="{StaticResource SettingGroupPanelStyle}">
+                        <StackPanel>
+                            <TextBlock Text="节点模板"
+                                       Margin="0,0,0,12"
+                                       Style="{StaticResource SectionHeaderTextStyle}" />
+                            <Grid>
+                                <ComboBox x:Name="FlowStepTemplateComboBox"
+                                          Width="Auto"
+                                          Height="44"
+                                          HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding FlowStepTemplates}"
+                                          SelectedItem="{Binding SelectedFlowStepTemplate, Mode=TwoWay}"
+                                          MaxDropDownHeight="360"
+                                          Style="{StaticResource StandardComboBoxStyle}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding DisplayText}"
+                                                       MaxWidth="590"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Text="请选择节点模板"
+                                           Margin="14,0,40,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{StaticResource SubtleTextBrush}"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedFlowStepTemplate}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Row="4"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right">
+                        <Button Command="{Binding CancelAddFlowStepCommand}"
+                                Width="88"
+                                Margin="0,0,12,0"
+                                Style="{StaticResource Button.Normal}">
+                            <TextBlock Text="取消" Style="{StaticResource Button.IconLabel}" Margin="0" />
+                        </Button>
+                        <Button Command="{Binding ConfirmAddFlowStepCommand}"
+                                Width="104"
+                                Margin="0"
+                                Style="{StaticResource Button.Normal}">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="CheckCircleOutline"
+                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="{Binding FlowStepTemplateDialogConfirmText}"
+                                           Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Border>
     </Grid>
 </UserControl>
