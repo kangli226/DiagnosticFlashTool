@@ -4,6 +4,7 @@
         <ResourceDictionary Source="FluentTheme.xaml" />
         <ResourceDictionary Source="Brushes.xaml" />
         <ResourceDictionary Source="Typography.xaml" />
+        <ResourceDictionary Source="Layout/Dimensions.xaml" />
         <ResourceDictionary Source="Controls/ButtonStyles.xaml" />
         <ResourceDictionary Source="Controls/InputStyles.xaml" />
         <ResourceDictionary Source="Controls/DataGridStyles.xaml" />

@@ -11,6 +11,7 @@
     <system:Double x:Key="FontSize.Caption">11</system:Double>
     <system:Double x:Key="FontSize.Assist">12</system:Double>
     <system:Double x:Key="FontSize.Body">13</system:Double>
+    <system:Double x:Key="FontSize.ToolbarAction">14</system:Double>
     <system:Double x:Key="FontSize.CardTitle">14</system:Double>
     <system:Double x:Key="FontSize.PageTitle">17</system:Double>
     <system:Double x:Key="LineHeight.Assist">19</system:Double>

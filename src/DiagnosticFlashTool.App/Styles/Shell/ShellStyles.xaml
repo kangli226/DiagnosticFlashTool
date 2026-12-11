@@ -65,7 +65,7 @@
     <Style x:Key="ShellNavGroupTextStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource SidebarMutedTextBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
@@ -94,6 +94,7 @@
         <Setter Property="Height" Value="34" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
@@ -106,6 +107,8 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="NavBorder"
                             Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
                             CornerRadius="{StaticResource ShellNavigationCornerRadius}"
                             SnapsToDevicePixels="True">
                         <Grid>
@@ -140,12 +143,13 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="NavBorder" Property="Background" Value="{StaticResource SidebarActiveBrush}" />
+                            <Setter TargetName="NavBorder" Property="BorderBrush" Value="{StaticResource SidebarBorderBrush}" />
                             <Setter TargetName="NavIcon" Property="Foreground" Value="{StaticResource SidebarActiveIconBrush}" />
                             <Setter TargetName="NavText" Property="Foreground" Value="{StaticResource SidebarActiveIconBrush}" />
                             <Setter TargetName="NavText" Property="FontWeight" Value="Medium" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="NavBorder" Property="Background" Value="{StaticResource ChromePressedBrush}" />
+                            <Setter TargetName="NavBorder" Property="Background" Value="{StaticResource SidebarActiveBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="NavText" Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
@@ -204,7 +208,7 @@
                             <Setter TargetName="Chevron" Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="HeaderBorder" Property="Background" Value="{StaticResource ChromePressedBrush}" />
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{StaticResource SidebarActiveBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Chevron" Property="Kind" Value="ChevronDown" />
@@ -254,14 +258,14 @@
     <Style x:Key="ShellNavDividerStyle" TargetType="Border">
         <Setter Property="Height" Value="1" />
         <Setter Property="Margin" Value="8,14,8,14" />
-        <Setter Property="Background" Value="{StaticResource ChromeDividerBrush}" />
+        <Setter Property="Background" Value="{StaticResource SidebarBorderBrush}" />
     </Style>
 
     <Style x:Key="ShellProjectChildrenStyle" TargetType="Border">
         <Setter Property="Margin" Value="23,0,0,4" />
         <Setter Property="Padding" Value="2,0,0,0" />
         <Setter Property="BorderThickness" Value="1,0,0,0" />
-        <Setter Property="BorderBrush" Value="{StaticResource ChromeDividerBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource SidebarBorderBrush}" />
         <Setter Property="Visibility" Value="{Binding IsExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
     </Style>
 
@@ -269,8 +273,8 @@
            BasedOn="{StaticResource InputGroupBorderStyle}">
         <Setter Property="Height" Value="{StaticResource ShellSectionHeaderHeight}" />
         <Setter Property="Margin" Value="4,5,4,6" />
-        <Setter Property="Background" Value="{StaticResource ChromeBorderBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource ChromeDividerBrush}" />
+        <Setter Property="Background" Value="{StaticResource SidebarHeaderBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource SidebarBorderBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource CornerRadius.Window}" />
     </Style>
 

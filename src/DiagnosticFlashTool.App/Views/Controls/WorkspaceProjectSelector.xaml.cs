@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 
 namespace DiagnosticFlashTool.App.Views.Controls;
@@ -8,8 +9,22 @@ namespace DiagnosticFlashTool.App.Views.Controls;
 /// </remarks>
 public partial class WorkspaceProjectSelector : UserControl
 {
+    public static readonly DependencyProperty SelectorHeightProperty = DependencyProperty.Register(
+        nameof(SelectorHeight),
+        typeof(double),
+        typeof(WorkspaceProjectSelector),
+        new PropertyMetadata(26d));
+
     public WorkspaceProjectSelector()
     {
         InitializeComponent();
     }
+
+    /// <summary>Gets or sets the project drop-down height in device-independent pixels.</summary>
+    public double SelectorHeight
+    {
+        get => (double)GetValue(SelectorHeightProperty);
+        set => SetValue(SelectorHeightProperty, value);
+    }
+
 }

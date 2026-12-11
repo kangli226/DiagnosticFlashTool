@@ -257,7 +257,7 @@
                                                       SelectedItem="{Binding SecurityAlgorithm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                       ToolTip="仅发送 Key 节点可配置安全算法"
                                                       Width="Auto"
-                                                      Height="24"
+                                                      Height="{StaticResource ControlHeight.TableEditor}"
                                                       HorizontalAlignment="Stretch">
                                                 <ComboBox.Style>
                                                     <Style TargetType="ComboBox" BasedOn="{StaticResource StandardComboBoxStyle}">
@@ -274,7 +274,7 @@
                                                       SelectedItem="{Binding CrcAlgorithm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                       ToolTip="下载节点计算固件 CRC；必须由后续 CRC 校验例程显式消费"
                                                       Width="Auto"
-                                                      Height="24"
+                                                      Height="{StaticResource ControlHeight.TableEditor}"
                                                       HorizontalAlignment="Stretch">
                                                 <ComboBox.Style>
                                                     <Style TargetType="ComboBox" BasedOn="{StaticResource StandardComboBoxStyle}">
@@ -752,7 +752,7 @@
                             <Grid>
                                 <ComboBox x:Name="FlowStepTemplateComboBox"
                                           Width="Auto"
-                                          Height="44"
+                                          Height="{StaticResource ControlHeight.TemplateSelector}"
                                           HorizontalAlignment="Stretch"
                                           ItemsSource="{Binding FlowStepTemplates}"
                                           SelectedItem="{Binding SelectedFlowStepTemplate, Mode=TwoWay}"

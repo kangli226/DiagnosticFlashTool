@@ -44,7 +44,6 @@
                            Style="{StaticResource DialogTitleTextStyle}" />
                 <Button Grid.Column="2"
                         Width="26"
-                        Height="26"
                         Padding="0"
                         Margin="0"
                         Style="{StaticResource Button.Normal}"

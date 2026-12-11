@@ -94,7 +94,7 @@
             <controls:HeaderedCard.Actions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding Session.StartFlashCommand}"
-                            Style="{StaticResource Button.Normal}"
+                            Style="{StaticResource Button.Primary}"
                             ToolTip="{Binding Session.ProjectFlashStartHint}"
                             ToolTipService.ShowOnDisabled="True">
                         <StackPanel Style="{StaticResource Button.InlineContent}">

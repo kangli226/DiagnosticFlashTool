@@ -4,29 +4,70 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="../Brushes.xaml" />
         <ResourceDictionary Source="../Typography.xaml" />
+        <ResourceDictionary Source="../Layout/Dimensions.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <!-- 按钮视觉只分普通与危险两类；图标按钮通过控件尺寸表达紧凑布局，不单独形成视觉分类。 -->
+    <!--
+        按钮按操作权重分三级：一级实心主色用于主流程入口，二级浅底描边用于常规功能，
+        三级无边框轻量用于行内辅助操作。危险操作沿用二级权重，仅以危险色区分破坏性。
+        图标按钮通过控件尺寸表达紧凑布局，不单独形成视觉分类。
+    -->
     <!-- 官方模板直接读取这些动态资源；仅设置 Button.Background 无法稳定覆盖 Fluent 交互状态。 -->
+    <ResourceDictionary x:Key="Button.PrimaryStateResources">
+        <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource Color.Primary}" />
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="{StaticResource Color.Primary}" />
+        <SolidColorBrush x:Key="ButtonForeground" Color="{StaticResource Color.Text.Inverse}" />
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource Color.Primary.Hover}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{StaticResource Color.Primary.Hover}" />
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource Color.Text.Inverse}" />
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource Color.Primary.Pressed}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="{StaticResource Color.Primary.Pressed}" />
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource Color.Text.Inverse}" />
+        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="{StaticResource Color.Neutral.Soft}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="{StaticResource Color.Border.Divider}" />
+        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="{StaticResource Color.Text.Disabled}" />
+    </ResourceDictionary>
+
     <ResourceDictionary x:Key="Button.NormalStateResources">
-        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource Color.Primary.Soft}" />
-        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
-        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource Color.Primary}" />
-        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource Color.Primary.SoftPressed}" />
-        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent" />
-        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource Color.Primary.Pressed}" />
-        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
-        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource Color.Button.Secondary.Background}" />
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="{StaticResource Color.Button.Secondary.Border}" />
+        <SolidColorBrush x:Key="ButtonForeground" Color="{StaticResource Color.Button.Secondary.Text}" />
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource Color.Button.Secondary.HoverBackground}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{StaticResource Color.Button.Secondary.HoverBorder}" />
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource Color.Button.Secondary.Text}" />
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource Color.Button.Secondary.PressedBackground}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="{StaticResource Color.Button.Secondary.PressedBorder}" />
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource Color.Button.Secondary.Text}" />
+        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="{StaticResource Color.Neutral.Soft}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="{StaticResource Color.Border.Divider}" />
         <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="{StaticResource Color.Text.Disabled}" />
     </ResourceDictionary>
 
     <ResourceDictionary x:Key="Button.DangerStateResources">
-        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource Color.Danger}" />
-        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
-        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource Color.Danger.Text}" />
-        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource Color.Danger.Pressed}" />
-        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent" />
-        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource Color.Danger.Text}" />
+        <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource Color.Button.Danger.Background}" />
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="{StaticResource Color.Button.Danger.Border}" />
+        <SolidColorBrush x:Key="ButtonForeground" Color="{StaticResource Color.Danger}" />
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource Color.Button.Danger.HoverBackground}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{StaticResource Color.Button.Danger.HoverBorder}" />
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource Color.Danger}" />
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource Color.Button.Danger.PressedBackground}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="{StaticResource Color.Button.Danger.PressedBorder}" />
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource Color.Danger}" />
+        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="{StaticResource Color.Neutral.Soft}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="{StaticResource Color.Border.Divider}" />
+        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="{StaticResource Color.Text.Disabled}" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Button.InlineStateResources">
+        <SolidColorBrush x:Key="ButtonBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonForeground" Color="{StaticResource Color.Primary}" />
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource Color.Primary.Soft}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{StaticResource Color.Border.PrimarySoft}" />
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource Color.Primary}" />
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource Color.Primary.SoftPressed}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="{StaticResource Color.Primary}" />
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource Color.Primary}" />
         <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
         <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent" />
         <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="{StaticResource Color.Text.Disabled}" />
@@ -35,7 +76,7 @@
     <Style x:Key="Button.Base"
            TargetType="Button"
            BasedOn="{StaticResource DefaultButtonStyle}">
-        <Setter Property="Height" Value="26" />
+        <Setter Property="Height" Value="{StaticResource ControlHeight.Button}" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="Margin" Value="0,0,8,0" />
@@ -53,38 +94,58 @@
         </Style.Triggers>
     </Style>
 
+    <!-- 一级：实心主色。只用于主流程入口（连接设备、开始刷写、发送帧、发送诊断请求）。 -->
+    <Style x:Key="Button.Primary" TargetType="Button" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.PrimaryStateResources}" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource InverseTextBrush}" />
+        <Style.Triggers>
+            <!-- 连接类命令用 Tag 表达已连接，此时切换为危险语义的断开操作。 -->
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.DangerStateResources}" />
+                <Setter Property="Background" Value="{StaticResource ButtonDangerBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource ButtonDangerBorderBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+            </DataTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{StaticResource NeutralSoftBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Button.ToolbarPrimary" TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+        <Setter Property="Height" Value="{StaticResource ControlHeight.Toolbar}" />
+        <Setter Property="MinWidth" Value="{StaticResource ControlWidth.ToolbarPrimaryMin}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSize.ToolbarAction}" />
+        <Setter Property="controls:CornerRadiusClipBehavior.CornerRadius"
+                Value="{StaticResource CornerRadius.ToolbarControl}" />
+    </Style>
+
+    <!-- 二级（默认）：浅蓝底纹 + 1px 描边，悬停加深底色与描边，用于除主流程入口外的常规功能。 -->
     <Style x:Key="Button.Normal" TargetType="Button" BasedOn="{StaticResource Button.Base}">
         <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.NormalStateResources}" />
-        <Setter Property="Height" Value="26" />
+        <Setter Property="Height" Value="{StaticResource ControlHeight.Button}" />
         <Setter Property="Padding" Value="10,0" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{StaticResource SecondaryButtonBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource SecondaryButtonBorderBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource SecondaryButtonTextBrush}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
                 <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.DangerStateResources}" />
-                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Background" Value="{StaticResource ButtonDangerBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource ButtonDangerBorderBrush}" />
                 <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
             </DataTrigger>
-            <MultiDataTrigger>
-                <MultiDataTrigger.Conditions>
-                    <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True" />
-                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-                </MultiDataTrigger.Conditions>
-                <Setter Property="Background" Value="{StaticResource DangerBrush}" />
-                <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}" />
-            </MultiDataTrigger>
-            <MultiDataTrigger>
-                <MultiDataTrigger.Conditions>
-                    <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True" />
-                    <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True" />
-                </MultiDataTrigger.Conditions>
-                <Setter Property="Background" Value="{StaticResource DangerPressedBrush}" />
-                <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}" />
-            </MultiDataTrigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Background" Value="{StaticResource NeutralSoftBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
                 <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
             </Trigger>
         </Style.Triggers>
@@ -92,27 +153,43 @@
 
     <Style TargetType="Button" BasedOn="{StaticResource Button.Normal}" />
 
-    <!-- 危险操作正常态透明，通过红色前景和共享危险交互状态表达。 -->
+    <!-- 危险操作沿用二级权重：软红底纹 + 危险色文字与描边，悬停和按下逐级加深。 -->
     <Style x:Key="Button.Danger" TargetType="Button" BasedOn="{StaticResource Button.Base}">
         <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.DangerStateResources}" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{StaticResource ButtonDangerBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ButtonDangerBorderBrush}" />
         <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
         <Setter Property="Margin" Value="0,0,8,0" />
         <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource DangerBrush}" />
-                <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}" />
-                <Setter Property="BorderBrush" Value="Transparent" />
-            </Trigger>
-            <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{StaticResource DangerPressedBrush}" />
-                <Setter Property="Foreground" Value="{StaticResource DangerTextBrush}" />
-            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
-                <Setter Property="Background" Value="Transparent" />
-                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="Background" Value="{StaticResource NeutralSoftBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Button.ToolbarDanger" TargetType="Button" BasedOn="{StaticResource Button.Danger}">
+        <Setter Property="Height" Value="{StaticResource ControlHeight.Toolbar}" />
+        <Setter Property="MinWidth" Value="{StaticResource ControlWidth.ToolbarDangerMin}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSize.ToolbarAction}" />
+        <Setter Property="controls:CornerRadiusClipBehavior.CornerRadius"
+                Value="{StaticResource CornerRadius.ToolbarControl}" />
+    </Style>
+
+    <!-- 三级：行内轻量操作，正常态无边框，悬停或聚焦时才出现边框和底色。 -->
+    <Style x:Key="Button.Inline" TargetType="Button" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.InlineStateResources}" />
+        <Setter Property="Padding" Value="8,0" />
+        <!-- 保留透明边框占位，悬停出现边框时不改变按钮尺寸。 -->
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -153,6 +230,17 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
+    <Style x:Key="Button.ToolbarIconLabel" TargetType="TextBlock" BasedOn="{StaticResource Button.IconLabel}">
+        <Setter Property="FontSize" Value="{StaticResource FontSize.ToolbarAction}" />
+    </Style>
+
+    <Style x:Key="Button.ToolbarGlyph.Current" TargetType="{x:Type controls:FluentIcon}"
+           BasedOn="{StaticResource Button.Glyph.Current}">
+        <Setter Property="Width" Value="{StaticResource ControlSize.ToolbarIcon}" />
+        <Setter Property="Height" Value="{StaticResource ControlSize.ToolbarIcon}" />
+        <Setter Property="FontSize" Value="{StaticResource ControlSize.ToolbarIcon}" />
+    </Style>
+
     <!-- 深色框架区按钮：沿用普通按钮模板，只替换前景与交互态画刷。 -->
     <ResourceDictionary x:Key="Button.OnChromeStateResources">
         <!-- Fluent 模板通过 ButtonForeground 资源获取按钮的正常态前景。 -->
@@ -173,6 +261,35 @@
     <Style x:Key="Button.OnChrome" TargetType="Button" BasedOn="{StaticResource Button.Normal}">
         <Setter Property="TextElement.Foreground" Value="{StaticResource ChromeTextBrush}" />
         <Setter Property="Foreground" Value="{StaticResource ChromeTextBrush}" />
+        <!-- 深色框架上的窗口控制保持无边框，只随框架交互态变化底色。 -->
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.OnChromeStateResources}" />
+    </Style>
+
+    <ResourceDictionary x:Key="Button.OnSidebarStateResources">
+        <SolidColorBrush x:Key="ButtonForeground" Color="{StaticResource Color.Sidebar.Text}" />
+        <SolidColorBrush x:Key="ButtonBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource Color.Sidebar.Hover}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource Color.Sidebar.Text}" />
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource Color.Sidebar.Active}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource Color.Sidebar.Text}" />
+        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="{StaticResource Color.Text.Disabled}" />
+    </ResourceDictionary>
+
+    <Style x:Key="Button.OnSidebar" TargetType="Button" BasedOn="{StaticResource Button.Normal}">
+        <Setter Property="TextElement.Foreground" Value="{StaticResource SidebarTextBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
+        <!-- 侧栏项目行保持无边框，只复用侧栏悬停与按下底色。 -->
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.OnSidebarStateResources}" />
     </Style>
 </ResourceDictionary>

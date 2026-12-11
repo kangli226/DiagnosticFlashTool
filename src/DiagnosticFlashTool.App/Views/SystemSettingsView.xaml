@@ -236,7 +236,7 @@
                             <TextBlock Grid.Column="0" Text="日志保留" Style="{StaticResource FieldLabelStyle}" />
                             <TextBox Grid.Column="1"
                                      Width="64"
-                                     Height="32"
+                                     Height="{StaticResource ControlHeight.NumericSetting}"
                                      TextAlignment="Right"
                                      Text="{Binding Workspace.LogRetentionDays, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                      Style="{StaticResource SoftTextBoxStyle}" />
@@ -248,7 +248,7 @@
                                        Style="{StaticResource FieldLabelStyle}" />
                             <TextBox Grid.Column="6"
                                      Width="64"
-                                     Height="32"
+                                     Height="{StaticResource ControlHeight.NumericSetting}"
                                      TextAlignment="Right"
                                      Text="{Binding Workspace.LogMaxFileSizeMb, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                      Style="{StaticResource SoftTextBoxStyle}" />

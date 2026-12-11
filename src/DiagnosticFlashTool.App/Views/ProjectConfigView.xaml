@@ -199,7 +199,6 @@
                     <controls:HeaderedCard.Actions>
                         <Button Command="{Binding CancelProjectEditorCommand}"
                                 Width="26"
-                                Height="26"
                                 Padding="0"
                                 Margin="0"
                                 Style="{StaticResource Button.Normal}"

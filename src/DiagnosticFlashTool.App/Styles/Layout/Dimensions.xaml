@@ -1,0 +1,29 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=System.Runtime">
+    <!--
+        Shared control dimensions live here so a global density adjustment only
+        requires changing one resource dictionary. Page-specific geometry stays
+        with the page or the specialized control that owns it.
+    -->
+    <system:Double x:Key="ControlHeight.Input">26</system:Double>
+    <system:Double x:Key="ControlHeight.NumericSetting">32</system:Double>
+    <system:Double x:Key="ControlHeight.Button">26</system:Double>
+    <system:Double x:Key="ControlHeight.StatusBarAction">20</system:Double>
+    <system:Double x:Key="ControlHeight.Toolbar">36</system:Double>
+    <system:Double x:Key="ControlHeight.WindowButton">32</system:Double>
+    <system:Double x:Key="CardContentRowHeight">32</system:Double>
+    <system:Double x:Key="ControlHeight.ComboItem">24</system:Double>
+    <system:Double x:Key="ControlHeight.TableEditor">24</system:Double>
+    <system:Double x:Key="ControlHeight.TemplateSelector">44</system:Double>
+    <system:Double x:Key="ControlHeight.Progress">22</system:Double>
+    <system:Double x:Key="ControlHeight.Switch">24</system:Double>
+    <system:Double x:Key="ControlHeight.TableHeader">24</system:Double>
+    <system:Double x:Key="ControlHeight.TableRow">26</system:Double>
+    <GridLength x:Key="PageHeaderRowHeight">26</GridLength>
+
+    <system:Double x:Key="ControlWidth.Switch">44</system:Double>
+    <system:Double x:Key="ControlWidth.ToolbarPrimaryMin">120</system:Double>
+    <system:Double x:Key="ControlWidth.ToolbarDangerMin">88</system:Double>
+    <system:Double x:Key="ControlSize.ToolbarIcon">15</system:Double>
+</ResourceDictionary>

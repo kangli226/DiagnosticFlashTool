@@ -10,6 +10,9 @@
     <CornerRadius x:Key="CornerRadius.Brand">4</CornerRadius>
     <CornerRadius x:Key="CornerRadius.Card">3</CornerRadius>
     <CornerRadius x:Key="CornerRadius.Control">3</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.ComboBox">6</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.ToolbarControl">6</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.ToolbarControlInner">4</CornerRadius>
     <CornerRadius x:Key="CornerRadius.InputGroupLeading">3,0,0,3</CornerRadius>
     <CornerRadius x:Key="CornerRadius.Compact">2</CornerRadius>
     <CornerRadius x:Key="CornerRadius.SegmentedControl">10</CornerRadius>
@@ -26,6 +29,13 @@
     <SolidColorBrush x:Key="DividerBrush" Color="{StaticResource Color.Border.Divider}" />
     <SolidColorBrush x:Key="InputBackgroundBrush" Color="{StaticResource Color.Card.Background}" />
     <SolidColorBrush x:Key="InputBorderBrush" Color="{StaticResource Color.Border.Input}" />
+    <SolidColorBrush x:Key="SecondaryButtonBackgroundBrush" Color="{StaticResource Color.Button.Secondary.Background}" />
+    <SolidColorBrush x:Key="SecondaryButtonBorderBrush" Color="{StaticResource Color.Button.Secondary.Border}" />
+    <SolidColorBrush x:Key="SecondaryButtonTextBrush" Color="{StaticResource Color.Button.Secondary.Text}" />
+    <SolidColorBrush x:Key="SecondaryButtonHoverBackgroundBrush" Color="{StaticResource Color.Button.Secondary.HoverBackground}" />
+    <SolidColorBrush x:Key="SecondaryButtonHoverBorderBrush" Color="{StaticResource Color.Button.Secondary.HoverBorder}" />
+    <SolidColorBrush x:Key="SecondaryButtonPressedBackgroundBrush" Color="{StaticResource Color.Button.Secondary.PressedBackground}" />
+    <SolidColorBrush x:Key="SecondaryButtonPressedBorderBrush" Color="{StaticResource Color.Button.Secondary.PressedBorder}" />
     <SolidColorBrush x:Key="PrimarySoftBorderBrush" Color="{StaticResource Color.Border.PrimarySoft}" />
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Color.Primary}" />
     <SolidColorBrush x:Key="PrimaryActiveBrush" Color="{StaticResource Color.Primary.Hover}" />
@@ -49,6 +59,8 @@
     <SolidColorBrush x:Key="IconErrorBrush" Color="{StaticResource Color.Icon.Error}" />
     <SolidColorBrush x:Key="IconMutedBrush" Color="{StaticResource Color.Icon.Muted}" />
     <SolidColorBrush x:Key="SidebarBrush" Color="{StaticResource Color.Sidebar.Background}" />
+    <SolidColorBrush x:Key="SidebarHeaderBrush" Color="{StaticResource Color.Sidebar.HeaderBackground}" />
+    <SolidColorBrush x:Key="SidebarBorderBrush" Color="{StaticResource Color.Sidebar.Border}" />
     <SolidColorBrush x:Key="SidebarHoverBrush" Color="{StaticResource Color.Sidebar.Hover}" />
     <SolidColorBrush x:Key="SidebarActiveBrush" Color="{StaticResource Color.Sidebar.Active}" />
     <SolidColorBrush x:Key="SidebarActiveRailBrush" Color="{StaticResource Color.Sidebar.ActiveRail}" />
@@ -85,6 +97,12 @@
     <SolidColorBrush x:Key="DangerSoftBrush" Color="{StaticResource Color.Danger.Soft}" />
     <SolidColorBrush x:Key="DangerBorderBrush" Color="{StaticResource Color.Danger.Border}" />
     <SolidColorBrush x:Key="DangerTextBrush" Color="{StaticResource Color.Danger.Text}" />
+    <SolidColorBrush x:Key="ButtonDangerBackgroundBrush" Color="{StaticResource Color.Button.Danger.Background}" />
+    <SolidColorBrush x:Key="ButtonDangerBorderBrush" Color="{StaticResource Color.Button.Danger.Border}" />
+    <SolidColorBrush x:Key="ButtonDangerHoverBackgroundBrush" Color="{StaticResource Color.Button.Danger.HoverBackground}" />
+    <SolidColorBrush x:Key="ButtonDangerHoverBorderBrush" Color="{StaticResource Color.Button.Danger.HoverBorder}" />
+    <SolidColorBrush x:Key="ButtonDangerPressedBackgroundBrush" Color="{StaticResource Color.Button.Danger.PressedBackground}" />
+    <SolidColorBrush x:Key="ButtonDangerPressedBorderBrush" Color="{StaticResource Color.Button.Danger.PressedBorder}" />
     <SolidColorBrush x:Key="NeutralSoftBrush" Color="{StaticResource Color.Neutral.Soft}" />
     <!-- 深色框架语义画刷：只用于标题栏、侧栏与状态栏。 -->
     <SolidColorBrush x:Key="ChromeTextBrush" Color="{StaticResource Color.Chrome.Text}" />

@@ -17,6 +17,15 @@
     <Color x:Key="Color.Border.Input">#C3C9CF</Color>
     <Color x:Key="Color.Border.PrimarySoft">#B7D2EC</Color>
 
+    <!-- 二级按钮底纹：浅蓝底 + 浅蓝描边的低权重常规操作，悬停加深底色与描边。 -->
+    <Color x:Key="Color.Button.Secondary.Background">#EDF2F8</Color>
+    <Color x:Key="Color.Button.Secondary.Border">#C8D4E6</Color>
+    <Color x:Key="Color.Button.Secondary.Text">#3A5985</Color>
+    <Color x:Key="Color.Button.Secondary.HoverBackground">#DEE8F5</Color>
+    <Color x:Key="Color.Button.Secondary.HoverBorder">#A9BFDD</Color>
+    <Color x:Key="Color.Button.Secondary.PressedBackground">#CFDDEE</Color>
+    <Color x:Key="Color.Button.Secondary.PressedBorder">#8AA5C9</Color>
+
     <Color x:Key="Color.Primary">#1466B8</Color>
     <Color x:Key="Color.Primary.Hover">#0F5599</Color>
     <Color x:Key="Color.Primary.Pressed">#0B4479</Color>
@@ -41,14 +50,16 @@
     <Color x:Key="Color.Icon.Error">#B5342A</Color>
     <Color x:Key="Color.Icon.Muted">#9AA1A8</Color>
 
-    <!-- Shell 侧栏与窗口框架：桌面工具不再是深色侧栏，改用同族浅灰分区。 -->
-    <Color x:Key="Color.Sidebar.Background">#1C2127</Color>
-    <Color x:Key="Color.Sidebar.Hover">#2A3037</Color>
-    <Color x:Key="Color.Sidebar.Active">#2E3B47</Color>
+    <!-- Shell 侧栏使用独立的深色表面与导航状态色。 -->
+    <Color x:Key="Color.Sidebar.Background">#1E242B</Color>
+    <Color x:Key="Color.Sidebar.HeaderBackground">#181D24</Color>
+    <Color x:Key="Color.Sidebar.Hover">#262E3A</Color>
+    <Color x:Key="Color.Sidebar.Active">#263447</Color>
+    <Color x:Key="Color.Sidebar.Border">#303846</Color>
     <Color x:Key="Color.Sidebar.ActiveRail">#4AA3E8</Color>
-    <Color x:Key="Color.Sidebar.IconActive">#7FC0F2</Color>
-    <Color x:Key="Color.Sidebar.Text">#E8ECEF</Color>
-    <Color x:Key="Color.Sidebar.TextMuted">#98A2AC</Color>
+    <Color x:Key="Color.Sidebar.IconActive">#89AFE0</Color>
+    <Color x:Key="Color.Sidebar.Text">#C8D0D8</Color>
+    <Color x:Key="Color.Sidebar.TextMuted">#7D8792</Color>
 
     <Color x:Key="Color.Table.Header">#E9ECEF</Color>
     <Color x:Key="Color.Table.AlternateRow">#FFFFFF</Color>
@@ -80,6 +91,14 @@
     <Color x:Key="Color.Danger.Soft">#FBEAE8</Color>
     <Color x:Key="Color.Danger.Border">#E7AEA6</Color>
     <Color x:Key="Color.Danger.Text">#FFFFFF</Color>
+
+    <!-- 危险按钮底纹：浅红底 + 浅红描边，悬停和按下逐级加深，避免实心深红底过重。 -->
+    <Color x:Key="Color.Button.Danger.Background">#FEF2F2</Color>
+    <Color x:Key="Color.Button.Danger.Border">#FECACA</Color>
+    <Color x:Key="Color.Button.Danger.HoverBackground">#FEE2E2</Color>
+    <Color x:Key="Color.Button.Danger.HoverBorder">#FCA5A5</Color>
+    <Color x:Key="Color.Button.Danger.PressedBackground">#FECACA</Color>
+    <Color x:Key="Color.Button.Danger.PressedBorder">#F87171</Color>
 
     <Color x:Key="Color.Neutral.Soft">#F3F4F5</Color>
     <Color x:Key="Color.Neutral.Border">#E2E4E7</Color>

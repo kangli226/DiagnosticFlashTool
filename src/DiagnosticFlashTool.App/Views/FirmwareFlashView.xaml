@@ -65,7 +65,7 @@
                             Command="{Binding ToggleConnectionCommand}"
                             Tag="{Binding IsConnected}"
                             Margin="10,0,8,0"
-                            Style="{StaticResource Button.Normal}"
+                            Style="{StaticResource Button.Primary}"
                             ToolTip="连接或断开当前 CAN 设备">
                         <StackPanel Style="{StaticResource Button.InlineContent}">
                             <controls:FluentIcon Kind="PowerPlugOutline"
@@ -77,7 +77,7 @@
 
                     <Button Grid.Column="3"
                             Command="{Binding StartFlashCommand}"
-                            Style="{StaticResource Button.Normal}"
+                            Style="{StaticResource Button.Primary}"
                             ToolTip="连接设备并选择 BOOT 配置后开始刷写"
                             ToolTipService.ShowOnDisabled="True">
                         <StackPanel Style="{StaticResource Button.InlineContent}">

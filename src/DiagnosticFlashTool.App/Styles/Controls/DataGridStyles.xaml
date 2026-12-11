@@ -4,6 +4,7 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="../Brushes.xaml" />
         <ResourceDictionary Source="../Typography.xaml" />
+        <ResourceDictionary Source="../Layout/Dimensions.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!--
@@ -26,8 +27,8 @@
         <Setter Property="Background" Value="{StaticResource PanelBrush}" />
         <Setter Property="RowBackground" Value="{StaticResource PanelBrush}" />
         <Setter Property="AlternatingRowBackground" Value="{StaticResource PanelBrush}" />
-        <Setter Property="RowHeight" Value="26" />
-        <Setter Property="ColumnHeaderHeight" Value="24" />
+        <Setter Property="RowHeight" Value="{StaticResource ControlHeight.TableRow}" />
+        <Setter Property="ColumnHeaderHeight" Value="{StaticResource ControlHeight.TableHeader}" />
         <Setter Property="RowHeaderWidth" Value="0" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
         <Setter Property="SelectionMode" Value="Single" />
@@ -45,7 +46,7 @@
         <Setter Property="Padding" Value="8,0" />
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
         <Setter Property="BorderThickness" Value="0,0,1,1" />
-        <Setter Property="Height" Value="24" />
+        <Setter Property="Height" Value="{StaticResource ControlHeight.TableHeader}" />
     </Style>
 
     <Style TargetType="DataGridCell">

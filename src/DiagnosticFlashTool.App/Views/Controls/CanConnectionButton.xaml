@@ -2,13 +2,50 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
+    <UserControl.Resources>
+        <Style x:Key="ConnectionButtonStyle" TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsToolbarAction, RelativeSource={RelativeSource AncestorType={x:Type controls:CanConnectionButton}}}"
+                             Value="True">
+                    <Setter Property="Height" Value="{StaticResource ControlHeight.Toolbar}" />
+                    <Setter Property="MinWidth" Value="{StaticResource ControlWidth.ToolbarPrimaryMin}" />
+                    <Setter Property="FontSize" Value="{StaticResource FontSize.ToolbarAction}" />
+                    <Setter Property="controls:CornerRadiusClipBehavior.CornerRadius"
+                            Value="{StaticResource CornerRadius.ToolbarControl}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ConnectionButtonGlyphStyle" TargetType="controls:FluentIcon"
+               BasedOn="{StaticResource Button.Glyph.Current}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsToolbarAction, RelativeSource={RelativeSource AncestorType={x:Type controls:CanConnectionButton}}}"
+                             Value="True">
+                    <Setter Property="Width" Value="{StaticResource ControlSize.ToolbarIcon}" />
+                    <Setter Property="Height" Value="{StaticResource ControlSize.ToolbarIcon}" />
+                    <Setter Property="FontSize" Value="{StaticResource ControlSize.ToolbarIcon}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ConnectionButtonLabelStyle" TargetType="TextBlock"
+               BasedOn="{StaticResource Button.IconLabel}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsToolbarAction, RelativeSource={RelativeSource AncestorType={x:Type controls:CanConnectionButton}}}"
+                             Value="True">
+                    <Setter Property="FontSize" Value="{StaticResource FontSize.ToolbarAction}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
     <Button Command="{Binding ToggleConnectionCommand}"
             Tag="{Binding Workspace.IsConnected}"
-            Style="{StaticResource Button.Normal}"
+            Style="{StaticResource ConnectionButtonStyle}"
             ToolTip="连接或断开当前 CAN 适配器">
         <StackPanel Style="{StaticResource Button.InlineContent}">
-            <controls:FluentIcon Kind="PowerPlugOutline" Style="{StaticResource Button.Glyph.Current}" />
-            <TextBlock Text="{Binding ConnectionActionText}" Style="{StaticResource Button.IconLabel}" />
+            <controls:FluentIcon Kind="PowerPlugOutline" Style="{StaticResource ConnectionButtonGlyphStyle}" />
+            <TextBlock Text="{Binding ConnectionActionText}" Style="{StaticResource ConnectionButtonLabelStyle}" />
         </StackPanel>
     </Button>
 </UserControl>

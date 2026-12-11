@@ -6,6 +6,7 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="../Brushes.xaml" />
         <ResourceDictionary Source="../Typography.xaml" />
+        <ResourceDictionary Source="../Layout/Dimensions.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- 页头内容相对页面根容器的水平内缩；与 PageMargin=16 叠加后文字边缘距 Shell 内容区边界 20 DIP -->
@@ -18,7 +19,7 @@
 
     <!-- 页头所在行高度：无卡片背景的轻量操作栏 -->
     <Style x:Key="PageHeaderRowStyle" TargetType="RowDefinition">
-        <Setter Property="Height" Value="26" />
+        <Setter Property="Height" Value="{StaticResource PageHeaderRowHeight}" />
     </Style>
 
     <Style x:Key="PageHeaderTitleTextStyle" TargetType="TextBlock">

@@ -4,15 +4,13 @@
              xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
              xmlns:system="clr-namespace:System;assembly=System.Runtime">
     <UserControl.Resources>
-        <CornerRadius x:Key="CommunicationViewCornerRadius">10</CornerRadius>
-        <CornerRadius x:Key="CommunicationViewOptionCornerRadius">7</CornerRadius>
-        <Thickness x:Key="CommunicationViewControlPadding">3</Thickness>
+        <Thickness x:Key="CommunicationViewControlPadding">2</Thickness>
 
         <Style x:Key="CommunicationViewOptionStyle" TargetType="RadioButton">
-            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Height" Value="30" />
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
-            <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+            <Setter Property="FontSize" Value="{StaticResource FontSize.ToolbarAction}" />
             <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -22,11 +20,11 @@
                         <Grid SnapsToDevicePixels="True">
                             <Border x:Name="OptionBackground"
                                     Background="Transparent"
-                                    CornerRadius="{StaticResource CommunicationViewOptionCornerRadius}" />
+                                    CornerRadius="{StaticResource CornerRadius.ToolbarControlInner}" />
                             <Border x:Name="FocusOutline"
                                     BorderBrush="Transparent"
                                     BorderThickness="0"
-                                    CornerRadius="{StaticResource CommunicationViewOptionCornerRadius}"
+                                    CornerRadius="{StaticResource CornerRadius.ToolbarControlInner}"
                                     IsHitTestVisible="False" />
                             <ContentPresenter Margin="{TemplateBinding Padding}"
                                               HorizontalAlignment="Center"
@@ -114,7 +112,8 @@
                 </Grid.ColumnDefinitions>
 
                 <controls:WorkspaceProjectSelector Grid.Column="0"
-                                                   DataContext="{Binding Workspace}" />
+                                                   DataContext="{Binding Workspace}"
+                                                   SelectorHeight="{StaticResource ControlHeight.Input}" />
 
                 <Border Grid.Column="3"
                         Width="1"
@@ -124,28 +123,29 @@
 
                 <StackPanel Grid.Column="5"
                             Orientation="Horizontal" VerticalAlignment="Center">
-                    <controls:CanConnectionButton DataContext="{Binding Session}" />
+                    <controls:CanConnectionButton DataContext="{Binding Session}"
+                                                  IsToolbarAction="True" />
 
                     <Button Command="{Binding Session.StartFlashCommand}"
-                            Style="{StaticResource Button.Normal}"
+                            Style="{StaticResource Button.ToolbarPrimary}"
                             ToolTip="连接 CAN 设备并选择 BOOT 配置后开始刷写"
                             ToolTipService.ShowOnDisabled="True">
                         <StackPanel Style="{StaticResource Button.InlineContent}">
                             <controls:FluentIcon Kind="CloudDownloadOutline"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="开始刷写" Style="{StaticResource Button.IconLabel}" />
+                                                 Style="{StaticResource Button.ToolbarGlyph.Current}" />
+                            <TextBlock Text="开始刷写" Style="{StaticResource Button.ToolbarIconLabel}" />
                         </StackPanel>
                     </Button>
 
                     <Button Command="{Binding Session.CancelFlashCommand}"
                             Margin="0"
-                            Style="{StaticResource Button.Danger}"
+                            Style="{StaticResource Button.ToolbarDanger}"
                             ToolTip="中止正在进行的刷写，并让 ECU 退出编程会话"
                             ToolTipService.ShowOnDisabled="True">
                         <StackPanel Style="{StaticResource Button.InlineContent}">
                             <controls:FluentIcon Kind="CloseCircleOutline"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="取消" Style="{StaticResource Button.IconLabel}" />
+                                                 Style="{StaticResource Button.ToolbarGlyph.Current}" />
+                            <TextBlock Text="取消" Style="{StaticResource Button.ToolbarIconLabel}" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -157,11 +157,12 @@
                         VerticalAlignment="Center" />
 
                 <Border Grid.Column="9"
-                        Padding="{StaticResource SegmentedControlPadding}"
+                        Height="{StaticResource ControlHeight.Toolbar}"
                         Background="{StaticResource SurfaceBrush}"
                         BorderBrush="{StaticResource DividerBrush}"
                         BorderThickness="1"
-                        CornerRadius="{StaticResource CornerRadius.SegmentedControl}"
+                        Padding="{StaticResource CommunicationViewControlPadding}"
+                        CornerRadius="{StaticResource CornerRadius.ToolbarControl}"
                         AutomationProperties.Name="通信视图">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <RadioButton GroupName="CommunicationView"
@@ -171,12 +172,10 @@
                                      Style="{StaticResource CommunicationViewOptionStyle}">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <controls:FluentIcon Kind="DataBarVertical"
-                                                     Width="16"
-                                                     Height="16"
-                                                     FontSize="16"
+                                                     Style="{StaticResource Button.ToolbarGlyph.Current}"
                                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
                                 <TextBlock Text="CAN 原始报文"
-                                           Margin="6,0,0,0"
+                                           Style="{StaticResource Button.ToolbarIconLabel}"
                                            Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
                             </StackPanel>
                         </RadioButton>
@@ -187,12 +186,10 @@
                                      Style="{StaticResource CommunicationViewOptionStyle}">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <controls:FluentIcon Kind="CogOutline"
-                                                     Width="16"
-                                                     Height="16"
-                                                     FontSize="16"
+                                                     Style="{StaticResource Button.ToolbarGlyph.Current}"
                                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
                                 <TextBlock Text="刷写 UDS 诊断"
-                                           Margin="6,0,0,0"
+                                           Style="{StaticResource Button.ToolbarIconLabel}"
                                            Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
                             </StackPanel>
                         </RadioButton>
@@ -306,15 +303,11 @@
                                VerticalAlignment="Center" />
                 </StackPanel>
 
-                <!-- 此工具条按参考图为普通按钮补充浅色背景和轮廓。 -->
                 <Button Grid.Column="11" Width="78"
                         Height="{StaticResource ManualFrameControlHeight}"
                         Command="{Binding SendManualFrameCommand}"
                         Margin="0"
-                        Background="{StaticResource PrimarySoftBrush}"
-                        BorderBrush="{StaticResource PrimarySoftBorderBrush}"
-                        BorderThickness="1"
-                        Style="{StaticResource Button.Normal}"
+                        Style="{StaticResource Button.Primary}"
                         ToolTip="连接 CAN 设备后发送报文"
                         ToolTipService.ShowOnDisabled="True">
                     <StackPanel Style="{StaticResource Button.InlineContent}">
@@ -415,7 +408,7 @@
                         </CheckBox>
                         <Button Grid.Column="6"
                                 Command="ApplicationCommands.Copy" CommandTarget="{Binding ElementName=UdsGrid}"
-                                Style="{StaticResource Button.Normal}" Margin="0">
+                                Style="{StaticResource Button.Inline}" Margin="0">
                             <TextBlock Text="复制完整数据" Margin="0" Style="{StaticResource Button.IconLabel}" />
                         </Button>
                     </Grid>
