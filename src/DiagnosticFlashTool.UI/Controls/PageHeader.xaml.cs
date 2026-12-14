@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace DiagnosticFlashTool.App.Views.Controls;
+namespace DiagnosticFlashTool.UI.Controls;
 
 /// <summary>承载页面的上下文信息和操作。</summary>
 /// <remarks>

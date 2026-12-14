@@ -3,8 +3,10 @@ Add-Type -AssemblyName System.Xml.Linq
 
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $appRoot = Join-Path $repositoryRoot 'src/DiagnosticFlashTool.App'
+$uiRoot = Join-Path $repositoryRoot 'src/DiagnosticFlashTool.UI'
 $xamlFiles = @(
     Get-ChildItem (Join-Path $appRoot 'Views') -Filter '*.xaml' -Recurse
+    Get-ChildItem (Join-Path $uiRoot 'Controls') -Filter '*.xaml' -Recurse
     Get-Item (Join-Path $appRoot 'MainWindow.xaml')
 )
 $dimensionedControls = @('Button', 'TextBox', 'PasswordBox', 'ComboBox', 'ToggleButton', 'ProgressBar', 'DataGrid')

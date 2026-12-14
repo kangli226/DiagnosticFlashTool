@@ -1,7 +1,7 @@
 <Window x:Class="DiagnosticFlashTool.App.Views.UnsavedChangesDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
+        xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls;assembly=DiagnosticFlashTool.UI"
         Title="未保存的修改"
         Width="440"
         MinHeight="180"

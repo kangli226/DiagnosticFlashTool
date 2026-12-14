@@ -26,5 +26,4 @@ public partial class WorkspaceProjectSelector : UserControl
         get => (double)GetValue(SelectorHeightProperty);
         set => SetValue(SelectorHeightProperty, value);
     }
-
 }

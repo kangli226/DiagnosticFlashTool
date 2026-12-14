@@ -4,7 +4,7 @@ using System.ComponentModel;
 using System.Windows.Data;
 using DiagnosticFlashTool.App.Utilities;
 using DiagnosticFlashTool.App.Views;
-using DiagnosticFlashTool.App.Views.Controls;
+using DiagnosticFlashTool.UI.Controls;
 using DiagnosticFlashTool.Application;
 using DiagnosticFlashTool.Core.Configuration;
 

@@ -2,11 +2,11 @@
      单独成文件后，页头相关样式无需再翻 Layout/PageStyles.xaml。 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
+                    xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls">
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="../Brushes.xaml" />
-        <ResourceDictionary Source="../Typography.xaml" />
-        <ResourceDictionary Source="../Layout/Dimensions.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Brushes.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Typography.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Layout/Dimensions.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- 页头内容相对页面根容器的水平内缩；与 PageMargin=16 叠加后文字边缘距 Shell 内容区边界 20 DIP -->

@@ -39,6 +39,7 @@
     <Color x:Key="Color.Text.Secondary">#3B434B</Color>
     <Color x:Key="Color.Text.Label">#515A63</Color>
     <Color x:Key="Color.Text.Muted">#666E77</Color>
+    <Color x:Key="Color.Text.HexPrefix">#86909C</Color>
     <Color x:Key="Color.Text.Disabled">#A0A7AE</Color>
     <Color x:Key="Color.Text.Placeholder">#A0A7AE</Color>
     <Color x:Key="Color.Text.Inverse">#FFFFFF</Color>

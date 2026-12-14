@@ -1,7 +1,7 @@
 <UserControl x:Class="DiagnosticFlashTool.App.Views.SystemSettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
+             xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls;assembly=DiagnosticFlashTool.UI">
     <Grid Style="{StaticResource PageRootGridStyle}" IsEnabled="{Binding Workspace.CanEditSettings}">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Hidden">
@@ -236,7 +236,7 @@
                             <TextBlock Grid.Column="0" Text="日志保留" Style="{StaticResource FieldLabelStyle}" />
                             <TextBox Grid.Column="1"
                                      Width="64"
-                                     Height="{StaticResource ControlHeight.NumericSetting}"
+                                     Height="{StaticResource ControlHeight.Input}"
                                      TextAlignment="Right"
                                      Text="{Binding Workspace.LogRetentionDays, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                      Style="{StaticResource SoftTextBoxStyle}" />
@@ -248,7 +248,7 @@
                                        Style="{StaticResource FieldLabelStyle}" />
                             <TextBox Grid.Column="6"
                                      Width="64"
-                                     Height="{StaticResource ControlHeight.NumericSetting}"
+                                     Height="{StaticResource ControlHeight.Input}"
                                      TextAlignment="Right"
                                      Text="{Binding Workspace.LogMaxFileSizeMb, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                      Style="{StaticResource SoftTextBoxStyle}" />

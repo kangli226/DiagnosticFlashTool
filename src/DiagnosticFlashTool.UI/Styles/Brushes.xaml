@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Colors.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Colors.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Shared radius tokens keep cards and their controls visually aligned.
@@ -49,6 +49,7 @@
     <SolidColorBrush x:Key="BodyTextBrush" Color="{StaticResource Color.Text.Secondary}" />
     <SolidColorBrush x:Key="LabelTextBrush" Color="{StaticResource Color.Text.Label}" />
     <SolidColorBrush x:Key="SubtleTextBrush" Color="{StaticResource Color.Text.Muted}" />
+    <SolidColorBrush x:Key="HexInputPrefixTextBrush" Color="{StaticResource Color.Text.HexPrefix}" />
     <SolidColorBrush x:Key="DisabledTextBrush" Color="{StaticResource Color.Text.Disabled}" />
     <SolidColorBrush x:Key="PlaceholderTextBrush" Color="{StaticResource Color.Text.Placeholder}" />
     <SolidColorBrush x:Key="InverseTextBrush" Color="{StaticResource Color.Text.Inverse}" />

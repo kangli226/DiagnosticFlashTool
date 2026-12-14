@@ -7,7 +7,6 @@
         with the page or the specialized control that owns it.
     -->
     <system:Double x:Key="ControlHeight.Input">26</system:Double>
-    <system:Double x:Key="ControlHeight.NumericSetting">32</system:Double>
     <system:Double x:Key="ControlHeight.Button">26</system:Double>
     <system:Double x:Key="ControlHeight.StatusBarAction">20</system:Double>
     <system:Double x:Key="ControlHeight.Toolbar">36</system:Double>

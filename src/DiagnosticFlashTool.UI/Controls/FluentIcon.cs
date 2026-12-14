@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using FontFamily = System.Windows.Media.FontFamily;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 
-namespace DiagnosticFlashTool.App.Views.Controls;
+namespace DiagnosticFlashTool.UI.Controls;
 
 /// <summary>在界面中呈现可复用的 Fluent 系统图标。</summary>
 /// <remarks>
@@ -56,6 +56,7 @@ public sealed class FluentIcon : TextBlock
             FluentIconKind.CheckCircleOutline => "\uE930",
             FluentIconKind.ChevronDown => "\uE70D",
             FluentIconKind.ChevronRight => "\uE76C",
+            FluentIconKind.ChevronUp => "\uE70E",
             FluentIconKind.Close => "\uE8BB",
             FluentIconKind.CloseCircleOutline => "\uE711",
             FluentIconKind.CloudDownloadOutline => "\uE896",
@@ -101,6 +102,7 @@ public enum FluentIconKind
     CheckCircleOutline,
     ChevronDown,
     ChevronRight,
+    ChevronUp,
     Close,
     CloseCircleOutline,
     CloudDownloadOutline,

@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/FluentTheme.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Brushes.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Typography.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Layout/Dimensions.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Controls/ButtonStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Controls/InputStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Controls/DataGridStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Layout/CardStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Layout/HeaderedCardStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Layout/PageStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Controls/PageHeaderStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

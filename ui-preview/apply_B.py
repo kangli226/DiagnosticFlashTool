@@ -3,7 +3,8 @@ import io, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "src/DiagnosticFlashTool.App")
-S = os.path.join(APP, "Styles")
+UI = os.path.join(ROOT, "src/DiagnosticFlashTool.UI")
+S = os.path.join(UI, "Styles")
 fails = []
 
 
@@ -33,21 +34,20 @@ def rep(s, old, new, n=1, tag=""):
 
 
 RESTORE = [
-    ("Styles/Colors.xaml", "Colors.xaml"),
-    ("Styles/Brushes.xaml", "Brushes.xaml"),
-    ("Styles/FluentTheme.xaml", "FluentTheme.xaml"),
-    ("Styles/Typography.xaml", "Typography.xaml"),
-    ("Styles/Controls/ButtonStyles.xaml", "ButtonStyles.xaml"),
-    ("Styles/Shell/ShellStyles.xaml", "ShellStyles.xaml"),
-    ("MainWindow.xaml", "MainWindow.xaml"),
+    (os.path.join(S, "Colors.xaml"), "Colors.xaml"),
+    (os.path.join(S, "Brushes.xaml"), "Brushes.xaml"),
+    (os.path.join(S, "FluentTheme.xaml"), "FluentTheme.xaml"),
+    (os.path.join(S, "Typography.xaml"), "Typography.xaml"),
+    (os.path.join(S, "Controls/ButtonStyles.xaml"), "ButtonStyles.xaml"),
+    (os.path.join(APP, "Styles/Shell/ShellStyles.xaml"), "ShellStyles.xaml"),
+    (os.path.join(APP, "MainWindow.xaml"), "MainWindow.xaml"),
 ]
 
 
 def restore_all():
-    for rel, bk in RESTORE:
-        src = os.path.join(APP, rel)
+    for dst, bk in RESTORE:
         data = io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "backup", bk), "rb").read()
-        io.open(src, "wb").write(data)
+        io.open(dst, "wb").write(data)
 
 
 restore_all()

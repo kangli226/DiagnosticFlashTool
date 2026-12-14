@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace DiagnosticFlashTool.App.Views.Controls;
+namespace DiagnosticFlashTool.UI.Controls;
 
 /// <summary>将打开路径和更改路径合并为一个分裂按钮。</summary>
 /// <remarks>

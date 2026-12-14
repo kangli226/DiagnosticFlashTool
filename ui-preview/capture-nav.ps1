@@ -4,8 +4,12 @@ Add-Type -Namespace W -Name U -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
 public struct RECT { public int Left, Top, Right, Bottom; }
 '@
-$exe = "D:\Work\1.Product\04_Boot刷写工具\主程序\src\DiagnosticFlashTool\src\DiagnosticFlashTool.App\bin\Debug\net10.0-windows\DiagnosticFlashTool.exe"
-$out = "D:\Work\1.Product\04_Boot刷写工具\主程序\src\DiagnosticFlashTool\ui-preview"
+$repositoryRoot = Split-Path -Parent $PSScriptRoot
+$exe = Join-Path $repositoryRoot 'src\DiagnosticFlashTool.App\bin\Debug\net10.0-windows\DiagnosticFlashTool.exe'
+$out = $PSScriptRoot
+if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+    throw "Debug executable not found at '$exe'. Build DiagnosticFlashTool.App first."
+}
 $p = Start-Process -FilePath $exe -PassThru
 $h = [IntPtr]::Zero
 for ($i = 0; $i -lt 40; $i++) { Start-Sleep -Milliseconds 250; $p.Refresh(); if ($p.MainWindowHandle -ne [IntPtr]::Zero) { $h = $p.MainWindowHandle; break } }

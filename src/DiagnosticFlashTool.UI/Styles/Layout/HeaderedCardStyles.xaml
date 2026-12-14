@@ -1,10 +1,10 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
+                    xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls">
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="../Brushes.xaml" />
-        <ResourceDictionary Source="CardStyles.xaml" />
-        <ResourceDictionary Source="PageStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Brushes.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Layout/CardStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Layout/PageStyles.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Thickness x:Key="HeaderedCardBodyPadding">17,0,12,10</Thickness>

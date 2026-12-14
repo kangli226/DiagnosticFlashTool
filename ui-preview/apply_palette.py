@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 import re, sys, io, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-COLORS = os.path.join(ROOT, "src/DiagnosticFlashTool.App/Styles/Colors.xaml")
-FLUENT = os.path.join(ROOT, "src/DiagnosticFlashTool.App/Styles/FluentTheme.xaml")
+UI_STYLES = os.path.join(ROOT, "src/DiagnosticFlashTool.UI/Styles")
+COLORS = os.path.join(UI_STYLES, "Colors.xaml")
+FLUENT = os.path.join(UI_STYLES, "FluentTheme.xaml")
 BACKUP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backup")
 
 A = {
@@ -69,7 +70,7 @@ def set_fluent(accents):
 
 def restore():
     for f in ("Colors.xaml", "Brushes.xaml", "FluentTheme.xaml"):
-        dst = os.path.join(ROOT, "src/DiagnosticFlashTool.App/Styles", f)
+        dst = os.path.join(UI_STYLES, f)
         src = os.path.join(BACKUP, f)
         io.open(dst, "w", encoding="utf-8", newline="\n").write(io.open(src, encoding="utf-8").read())
 

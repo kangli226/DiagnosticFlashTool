@@ -6,7 +6,7 @@ using WpfSize = System.Windows.Size;
 using WpfUiElement = System.Windows.UIElement;
 using WpfVisibility = System.Windows.Visibility;
 
-namespace DiagnosticFlashTool.App.Views.Controls;
+namespace DiagnosticFlashTool.UI.Controls;
 
 /// <summary>Lays out children within a shared card.</summary>
 /// <remarks>

@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace DiagnosticFlashTool.App.Views.Controls;
+namespace DiagnosticFlashTool.UI.Controls;
 
 /// <summary>为页面提供带标题和操作区的卡片容器。</summary>
 /// <remarks>

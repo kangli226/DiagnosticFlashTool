@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import io, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UI = os.path.join(ROOT, "src/DiagnosticFlashTool.UI")
 APP = os.path.join(ROOT, "src/DiagnosticFlashTool.App")
 fails = []
 def read(p): return io.open(p, encoding="utf-8").read()
@@ -14,7 +15,7 @@ def rep(s, old, new, n=1, tag=""):
     return s.replace(o, nw)
 
 # 1) 行样式只对执行行生效
-p = os.path.join(APP, "Styles/Controls/DataGridStyles.xaml")
+p = os.path.join(UI, "Styles/Controls/DataGridStyles.xaml")
 s = read(p)
 s = rep(s, """    <Style x:Key="DataGrid.RowRunning" TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
         <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />

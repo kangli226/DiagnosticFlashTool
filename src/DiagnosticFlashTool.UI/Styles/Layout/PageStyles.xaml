@@ -1,8 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="../Brushes.xaml" />
-        <ResourceDictionary Source="CardStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Brushes.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Layout/CardStyles.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- 页面留白两级：外边距 16 大于区块间距 14，让一组卡片整体"浮"在内容区里。

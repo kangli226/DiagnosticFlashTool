@@ -1,7 +1,8 @@
 <UserControl x:Class="DiagnosticFlashTool.App.Views.ProjectFirmwareFlashView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
+             xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls;assembly=DiagnosticFlashTool.UI"
+             xmlns:appControls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
              xmlns:vm="clr-namespace:DiagnosticFlashTool.App.ViewModels">
     <UserControl.Resources>
         <Thickness x:Key="DownloadStageSpacing">4,0</Thickness>
@@ -62,7 +63,7 @@
                             <TextBlock Text="适配器设置" Style="{StaticResource Button.IconLabel}" />
                         </StackPanel>
                     </Button>
-                    <controls:CanConnectionButton DataContext="{Binding Session}" />
+                    <appControls:CanConnectionButton DataContext="{Binding Session}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -232,7 +233,7 @@
             </controls:CardContentPanel>
         </controls:HeaderedCard>
 
-        <controls:ProjectFlashConfiguration Grid.Row="4" DataContext="{Binding Session}" />
+        <appControls:ProjectFlashConfiguration Grid.Row="4" DataContext="{Binding Session}" />
 
         <controls:HeaderedCard Grid.Row="6" Header="本次日志" Style="{StaticResource HeaderedCard.Panel}">
             <controls:HeaderedCard.Actions>
@@ -246,7 +247,7 @@
                     </Button>
                 </StackPanel>
             </controls:HeaderedCard.Actions>
-            <controls:LogEntryList ItemsSource="{Binding Log.ProjectFlashLogEntries}"
+            <appControls:LogEntryList ItemsSource="{Binding Log.ProjectFlashLogEntries}"
                                    ReportError="{Binding Log.ReportError}"
                                    IsCompact="True"
                                    AutoScrollEnabled="{Binding IsChecked, ElementName=FollowFlashLog}"

@@ -1,0 +1,21 @@
+<UserControl x:Class="DiagnosticFlashTool.UI.Controls.HexInputBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls"
+             KeyboardNavigation.TabNavigation="Continue">
+    <Border Style="{StaticResource InputGroupBorderStyle}">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Left"
+                       Text="{Binding PrefixText, RelativeSource={RelativeSource AncestorType={x:Type controls:HexInputBox}}}"
+                       Margin="8,0,0,0"
+                       Foreground="{StaticResource HexInputPrefixTextBrush}"
+                       Style="{StaticResource StatusBarCodeTextStyle}"
+                       VerticalAlignment="Center" />
+            <TextBox AutomationProperties.LabeledBy="{Binding Path=(AutomationProperties.LabeledBy), RelativeSource={RelativeSource AncestorType={x:Type controls:HexInputBox}}}"
+                     Text="{Binding Text, RelativeSource={RelativeSource AncestorType={x:Type controls:HexInputBox}}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="{Binding ToolTip, RelativeSource={RelativeSource AncestorType={x:Type controls:HexInputBox}}}"
+                     Padding="4,0,9,0"
+                     Style="{StaticResource InputGroupMonoTextBoxNoClearButtonStyle}" />
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -1,4 +1,4 @@
-using DiagnosticFlashTool.App.Views.Controls;
+using DiagnosticFlashTool.UI.Controls;
 using DiagnosticFlashTool.Core.Configuration;
 
 namespace DiagnosticFlashTool.App.ViewModels;

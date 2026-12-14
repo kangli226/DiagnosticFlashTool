@@ -2,7 +2,8 @@
              x:Name="Root"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
+             xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls;assembly=DiagnosticFlashTool.UI"
+             xmlns:appControls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
              xmlns:vm="clr-namespace:DiagnosticFlashTool.App.ViewModels">
     <UserControl.Resources>
         <DataTemplate x:Key="LogEntryTemplate">
@@ -72,7 +73,7 @@
                 <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:DiagnosticStatusKind.Error}">
                     <Setter TargetName="Severity" Property="Visibility" Value="Visible" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding ShowProjectSource, RelativeSource={RelativeSource AncestorType=controls:LogEntryList}}"
+                <DataTrigger Binding="{Binding ShowProjectSource, RelativeSource={RelativeSource AncestorType=appControls:LogEntryList}}"
                              Value="True">
                     <Setter TargetName="ProjectSource" Property="Visibility" Value="Visible" />
                 </DataTrigger>

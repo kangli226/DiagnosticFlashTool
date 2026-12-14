@@ -42,8 +42,10 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
     private const string UdsCommunicationView = "刷写 UDS";
     private string _manualFrameId = "7E0";
     private string _manualFrameData = "02 10 03";
+    private string _manualFrameIntervalMillisecondsText = "100";
     private string? _manualFrameCanProtocol;
     private string _selectedCommunicationView = CanFrameView;
+    private bool _isManualFrameLoopEnabled;
     private bool _isFrameCapturePaused;
     private bool _isFrameFilterEnabled;
     public ObservableCollection<CanFrameRow> Frames { get; } = [];
@@ -116,6 +118,25 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
         }
     }
 
+    public bool IsManualFrameLoopEnabled
+    {
+        get => _isManualFrameLoopEnabled;
+        set
+        {
+            if (SetProperty(ref _isManualFrameLoopEnabled, value))
+            {
+                IncreaseManualFrameIntervalCommand?.RaiseCanExecuteChanged();
+                DecreaseManualFrameIntervalCommand?.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public string ManualFrameIntervalMillisecondsText
+    {
+        get => _manualFrameIntervalMillisecondsText;
+        set => SetProperty(ref _manualFrameIntervalMillisecondsText, value);
+    }
+
     public string ManualFrameByteCountText
     {
         get
@@ -165,6 +186,8 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
     public RelayCommand ToggleFrameCaptureCommand { get; private set; } = null!;
     public RelayCommand ToggleFrameFilterCommand { get; private set; } = null!;
     public RelayCommand ExportFramesCommand { get; private set; } = null!;
+    public RelayCommand IncreaseManualFrameIntervalCommand { get; private set; } = null!;
+    public RelayCommand DecreaseManualFrameIntervalCommand { get; private set; } = null!;
 
     private async Task SendManualFrameAsync(CancellationToken cancellationToken)
     {
@@ -414,6 +437,17 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
         ToggleFrameCaptureCommand = Workspace.CreateCommand(ToggleFrameCapture, () => Workspace.IsSystemAdministrator);
         ToggleFrameFilterCommand = Workspace.CreateCommand(ToggleFrameFilter, () => Workspace.IsSystemAdministrator);
         ExportFramesCommand = Workspace.CreateCommand(ExportFrames, () => Workspace.IsSystemAdministrator);
+        IncreaseManualFrameIntervalCommand = Workspace.CreateCommand(() => AdjustManualFrameInterval(1), () => IsManualFrameLoopEnabled);
+        DecreaseManualFrameIntervalCommand = Workspace.CreateCommand(() => AdjustManualFrameInterval(-1), () => IsManualFrameLoopEnabled);
         SendManualFrameCommand = Workspace.CreateAsyncCommand(SendManualFrameAsync, () => Workspace.IsSystemAdministrator && Workspace.IsConnected && Workspace.CanChangeWorkspace);
+    }
+
+    private void AdjustManualFrameInterval(int change)
+    {
+        var current = int.TryParse(ManualFrameIntervalMillisecondsText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedValue)
+            ? parsedValue
+            : 100;
+        var next = Math.Clamp((long)current + change, 1L, 60000L);
+        ManualFrameIntervalMillisecondsText = next.ToString(CultureInfo.InvariantCulture);
     }
 }

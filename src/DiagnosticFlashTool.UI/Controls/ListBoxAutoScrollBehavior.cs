@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Threading;
 using WpfListBox = System.Windows.Controls.ListBox;
 
-namespace DiagnosticFlashTool.App.Views.Controls;
+namespace DiagnosticFlashTool.UI.Controls;
 
 /// <summary>为 WPF 列表提供可启用的自动滚动。</summary>
 /// <remarks>

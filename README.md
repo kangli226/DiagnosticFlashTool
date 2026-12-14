@@ -35,6 +35,7 @@ dotnet test DiagnosticFlashTool.slnx -c Debug
 
 | 项目 | 职责 |
 | --- | --- |
+| [DiagnosticFlashTool.UI](src/DiagnosticFlashTool.UI/) | 可复用的 WPF 主题资源、按钮/输入/表格/卡片样式和通用控件 |
 | [DiagnosticFlashTool.App](src/DiagnosticFlashTool.App/) | WPF 主程序和 MVVM 界面状态 |
 | [DiagnosticFlashTool.Core](src/DiagnosticFlashTool.Core/) | CAN 抽象、ISO-TP、UDS、固件解析和刷写执行 |
 | [DiagnosticFlashTool.Infrastructure](src/DiagnosticFlashTool.Infrastructure/) | JSON 配置仓储、Mock 和 ZLG 设备实现 |

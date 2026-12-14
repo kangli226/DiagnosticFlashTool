@@ -1,7 +1,8 @@
 <UserControl x:Class="DiagnosticFlashTool.App.Views.SystemLogView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
+             xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls;assembly=DiagnosticFlashTool.UI"
+             xmlns:appControls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
     <Grid Style="{StaticResource PageRootGridStyle}">
         <Border Style="{StaticResource Card.Compact}">
             <Grid>
@@ -100,7 +101,7 @@
                 </Grid>
 
                 <!-- 保留滚动条，便于在完整日志中拖动定位。 -->
-                <controls:LogEntryList Grid.Row="2"
+                <appControls:LogEntryList Grid.Row="2"
                                        ReportError="{Binding ReportError}"
                                        ItemsSource="{Binding FilteredLogEntries}"
                                        AutomationProperties.Name="操作日志列表"

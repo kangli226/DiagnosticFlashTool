@@ -10,7 +10,8 @@ DiagnosticFlashTool 是用于汽车 ECU BOOT 诊断和固件刷写的 Windows �
 | [DiagnosticFlashTool.SeedKey](src/DiagnosticFlashTool.SeedKey/) | 可复用的供应商 Seed&Key DLL 配置、Worker 客户端和进程通信协议 | 无 |
 | [DiagnosticFlashTool.Infrastructure](src/DiagnosticFlashTool.Infrastructure/) | JSON 仓储、Mock 和 ZLG CAN 设备、外部 Seed&Key DLL 算法适配 | Core、SeedKey |
 | [DiagnosticFlashTool.Application](src/DiagnosticFlashTool.Application/) | 可复用的设备连接与刷写会话编排 | Core、Infrastructure、SeedKey |
-| [DiagnosticFlashTool.App](src/DiagnosticFlashTool.App/) | 通用主程序与刷写项目独立版共用的 WPF 界面和 MVVM 状态 | Application、Core、Infrastructure |
+| [DiagnosticFlashTool.UI](src/DiagnosticFlashTool.UI/) | 可供 WPF 程序复用的 Fluent 主题、语义样式、控件与行为 | 无 |
+| [DiagnosticFlashTool.App](src/DiagnosticFlashTool.App/) | 通用主程序与刷写项目独立版共用的应用界面、Shell 和 MVVM 状态 | Application、Core、Infrastructure、UI |
 | [DiagnosticFlashTool.SeedKeyWorker](src/DiagnosticFlashTool.SeedKeyWorker/) | 在独立 x86 或 x64 进程中调用供应商 Seed&Key DLL | SeedKey |
 
 功能范围与两种发布入口见 [README.md](README.md)。
@@ -43,13 +44,13 @@ dotnet run --project src/DiagnosticFlashTool.App
 - ViewModel 继承 `ObservableObject`，用 `SetProperty<T>(ref field, value)` 发送通知，使用 `ObservableCollection<T>` 并用 `[]` 初始化。通用 App 沿用 `MainViewModel` 构造函数中的手动装配方式，不引入 DI 容器。
 - 同步命令用 `RelayCommand`，异步命令用防重入的 `AsyncRelayCommand`（`Func<CancellationToken, Task>`）。长操作传递取消令牌，保持 UI 线程可响应。托盘回调经 `Dispatcher.Invoke` 切回 UI 线程（见通用 App 的 `MainWindow`）。
 - 通用 App 的新页面接入 Shell 导航（`ShellPage` 和 `MainViewModel.SelectedShellPage`），事件处理沿用 `Views/*.xaml.cs`。新增 UI 文案用中文，WPF 类型沿用通用 App 的全局别名。[GlobalUsings.cs](src/DiagnosticFlashTool.App/GlobalUsings.cs)
-- 使用 .NET 10 WPF 官方 Fluent 主题和 `Styles/` 语义资源。通用 App 在 `App.xaml` 合并 `Styles/AppStyles.xaml`，图标使用 `FluentIcon`（Segoe Fluent Icons，回退到 Segoe MDL2 Assets）。禁止重新引入 MaterialDesign 控件主题或图标依赖。
+- 使用 .NET 10 WPF 官方 Fluent 主题和 `DiagnosticFlashTool.UI` 的语义资源。通用 App 在 `App.xaml` 合并 `Styles/AppStyles.xaml`，再由该入口合并 `DiagnosticFlashTool.UI/Styles/ComponentStyles.xaml` 与应用专属 Shell、状态和日志样式。图标控件 `FluentIcon` 位于 UI 项目，使用 Segoe Fluent Icons 并回退到 Segoe MDL2 Assets。禁止重新引入 MaterialDesign 控件主题或图标依赖。
 
 ### 界面修改流程
 
 - 新建或修改任何可见 UI 前，必须完整阅读界面设计规范，核对相关页面和 `Styles/` 资源后选定模板。编辑前在工作进度中说明页面类型、参考页面、复用资源、关键交互与状态，以及确有必要的偏离。局部修复可精简说明，仍需核对相邻布局和样式。[界面设计规范](docs/界面设计规范.md)
 - 新页面从标准骨架和最接近的现有页面开始，复用样式、控件和模板。禁止复制样式定义、硬编码颜色或为单页重复创建已有控件模板。颜色、尺寸、间距和控件状态以当前 XAML 资源字典为准。发现文档与实现不一致时，同步修正文档或记录有意偏离。
-- 同一新视觉或布局模式用于两处及以上时，提取到相应的 `Styles/` 分类或 `Views/Controls/`。页面专属布局按实际使用范围放置。长表格和长列表默认用 `ScrollViewer.VerticalScrollBarVisibility="Hidden"` 保留滚轮、触控板和键盘滚动，需要显式滚动提示或滑块定位时按规范说明并验证。
+- 同一新视觉或布局模式用于两处及以上时，按依赖选用共享资源目录。通用 WPF 样式和控件位于 `DiagnosticFlashTool.UI/Styles/` 与 `DiagnosticFlashTool.UI/Controls/`，应用业务样式和控件位于 `DiagnosticFlashTool.App/Styles/` 与 `DiagnosticFlashTool.App/Views/Controls/`。长表格和长列表默认用 `ScrollViewer.VerticalScrollBarVisibility="Hidden"` 保留滚轮、触控板和键盘滚动，需要显式滚动提示或滑块定位时按规范说明并验证。
 
 ## 测试与验证
 

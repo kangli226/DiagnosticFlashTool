@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import io, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UI = os.path.join(ROOT, "src/DiagnosticFlashTool.UI")
 APP = os.path.join(ROOT, "src/DiagnosticFlashTool.App")
 fails = []
 def read(p): return io.open(p, encoding="utf-8").read()
@@ -14,7 +15,7 @@ def rep(s, old, new, n=1, tag=""):
     return s.replace(o, nw)
 
 # ---------- 全局表格样式：执行行 ----------
-p = os.path.join(APP, "Styles/Controls/DataGridStyles.xaml")
+p = os.path.join(UI, "Styles/Controls/DataGridStyles.xaml")
 s = read(p)
 s = rep(s, """    <Style x:Key="DataGrid.StatusText" TargetType="TextBlock">""",
 """    <!-- 执行行：当前刷写节点用 3px 左轨 + 浅蓝底高亮，文字保持可读，

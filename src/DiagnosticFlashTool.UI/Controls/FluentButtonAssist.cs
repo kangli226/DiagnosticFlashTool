@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace DiagnosticFlashTool.App.Views.Controls;
+namespace DiagnosticFlashTool.UI.Controls;
 
 /// <summary>为 Fluent 按钮提供业务状态对应的局部画刷。</summary>
 /// <remarks>
