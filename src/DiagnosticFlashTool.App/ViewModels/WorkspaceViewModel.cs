@@ -53,6 +53,8 @@ public sealed class WorkspaceViewModel : ObservableObject
     internal event Action? ProjectSelectionCommitted;
     internal event Action? ConfigurationReplacing;
     internal event Action? ConfigurationChanged;
+    internal event Action? ProjectAlgorithmsChanged;
+    internal void NotifyProjectAlgorithmsChanged() => ProjectAlgorithmsChanged?.Invoke();
     internal event Action<BootConfigReadResult>? SelectedFlowLoaded;
     // 预览共享加载结果。草稿项目仍由 IsProjectFlowDraft 阻止启动刷写。
     internal event Action<BootConfig?, string>? SavedFlowChanged;
@@ -60,7 +62,8 @@ public sealed class WorkspaceViewModel : ObservableObject
 
     internal void RegisterEditor(IWorkspaceEditor editor) => _editors.Add(editor);
 
-    internal bool TryLeave(string action, Func<bool>? commit = null, bool changesProject = false)
+    internal bool TryLeave(string action, Func<bool>? commit = null, bool changesProject = false,
+        IWorkspaceEditor? keepEditor = null)
     {
         if (_preparingToLeave || _disposed)
         {
@@ -73,7 +76,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             List<Action> discards = [];
             foreach (var editor in _editors)
             {
-                if (!editor.HasPendingChanges)
+                if (ReferenceEquals(editor, keepEditor) || !editor.HasPendingChanges)
                 {
                     continue;
                 }
@@ -343,8 +346,9 @@ public sealed class WorkspaceViewModel : ObservableObject
         get => _selectedBaudRate;
         set
         {
-            if (SetProperty(ref _selectedBaudRate, value))
+            if (!string.IsNullOrWhiteSpace(value) && SetProperty(ref _selectedBaudRate, value))
             {
+                OnPropertyChanged(nameof(SettingsBaudRates));
                 SaveAppSettings();
             }
         }
@@ -358,6 +362,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             var normalized = BaudRateModes.Contains(value) ? value : AutoBaudRateModeText;
             if (SetProperty(ref _selectedBaudRateMode, normalized))
             {
+                OnPropertyChanged(nameof(IsFixedBaudRate));
                 if (normalized == ProjectBaudRateModeText && ActiveFlashConfiguration is not null)
                 {
                     SelectedBaudRate = ActiveFlashConfiguration.BaudRate;
@@ -367,6 +372,12 @@ public sealed class WorkspaceViewModel : ObservableObject
             }
         }
     }
+
+    public bool IsFixedBaudRate => SelectedBaudRateMode == FixedBaudRateModeText;
+
+    // 保留旧配置或项目带入的非预置值，不向自动搜索的候选列表追加本机选项。
+    public IEnumerable<string> SettingsBaudRates => BaudRates.Contains(SelectedBaudRate)
+        ? BaudRates : BaudRates.Append(SelectedBaudRate);
 
     public bool IsCanFdRequested => CanProtocolExtensions.Parse(ActiveFlashConfiguration?.CanProtocol) == CanProtocol.CanFd;
 
@@ -764,6 +775,7 @@ public sealed class WorkspaceViewModel : ObservableObject
     public bool IsProjectWorkspace => Navigation.IsProjectWorkspace;
     public bool IsUdsWorkspace => !IsProjectWorkspace;
     public bool CanConfigureProjects => !IsFlashProjectsBuild;
+    public string GeneralSettingsTitle => CanConfigureProjects ? "常规与权限" : "常规";
     public bool IsSystemAdministrator => CanConfigureProjects && SelectedUserRole == AdministratorRoleText;
     public bool CanChangeWorkspace => !IsBusy && !IsFlashRunning && !IsClosing;
     public bool CanEditCanAdapter => CanChangeWorkspace && (CanConfigureProjects || !IsConnected);
@@ -785,10 +797,6 @@ public sealed class WorkspaceViewModel : ObservableObject
     public string FlashCommunicationSummaryText => ActiveFlashConfiguration is not { } configuration
         ? "请先选择项目"
         : $"物理请求 {configuration.PhysicalRequestId} / 功能请求 {configuration.FunctionalRequestId} / 响应 {configuration.ResponseAddressId} / {configuration.CanProtocol} / {configuration.BaudRate}";
-
-    public string RoleDescription => IsSystemAdministrator
-        ? "可使用各项目的固件刷写并查看刷写流程，也可在「工具与设置」中管理项目和流程配置。"
-        : "可使用各项目的固件刷写、查看刷写流程，并访问操作日志和系统设置。";
 
     public string SelectedUserRole
     {
@@ -813,7 +821,6 @@ public sealed class WorkspaceViewModel : ObservableObject
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsSystemAdministrator));
             OnPropertyChanged(nameof(CanManageProjects));
-            OnPropertyChanged(nameof(RoleDescription));
             ConfigurationReplacing?.Invoke();
             RaiseCommandStates();
             SaveAppSettings();
@@ -952,6 +959,13 @@ public sealed class WorkspaceViewModel : ObservableObject
         ApplyConfiguration(configuration, FindProjectAfterReload(configuration));
     }
 
+    internal async Task RefreshAsync(CancellationToken cancellationToken)
+    {
+        var configuration = await Task.Run(() => LoadConfiguration(Paths, cancellationToken), cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        ApplyConfiguration(configuration, FindProjectAfterReload(configuration));
+    }
+
     private ConfigurationSnapshot LoadConfiguration(AppConfigurationPaths paths, CancellationToken cancellationToken,
         bool requireProjectFile = false, bool requireBootDirectory = false)
     {
@@ -990,13 +1004,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             }
         }
 
-        List<AlgorithmConfigRow> algorithms =
-        [
-            new("内置安全算法", Aes128SeedKeyAlgorithm.AlgorithmName, "DiagnosticFlashTool.Core", "可用")
-        ];
-        AddAlgorithmScripts(algorithms, "安全算法脚本", Path.Combine(paths.ScriptDirectory, "Security"));
-        AddAlgorithmScripts(algorithms, "CRC 算法脚本", Path.Combine(paths.ScriptDirectory, "CRC"));
-        cancellationToken.ThrowIfCancellationRequested();
+        var algorithms = ReadAlgorithms(paths.ScriptDirectory, cancellationToken);
         return new ConfigurationSnapshot(projects, bootFiles, algorithms, projectBootConfigs);
     }
 
@@ -1024,12 +1032,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             BootConfigFiles.Add(file);
         }
 
-        AlgorithmRows.Clear();
-        foreach (var row in configuration.Algorithms)
-        {
-            AlgorithmRows.Add(row);
-        }
-        OnPropertyChanged(nameof(AlgorithmCatalogText));
+        ApplyAlgorithms(configuration.Algorithms);
 
         var bootFile = selectedProject?.BootConfigFile?.Trim() ?? string.Empty;
         CommitNavigation(Navigation with { Project = selectedProject },
@@ -1146,6 +1149,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             {
                 ApplyConfigurationPaths(paths);
                 ApplyConfiguration(configuration, selectedProject);
+                SettingsSaveKind = DiagnosticStatusKind.Success;
                 SetStatus($"已更改{label}", DiagnosticStatusKind.Success);
             }
             return true;
@@ -1329,6 +1333,13 @@ public sealed class WorkspaceViewModel : ObservableObject
         FlowConfigDirectory = CanConfigureProjects ? paths.BootConfigDirectoryOverride : null
     };
 
+    private DiagnosticStatusKind _settingsSaveKind;
+    public DiagnosticStatusKind SettingsSaveKind
+    {
+        get => _settingsSaveKind;
+        private set => SetProperty(ref _settingsSaveKind, value);
+    }
+
     private void SaveAppSettings()
     {
         if (_isLoadingConfiguration)
@@ -1339,10 +1350,12 @@ public sealed class WorkspaceViewModel : ObservableObject
         try
         {
             _settingsRepository.Save(CaptureAppSettings(Paths));
+            SettingsSaveKind = DiagnosticStatusKind.Success;
         }
         catch (Exception ex) when (IsConfigurationException(ex))
         {
-            // 设置保存失败不能中断设备操作。
+            // 保存失败只在设置页提示，不能中断设备操作或覆盖正在显示的刷写状态。
+            SettingsSaveKind = DiagnosticStatusKind.Error;
         }
     }
 
@@ -1352,10 +1365,11 @@ public sealed class WorkspaceViewModel : ObservableObject
         try
         {
             await Task.Run(() => new JsonAppSettingsRepository(paths).Save(settings), cancellationToken);
+            SettingsSaveKind = DiagnosticStatusKind.Success;
         }
         catch (Exception ex) when (IsConfigurationException(ex))
         {
-            // 沿用本机设置的尽力保存语义。
+            SettingsSaveKind = DiagnosticStatusKind.Error;
         }
     }
 
@@ -1399,16 +1413,57 @@ public sealed class WorkspaceViewModel : ObservableObject
         return bootConfigs;
     }
 
-    private static void AddAlgorithmScripts(List<AlgorithmConfigRow> rows, string category, string directory)
+    internal async Task RescanAlgorithmsAsync(CancellationToken cancellationToken)
     {
-        if (!Directory.Exists(directory))
+        // 只刷新目录和流程中的算法选项，避免重新载入项目并丢弃当前编辑内容。
+        var root = ScriptRootText;
+        var algorithms = await Task.Run(() =>
         {
-            return;
-        }
+            if (!Directory.Exists(root))
+            {
+                throw new DirectoryNotFoundException(root);
+            }
+            return ReadAlgorithms(root, cancellationToken);
+        }, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        ApplyAlgorithms(algorithms);
+        ConfigurationChanged?.Invoke();
+    }
 
-        foreach (var file in Directory.EnumerateFiles(directory, "*.lua").OrderBy(Path.GetFileName))
+    private void ApplyAlgorithms(IReadOnlyList<AlgorithmConfigRow> algorithms)
+    {
+        AlgorithmRows.Clear();
+        foreach (var row in algorithms)
         {
-            rows.Add(new AlgorithmConfigRow(category, Path.GetFileNameWithoutExtension(file), file, "已发现"));
+            AlgorithmRows.Add(row);
+        }
+        OnPropertyChanged(nameof(AlgorithmCatalogText));
+    }
+
+    private static List<AlgorithmConfigRow> ReadAlgorithms(string root, CancellationToken cancellationToken)
+    {
+        List<AlgorithmConfigRow> rows =
+        [
+            new(AlgorithmConfigRow.Security, Aes128SeedKeyAlgorithm.AlgorithmName, "DiagnosticFlashTool.Core")
+        ];
+        AddScripts(AlgorithmConfigRow.Security, "Security");
+        AddScripts(AlgorithmConfigRow.Crc, "CRC");
+        return rows;
+
+        void AddScripts(string group, string subdirectory)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var directory = Path.Combine(root, subdirectory);
+            if (!Directory.Exists(directory))
+            {
+                return;
+            }
+
+            foreach (var file in Directory.EnumerateFiles(directory, "*.lua").OrderBy(Path.GetFileName))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                rows.Add(new(group, Path.GetFileNameWithoutExtension(file), file, Path.GetRelativePath(root, file)));
+            }
         }
     }
 

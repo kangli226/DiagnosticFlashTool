@@ -19,7 +19,7 @@
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
     <Window.Resources>
-        <DataTemplate x:Key="ShellNavigationPageTemplate">
+        <DataTemplate DataType="{x:Type vm:ShellNavigationItemViewModel}">
             <RadioButton Content="{Binding Title}"
                          Tag="{Binding Icon}"
                          IsEnabled="{Binding CanNavigate}"
@@ -153,22 +153,9 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <Expander IsExpanded="True"
-                              AutomationProperties.Name="工具与设置"
-                              Style="{StaticResource ShellNavigationExpanderStyle}">
-                        <Expander.Header>
-                            <Grid Margin="0,0,8,0">
-                                <TextBlock Text="工具与设置" Style="{StaticResource ShellNavGroupTextStyle}" />
-                                <Border Style="{StaticResource ShellNavCountBadgeStyle}">
-                                    <TextBlock Text="{Binding VisibleToolCount}"
-                                               Style="{StaticResource ShellNavCountTextStyle}" />
-                                </Border>
-                            </Grid>
-                        </Expander.Header>
-                        <ItemsControl Focusable="False"
-                                      ItemsSource="{Binding UdsNavigationItems}"
-                                      ItemTemplate="{StaticResource ShellNavigationPageTemplate}" />
-                    </Expander>
+                    <ItemsControl Focusable="False"
+                                  ItemsSource="{Binding ToolNavigationGroups}"
+                                  ItemTemplate="{StaticResource ShellToolNavigationGroupTemplate}" />
 
                     <StackPanel Grid.Row="1">
                         <Border Style="{StaticResource ShellNavDividerStyle}" />
@@ -232,9 +219,7 @@
                                                 </Button>
                                             </Grid>
                                             <Border Style="{StaticResource ShellProjectChildrenStyle}">
-                                                <ItemsControl Focusable="False"
-                                                              ItemsSource="{Binding Pages}"
-                                                              ItemTemplate="{StaticResource ShellNavigationPageTemplate}" />
+                                                <ItemsControl Focusable="False" ItemsSource="{Binding Pages}" />
                                             </Border>
                                         </StackPanel>
                                         <DataTemplate.Triggers>
@@ -246,7 +231,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <TextBlock DataContext="{Binding Workspace}" Style="{StaticResource ShellProjectEmptyTextStyle}" />
+                            <TextBlock Style="{StaticResource ShellProjectEmptyTextStyle}" />
                         </Grid>
                     </ScrollViewer>
                 </Grid>

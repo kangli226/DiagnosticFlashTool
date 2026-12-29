@@ -91,8 +91,10 @@ public sealed class ProjectConfigViewModel : ObservableObject, IWorkspaceEditor
             Log.AppendLog(editorValidation);
             return false;
         }
-        // DLL 配置由项目 JSON 维护，保存表单时沿用当前项目的配置。
+        // 项目表单只负责通信和文件配置，算法由独立页面维护。
         project.SeedKeyDll = _editingProject?.SeedKeyDll;
+        project.AdditionalSeedKeyDlls = _editingProject?.AdditionalSeedKeyDlls;
+        project.CrcAlgorithms = _editingProject?.CrcAlgorithms;
         Workspace.RefreshProjectFileStatus(project);
 
         var projectsToSave = Workspace.Projects.ToList();

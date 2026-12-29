@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=System.Runtime"
                     xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Brushes.xaml" />
@@ -94,6 +95,32 @@
         <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    </Style>
+
+    <!-- 长日志可能超过一屏，按像素滚动才能查看同一条记录的中间部分。 -->
+    <Style x:Key="DataGrid.Log" TargetType="DataGrid" BasedOn="{StaticResource DataGrid.Base}">
+        <Style.Resources>
+            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                <Setter Property="Height" Value="Auto" />
+                <Setter Property="Padding" Value="8,5" />
+            </Style>
+        </Style.Resources>
+        <Setter Property="RowHeight" Value="{x:Static system:Double.NaN}" />
+        <Setter Property="MinRowHeight" Value="{StaticResource CardContentRowHeight}" />
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+        <Setter Property="ColumnHeaderHeight" Value="{x:Static system:Double.NaN}" />
+        <!-- 单元格已有底边，滚动时避免在不同像素位置再绘制一次。 -->
+        <Setter Property="GridLinesVisibility" Value="None" />
+    </Style>
+
+    <Style x:Key="DataGrid.LogMessageCellText"
+           TargetType="TextBlock"
+           BasedOn="{StaticResource DataGrid.MonoCellText}">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextTrimming" Value="None" />
+        <Setter Property="Padding" Value="0,7" />
+        <Setter Property="FontSize" Value="{StaticResource FontSize.Assist}" />
+        <Setter Property="LineHeight" Value="{StaticResource LineHeight.Assist}" />
     </Style>
 
     <!-- 行级业务状态：错误行 8% 红底、警告行 8% 琥珀底，颜色之外仍有文字说明。

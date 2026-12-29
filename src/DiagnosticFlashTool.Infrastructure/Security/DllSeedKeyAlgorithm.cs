@@ -1,3 +1,4 @@
+using System.Reflection.PortableExecutable;
 using DiagnosticFlashTool.Core.Algorithms;
 using DiagnosticFlashTool.Core.Configuration;
 using DiagnosticFlashTool.SeedKey;
@@ -51,6 +52,25 @@ public sealed class DllSeedKeyAlgorithm : ISeedKeyAlgorithm
             TimeoutMs = config.TimeoutMs
         };
         return new DllSeedKeyAlgorithm(options.Validate());
+    }
+
+    /// <summary>只读 PE 文件头，检查供应商库的目标平台，不加载 DLL 或执行导出函数。</summary>
+    public string InspectArchitecture()
+    {
+        using var stream = File.OpenRead(_options.DllPath);
+        using var reader = new PEReader(stream);
+        var headers = reader.PEHeaders;
+        if (!headers.IsDll || headers.PEHeader is null || headers.CorHeader?.Flags.HasFlag(CorFlags.ILOnly) == true)
+        {
+            throw new BadImageFormatException("请选择原生 x86 或 x64 DLL。");
+        }
+
+        return headers.CoffHeader.Machine switch
+        {
+            Machine.I386 => "x86",
+            Machine.Amd64 => "x64",
+            _ => throw new BadImageFormatException("仅支持 x86 或 x64 DLL。")
+        };
     }
 
     public async ValueTask<byte[]> ComputeKeyAsync(

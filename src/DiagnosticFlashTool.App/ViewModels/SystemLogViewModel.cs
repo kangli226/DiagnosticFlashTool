@@ -1,6 +1,9 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
+using System.Text;
+using DiagnosticFlashTool.App.Utilities;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
@@ -14,12 +17,19 @@ public sealed class SystemLogViewModel : ObservableObject
     {
         Workspace = workspace;
         InitializeSystemLogCommands();
-        workspace.CommandsChanged += OpenLogFileCommand.RaiseCanExecuteChanged;
+        LogEntries.CollectionChanged += OnLogEntriesChanged;
+        workspace.CommandsChanged += () =>
+        {
+            OpenLogFileCommand.RaiseCanExecuteChanged();
+            ToggleLogPauseCommand.RaiseCanExecuteChanged();
+            ClearLogCommand.RaiseCanExecuteChanged();
+            ExportLogCommand.RaiseCanExecuteChanged();
+        };
         workspace.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName is nameof(Workspace.SelectedProject) or nameof(Workspace.IsProjectWorkspace))
             {
-                ApplyLogFilters();
+                RefreshWorkspaceLogs();
             }
             if (args.PropertyName == nameof(Workspace.ConfigurationError))
             {
@@ -27,12 +37,20 @@ public sealed class SystemLogViewModel : ObservableObject
             }
         };
     }
+
     private const int MaxLogEntries = 1000;
+    private SystemLogEntry[]? _pausedEntries;
+    private DateTime _earliestMatch = DateTime.MaxValue;
+    private int _displayTotal;
     private string _selectedLogLevelFilter = "全部";
     private string _selectedLogTimeRangeFilter = "全部";
     private string _logSearchText = string.Empty;
     private SystemLogEntry? _latestLogEntry;
-    public ObservableCollection<string> LogLevelFilters { get; } = ["全部", "普通", "成功", "运行", "警告", "错误"];
+    public ObservableCollection<LogLevelFilter> LogLevelFilters { get; } =
+    [
+        new(null), new(DiagnosticStatusKind.Neutral), new(DiagnosticStatusKind.Success),
+        new(DiagnosticStatusKind.Running), new(DiagnosticStatusKind.Warning), new(DiagnosticStatusKind.Error)
+    ];
     public ObservableCollection<string> LogTimeRangeFilters { get; } = ["全部", "最近1小时", "今天", "最近24小时", "最近7天"];
     public ObservableCollection<SystemLogEntry> LogEntries { get; } = [];
     public ObservableCollection<SystemLogEntry> FilteredLogEntries { get; } = [];
@@ -73,15 +91,19 @@ public sealed class SystemLogViewModel : ObservableObject
         }
     }
 
-    public string LogFilterSummaryText => $"显示 {FilteredLogEntries.Count} / {WorkspaceLogEntries.Count} 条";
+    public bool IsLogPaused => _pausedEntries is not null;
+    public string LogScopeText => IsLogPaused ? "本次运行记录 · 已暂停" : "本次运行记录";
+    public string LogPauseActionText => IsLogPaused ? "继续" : "暂停";
+    public string LogPauseHintText => IsLogPaused ? "继续显示最新日志" : "暂停显示，后台仍会记录新日志";
+    public string LogFilterSummaryText => $"显示 {FilteredLogEntries.Count} / {_displayTotal} 条";
 
-    public string LogEmptyStateText => WorkspaceLogEntries.Count == 0
-        ? "暂无操作日志"
-        : "没有符合筛选条件的日志";
+    public string LogEmptyStateText => _displayTotal > 0
+        ? "没有符合筛选条件的日志"
+        : IsLogPaused ? "已暂停显示日志" : "暂无操作日志";
 
-    public string LogEmptyStateHintText => WorkspaceLogEntries.Count == 0
-        ? "连接设备、加载配置或执行刷写后，运行记录将显示在这里。"
-        : "调整级别、关键词或时间范围后再试。";
+    public string LogEmptyStateHintText => _displayTotal > 0
+        ? "调整级别、关键词或时间范围后再试。"
+        : IsLogPaused ? "点击“继续”查看最新记录。" : "连接设备、加载配置或执行刷写后，运行记录将显示在这里。";
 
     public SystemLogEntry? LatestLogEntry
     {
@@ -97,9 +119,11 @@ public sealed class SystemLogViewModel : ObservableObject
     private bool LogEntryMatchesWorkspace(SystemLogEntry entry) => !Workspace.IsProjectWorkspace
         || Workspace.SelectedProject is not null
         && string.Equals(entry.ProjectName, Workspace.SelectedProject.ProjectName, StringComparison.OrdinalIgnoreCase);
+
+    public RelayCommand ToggleLogPauseCommand { get; private set; } = null!;
     public RelayCommand ClearLogCommand { get; private set; } = null!;
     public RelayCommand OpenLogFileCommand { get; private set; } = null!;
-    public RelayCommand ExportLogCommand { get; private set; } = null!;
+    public AsyncRelayCommand ExportLogCommand { get; private set; } = null!;
 
     internal void AppendLog(string message)
     {
@@ -115,77 +139,180 @@ public sealed class SystemLogViewModel : ObservableObject
         };
         WorkspaceViewModel.RunOnUi(() =>
         {
-            LogEntries.Add(entry);
-            LatestLogEntry = entry;
-
+            // 按进入界面的顺序编号，筛选和淘汰旧记录时保留原序号。
+            var numbered = entry with { Number = (LogEntries.LastOrDefault()?.Number ?? 0) + 1 };
+            LogEntries.Add(numbered);
             while (LogEntries.Count > MaxLogEntries)
             {
                 LogEntries.RemoveAt(0);
             }
             if (flashTask)
             {
-                ProjectFlashLogEntries.Add(entry);
+                ProjectFlashLogEntries.Add(numbered);
                 if (ProjectFlashLogEntries.Count > MaxLogEntries)
                 {
                     ProjectFlashLogEntries.RemoveAt(0);
                 }
             }
-
-            ApplyLogFilters();
-            RaiseLogSummaryProperties();
         });
         WriteLogLine(entry.Text);
     }
 
-    private void ApplyLogFilters()
+    private void OnLogEntriesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        // 常规写入只追加或淘汰一行，避免手动阅读时表格丢失选择和滚动位置。
+        if (e.Action == NotifyCollectionChangedAction.Add && e.NewStartingIndex == LogEntries.Count - 1
+            && e.NewItems is [SystemLogEntry added])
+        {
+            if (LogEntryMatchesWorkspace(added))
+            {
+                WorkspaceLogEntries.Add(added);
+                UpdateLiveLog(added, adding: true);
+            }
+        }
+        else if (e.Action == NotifyCollectionChangedAction.Remove && e.OldStartingIndex == 0
+                 && e.OldItems is [SystemLogEntry removed])
+        {
+            if (WorkspaceLogEntries.Remove(removed))
+            {
+                UpdateLiveLog(removed, adding: false);
+            }
+        }
+        else
+        {
+            RefreshWorkspaceLogs();
+        }
+    }
+
+    private void UpdateLiveLog(SystemLogEntry entry, bool adding)
+    {
+        RaiseLogSummaryProperties();
+        if (IsLogPaused)
+        {
+            return;
+        }
+
+        var start = GetRangeStart();
+        // 相对时间窗口跨过首条匹配记录时，重新核对全部级别，包含当前隐藏的级别。
+        if (_earliestMatch < start)
+        {
+            ApplyLogFilters();
+            return;
+        }
+
+        _displayTotal = WorkspaceLogEntries.Count;
+        if (entry.Timestamp >= start && LogEntryMatchesSearch(entry))
+        {
+            foreach (var level in LogLevelFilters)
+            {
+                if (level.Kind is null || level.Kind == entry.Kind)
+                {
+                    level.Count += adding ? 1 : -1;
+                }
+            }
+            if (adding && entry.Timestamp < _earliestMatch)
+            {
+                _earliestMatch = entry.Timestamp;
+            }
+            if (LogEntryMatchesLevel(entry))
+            {
+                if (adding)
+                {
+                    FilteredLogEntries.Add(entry);
+                }
+                else
+                {
+                    FilteredLogEntries.Remove(entry);
+                }
+            }
+        }
+        RaiseLogListStateProperties();
+    }
+
+    private void RefreshWorkspaceLogs()
     {
         WorkspaceLogEntries.Clear();
         foreach (var entry in LogEntries.Where(LogEntryMatchesWorkspace))
         {
             WorkspaceLogEntries.Add(entry);
         }
-        LatestLogEntry = WorkspaceLogEntries.LastOrDefault();
+        RaiseLogSummaryProperties();
+        ApplyLogFilters();
+    }
+
+    private void ToggleLogPause()
+    {
+        // 内存日志有滚动上限，暂停时保留独立快照，重新筛选时也不会混入后来写入的记录。
+        _pausedEntries = IsLogPaused ? null : LogEntries.ToArray();
+        OnPropertyChanged(nameof(IsLogPaused));
+        OnPropertyChanged(nameof(LogScopeText));
+        OnPropertyChanged(nameof(LogPauseActionText));
+        OnPropertyChanged(nameof(LogPauseHintText));
+        if (IsLogPaused)
+        {
+            RaiseLogListStateProperties();
+            return;
+        }
+        ApplyLogFilters();
+    }
+
+    private void ApplyLogFilters()
+    {
+        IReadOnlyList<SystemLogEntry> source = _pausedEntries is null
+            ? WorkspaceLogEntries
+            : _pausedEntries.Where(LogEntryMatchesWorkspace).ToArray();
+        _displayTotal = source.Count;
+        var start = GetRangeStart();
+        var matches = source.Where(entry => entry.Timestamp >= start && LogEntryMatchesSearch(entry)).ToArray();
+        _earliestMatch = matches.Length == 0 ? DateTime.MaxValue : matches.Min(entry => entry.Timestamp);
+        foreach (var level in LogLevelFilters)
+        {
+            level.Count = level.Kind is null ? matches.Length : matches.Count(entry => entry.Kind == level.Kind);
+        }
+
         FilteredLogEntries.Clear();
-        foreach (var entry in WorkspaceLogEntries.Where(LogEntryMatchesFilter))
+        foreach (var entry in matches.Where(LogEntryMatchesLevel))
         {
             FilteredLogEntries.Add(entry);
         }
 
-        RaiseLogSummaryProperties();
+        RaiseLogListStateProperties();
     }
 
-    private bool LogEntryMatchesFilter(SystemLogEntry entry)
+    private bool LogEntryMatchesLevel(SystemLogEntry entry) =>
+        SelectedLogLevelFilter == "全部" || entry.LevelText == SelectedLogLevelFilter;
+
+    private bool LogEntryMatchesSearch(SystemLogEntry entry) =>
+        string.IsNullOrWhiteSpace(LogSearchText) || entry.Text.Contains(LogSearchText.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private DateTime GetRangeStart() => SelectedLogTimeRangeFilter switch
     {
-        if (!string.Equals(SelectedLogLevelFilter, "全部", StringComparison.Ordinal)
-            && !string.Equals(entry.LevelText, SelectedLogLevelFilter, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        if (!string.IsNullOrWhiteSpace(LogSearchText)
-            && !entry.Text.Contains(LogSearchText, StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        return SelectedLogTimeRangeFilter switch
-        {
-            "最近1小时" => entry.Timestamp >= DateTime.Now.AddHours(-1),
-            "今天" => entry.Timestamp.Date == DateTime.Today,
-            "最近24小时" => entry.Timestamp >= DateTime.Now.AddDays(-1),
-            "最近7天" => entry.Timestamp >= DateTime.Now.AddDays(-7),
-            _ => true
-        };
-    }
+        "最近1小时" => DateTime.Now.AddHours(-1),
+        "今天" => DateTime.Today,
+        "最近24小时" => DateTime.Now.AddDays(-1),
+        "最近7天" => DateTime.Now.AddDays(-7),
+        _ => DateTime.MinValue
+    };
 
     private void ClearLogs()
     {
-        foreach (var entry in LogEntries.Where(LogEntryMatchesWorkspace).ToList())
+        if (IsLogPaused)
         {
-            LogEntries.Remove(entry);
+            _pausedEntries = [];
+        }
+        if (Workspace.IsProjectWorkspace)
+        {
+            foreach (var entry in WorkspaceLogEntries.ToArray())
+            {
+                LogEntries.Remove(entry);
+            }
+            ApplyLogFilters();
+        }
+        else
+        {
+            LogEntries.Clear();
         }
         ProjectFlashLogEntries.Clear();
-        ApplyLogFilters();
     }
 
     private void OpenLogFile()
@@ -211,7 +338,7 @@ public sealed class SystemLogViewModel : ObservableObject
         }
     }
 
-    private void ExportLog()
+    private async Task ExportLogAsync(CancellationToken cancellationToken)
     {
         var logDirectory = Path.GetDirectoryName(Workspace.ResolveRuntimePath(Workspace.LogFilePath));
         var dialog = new Microsoft.Win32.SaveFileDialog
@@ -226,6 +353,7 @@ public sealed class SystemLogViewModel : ObservableObject
                 : Workspace.Paths.RootDirectory
         };
 
+        var lines = SnapshotExportLines();
         if (dialog.ShowDialog() != true)
         {
             return;
@@ -233,15 +361,17 @@ public sealed class SystemLogViewModel : ObservableObject
 
         try
         {
-            File.WriteAllLines(dialog.FileName, FilteredLogEntries.Select(entry => entry.Text));
+            await LogFileExporter.WriteLinesAsync(dialog.FileName, lines, new UTF8Encoding(false), cancellationToken);
             Workspace.SetStatus("日志已导出", DiagnosticStatusKind.Success);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Workspace.SetStatus("导出日志失败", DiagnosticStatusKind.Error);
+            Workspace.SetStatus("导出日志失败，请检查文件占用和目录写入权限", DiagnosticStatusKind.Error);
             AppendLog($"Export log failed: {ex.Message}");
         }
     }
+
+    internal IEnumerable<string> SnapshotExportLines() => FilteredLogEntries.ToArray().Select(entry => entry.Text);
 
     internal void WriteLogLine(string line)
     {
@@ -333,10 +463,11 @@ public sealed class SystemLogViewModel : ObservableObject
 
     private void RaiseLogSummaryProperties()
     {
+        LatestLogEntry = WorkspaceLogEntries.LastOrDefault();
         OnPropertyChanged(nameof(HasLogEntries));
         OnPropertyChanged(nameof(LatestLogText));
         OnPropertyChanged(nameof(LogEntryCountText));
-        RaiseLogListStateProperties();
+        ClearLogCommand.RaiseCanExecuteChanged();
     }
 
     private void RaiseLogListStateProperties()
@@ -344,13 +475,15 @@ public sealed class SystemLogViewModel : ObservableObject
         OnPropertyChanged(nameof(LogFilterSummaryText));
         OnPropertyChanged(nameof(LogEmptyStateText));
         OnPropertyChanged(nameof(LogEmptyStateHintText));
+        ExportLogCommand.RaiseCanExecuteChanged();
     }
 
     private void InitializeSystemLogCommands()
     {
-        ClearLogCommand = Workspace.CreateCommand(ClearLogs);
+        ToggleLogPauseCommand = Workspace.CreateCommand(ToggleLogPause);
+        ClearLogCommand = Workspace.CreateCommand(ClearLogs, () => HasLogEntries);
         OpenLogFileCommand = Workspace.CreateCommand(OpenLogFile, () => Workspace.LogFileEnabled && (Workspace.IsSystemAdministrator || WorkspaceViewModel.IsFlashProjectsBuild));
-        ExportLogCommand = Workspace.CreateCommand(ExportLog);
+        ExportLogCommand = Workspace.CreateAsyncCommand(ExportLogAsync, () => FilteredLogEntries.Count > 0);
     }
 
     public ObservableCollection<SystemLogEntry> ProjectFlashLogEntries { get; } = [];

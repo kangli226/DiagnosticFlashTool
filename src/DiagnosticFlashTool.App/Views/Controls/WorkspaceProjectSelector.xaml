@@ -4,10 +4,10 @@
              xmlns:controls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
     <Grid IsEnabled="{Binding CanChangeWorkspace}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="WorkspaceFieldLabel" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <TextBlock Text="项目" Margin="0,0,8,0" Style="{StaticResource FieldLabelStyle}" />
+        <TextBlock Text="项目" Style="{StaticResource FieldLabelStyle}" />
         <ComboBox Grid.Column="1" Width="Auto" HorizontalAlignment="Stretch"
                   Height="{Binding SelectorHeight, RelativeSource={RelativeSource AncestorType={x:Type controls:WorkspaceProjectSelector}}, FallbackValue={StaticResource ControlHeight.Input}}"
                   ItemsSource="{Binding Projects}"

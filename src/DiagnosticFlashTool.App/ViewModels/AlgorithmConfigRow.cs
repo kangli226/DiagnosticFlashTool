@@ -1,21 +1,15 @@
 namespace DiagnosticFlashTool.App.ViewModels;
 
-/// <summary>表示算法配置表格中的一项。</summary>
-/// <remarks>
-/// 表格使用类别、来源和状态说明算法来自内置注册表还是脚本目录。
-/// </remarks>
-public sealed class AlgorithmConfigRow
+/// <summary>保存算法目录项。脚本的完整路径用于文件操作，相对路径只用于展示。</summary>
+public sealed record AlgorithmConfigRow(string Group, string Name, string Source, string? RelativePath = null)
 {
-    public AlgorithmConfigRow(string category, string name, string source, string status)
-    {
-        Category = category;
-        Name = name;
-        Source = source;
-        Status = status;
-    }
+    public const string Security = "安全算法";
+    public const string Crc = "CRC 算法";
 
-    public string Category { get; }
-    public string Name { get; }
-    public string Source { get; }
-    public string Status { get; }
+    public bool IsScript => RelativePath is not null;
+    public string Category => IsScript ? $"{Group}脚本" : $"内置{Group}";
+    public string SourceLabel => IsScript ? "Lua" : "内置";
+    public string DisplaySource => RelativePath ?? Source;
+    public string Status => IsScript ? "已发现" : "可用";
+    public DiagnosticStatusKind StatusKind => IsScript ? DiagnosticStatusKind.Running : DiagnosticStatusKind.Success;
 }

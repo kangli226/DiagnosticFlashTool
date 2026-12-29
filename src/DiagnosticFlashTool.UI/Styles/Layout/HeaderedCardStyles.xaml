@@ -7,6 +7,7 @@
         <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Layout/PageStyles.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
+    <GridLength x:Key="CompactFormHeaderInset">4</GridLength>
     <Thickness x:Key="HeaderedCardBodyPadding">17,0,12,10</Thickness>
     <Thickness x:Key="HeaderedCardDividedBodyPadding">17,12,12,12</Thickness>
     <!-- 数据卡片（表格、列表）的正文内边距：表格是整块矩形，四边留白必须等宽，
@@ -20,7 +21,7 @@
         <Setter Property="HeaderPadding" Value="{StaticResource CardHorizontalContentPadding}" />
         <Setter Property="BodyPadding" Value="{StaticResource HeaderedCardBodyPadding}" />
         <Setter Property="Background" Value="{StaticResource PanelBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource HeaderedCardBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
@@ -49,21 +50,24 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Grid Grid.Row="1" Margin="{TemplateBinding HeaderPadding}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <ContentPresenter Grid.Column="0"
-                                                  ContentSource="Header"
-                                                  VerticalAlignment="Center" />
-                                <ContentPresenter Grid.Column="1"
-                                                  Content="{TemplateBinding Actions}"
-                                                  VerticalAlignment="Center" />
-                            </Grid>
+                            <!-- 无分隔线时，第三行留给正文。带分隔线的卡片由正文内边距提供间隔。 -->
+                            <Border x:Name="HeaderBar" Grid.RowSpan="2"
+                                    Background="{StaticResource CardHeaderBackgroundBrush}"
+                                    CornerRadius="{StaticResource CornerRadius.CardHeader}"
+                                    Padding="{TemplateBinding HeaderPadding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
+                                    <ContentPresenter Grid.Column="1" Content="{TemplateBinding Actions}"
+                                                      VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
 
                             <Border x:Name="HeaderDivider" Grid.Row="3" Height="1"
-                                    Background="{StaticResource DividerBrush}" Visibility="Collapsed" />
+                                    Background="{StaticResource HeaderedCardBorderBrush}" Visibility="Collapsed" />
 
                             <ContentPresenter Grid.Row="4"
                                               Margin="{TemplateBinding BodyPadding}"
@@ -73,6 +77,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="ShowHeaderDivider" Value="True">
+                            <Setter TargetName="HeaderBar" Property="Grid.RowSpan" Value="3" />
                             <Setter TargetName="HeaderDivider" Property="Visibility" Value="Visible" />
                         </Trigger>
                     </ControlTemplate.Triggers>

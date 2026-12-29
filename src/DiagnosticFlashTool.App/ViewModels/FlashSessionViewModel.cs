@@ -38,6 +38,7 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         _session.FrameSent += OnFrameSent;
         InitializeProjectFlashCommands();
         workspace.SavedFlowChanged += UpdateProjectFlowPreview;
+        workspace.ProjectAlgorithmsChanged += () => UpdateProjectFlashConfiguration(_savedFlow);
         workspace.ProjectSelectionCommitted += LoadFirmwarePaths;
         workspace.PropertyChanged += OnWorkspaceChanged;
         workspace.CommandsChanged += RaiseCommandStates;
@@ -783,7 +784,7 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
                     "BOOT 流程文件已更新，请重新加载项目并核对刷写流程。");
             }
 
-            var flowIssues = _validator.ValidateAppFlow(bootConfig, project, out var seedKeyAlgorithms);
+            var flowIssues = _validator.ValidateAppFlow(bootConfig, project, out var algorithms);
             var errors = flowIssues.Where(issue => issue.Kind == FlashFlowIssueKind.Error).ToArray();
             if (errors.Length > 0)
             {
@@ -848,7 +849,8 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
                         })
                     },
                     options,
-                    seedKeyAlgorithms,
+                    algorithms.Security,
+                    algorithms.Crc,
                     notifications,
                     cancellationToken);
             }
@@ -1009,13 +1011,14 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         UseBitRateSwitch = Workspace.UseBitRateSwitch
     };
 
-    private async Task ProbeCanDeviceCoreAsync(CancellationToken cancellationToken)
+    internal async Task ProbeCanDeviceCoreAsync(CancellationToken cancellationToken)
     {
         var info = await _session.ProbeAsync(Workspace.SelectedDeviceType, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         if (info is null)
         {
             Workspace.DetectedCanDeviceInfo = null;
-            throw new InvalidOperationException("未检测到可用的 CAN 设备，请检查硬件连接和驱动。 ");
+            throw new InvalidOperationException("未检测到可用的 CAN 设备，请检查硬件连接和驱动。");
         }
 
         Workspace.ApplyDetectedDeviceInfo(info);

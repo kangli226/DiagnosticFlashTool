@@ -4,48 +4,90 @@
              xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls"
              x:Name="Root"
              Focusable="False">
-    <Grid Margin="8,0,0,0">
+    <UserControl.Resources>
+        <!-- 容器绘制连续的外框，内部按钮只在交互时显示自己的边界。 -->
+        <Style x:Key="PathSegment" TargetType="Button" BasedOn="{StaticResource Button.Normal}"
+               Resources="{StaticResource Fluent.InnerRadiusResources}">
+            <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.PathSegmentStateResources}" />
+            <Setter Property="Foreground" Value="{StaticResource PathActionTextBrush}" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Height" Value="Auto" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontSize" Value="{StaticResource FontSize.Assist}" />
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource FocusRingBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PathGlyph" TargetType="controls:FluentIcon" BasedOn="{StaticResource Button.Glyph.Current}">
+            <Setter Property="Width" Value="14" />
+            <Setter Property="Height" Value="Auto" />
+            <Setter Property="FontSize" Value="{StaticResource FontSize.Assist}" />
+        </Style>
+    </UserControl.Resources>
+    <Grid Height="{StaticResource CardContentRowHeight}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <Button Grid.Column="0"
-                Command="{Binding PrimaryCommand, ElementName=Root}"
-                MinWidth="52"
-                Padding="8,0"
-                Style="{StaticResource Button.Normal}"
-                Margin="0"
-                AutomationProperties.Name="{Binding PrimaryLabel, ElementName=Root}"
-                ToolTip="{Binding PrimaryLabel, ElementName=Root}">
-            <StackPanel Style="{StaticResource Button.InlineContent}">
-                <controls:FluentIcon Kind="FolderOpenOutline"
-                                     Style="{StaticResource Button.Glyph.Current}" />
-                <TextBlock Text="{Binding PrimaryLabel, ElementName=Root}"
-                           Style="{StaticResource Button.IconLabel}" />
-            </StackPanel>
-        </Button>
+        <Border x:Name="PathFrame" Margin="0,0,12,0"
+                Style="{Binding PathBorderStyle, ElementName=Root}"
+                ToolTip="{Binding FullPath, ElementName=Root}"
+                Tag="{Binding Tag, ElementName=Root}">
+            <TextBlock Text="{Binding DisplayText, ElementName=Root}"
+                       Style="{Binding PathTextStyle, ElementName=Root}" />
+        </Border>
 
-        <Button x:Name="ChangeMenuButton"
-                Grid.Column="1"
-                Click="OnChangeMenuButtonClick"
-                Tag="{Binding ElementName=Root}"
-                Width="22"
-                Height="{StaticResource ControlHeight.Button}"
-                Padding="0"
-                Margin="2,0,0,0"
-                Style="{StaticResource Button.Inline}"
-                AutomationProperties.Name="{Binding ChangeLabel, ElementName=Root}"
-                ToolTip="{Binding ChangeLabel, ElementName=Root}">
-            <controls:FluentIcon Kind="ChevronDown"
-                                 Style="{StaticResource Button.Glyph.Current}" />
-            <Button.ContextMenu>
-                <ContextMenu Placement="Bottom"
-                             DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
-                    <MenuItem Header="{Binding ChangeLabel}"
-                              Command="{Binding ChangeCommand}" />
-                </ContextMenu>
-            </Button.ContextMenu>
-        </Button>
+        <Border x:Name="ActionFrame" Grid.Column="1" Tag="{Binding ElementName=Root}"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource PathActionBorderBrush}" BorderThickness="1"
+                CornerRadius="{StaticResource CornerRadius.ToolbarControl}">
+            <StackPanel Orientation="Horizontal">
+                <Button Command="{Binding PrimaryCommand, ElementName=Root}"
+                        Padding="11,0" Style="{StaticResource PathSegment}"
+                        AutomationProperties.Name="{Binding PrimaryLabel, ElementName=Root}"
+                        ToolTip="{Binding PrimaryLabel, ElementName=Root}">
+                    <StackPanel Style="{StaticResource Button.InlineContent}">
+                        <controls:FluentIcon Kind="FolderOutline" Style="{StaticResource PathGlyph}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding PrimaryLabel, ElementName=Root}"
+                                   Style="{StaticResource Button.IconLabel}" FontWeight="Normal" />
+                    </StackPanel>
+                </Button>
+                <Border Width="1" Background="{StaticResource PathActionBorderBrush}" />
+                <Button x:Name="ChangeMenuButton" Width="26"
+                        Click="OnChangeMenuButtonClick"
+                        ContextMenuService.PlacementTarget="{Binding ElementName=ActionFrame}"
+                        Style="{StaticResource PathSegment}"
+                        AutomationProperties.Name="{Binding ChangeLabel, ElementName=Root}"
+                        ToolTip="{Binding ChangeLabel, ElementName=Root}">
+                    <controls:FluentIcon Kind="ChevronDown" Style="{StaticResource PathGlyph}"
+                                         FontSize="10" FontWeight="SemiBold" />
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="ChangeMenu" Placement="Custom"
+                                     Background="{StaticResource PanelBrush}"
+                                     BorderBrush="{StaticResource PathActionBorderBrush}"
+                                     MinWidth="{Binding PlacementTarget.ActualWidth, RelativeSource={RelativeSource Self}}"
+                                     DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+                            <MenuItem Header="{Binding ChangeLabel}" Padding="8,0"
+                                      Foreground="{StaticResource PathActionTextBrush}"
+                                      Command="{Binding ChangeCommand}">
+                                <!-- 默认 TextBlock 样式指定了正文色，菜单标题需显式跟随菜单项。 -->
+                                <MenuItem.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}"
+                                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+                                    </DataTemplate>
+                                </MenuItem.HeaderTemplate>
+                            </MenuItem>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>

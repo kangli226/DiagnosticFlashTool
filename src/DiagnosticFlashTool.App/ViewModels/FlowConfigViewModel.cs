@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json;
-using DiagnosticFlashTool.Core.Algorithms;
 using DiagnosticFlashTool.Core.Configuration;
 using DiagnosticFlashTool.Core.Flashing;
 using DiagnosticFlashTool.Core.Util;
@@ -37,7 +36,14 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         workspace.ConfigurationReplacing += CloseDialogs;
         workspace.CommandsChanged += RaiseCommandStates;
         workspace.BootConfigFiles.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasBootConfigTemplates));
-        workspace.ConfigurationChanged += RefreshFlowAlgorithmOptions;
+        workspace.ProjectAlgorithmsChanged += () =>
+        {
+            RefreshFlowAlgorithmOptions();
+            if (_loadedFlowConfig is not null)
+            {
+                ValidateFlowConfig();
+            }
+        };
     }
 
     internal void CloseDialogs()
@@ -855,38 +861,31 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
 
     private void RefreshFlowAlgorithmOptions()
     {
-        var securityAlgorithms = Workspace.AlgorithmRows
-            .Where(row => row.Category.Contains("安全算法", StringComparison.Ordinal))
-            .Select(row => row.Name)
-            .Append(Aes128SeedKeyAlgorithm.AlgorithmName)
-            .Append(Workspace.SelectedProject?.SeedKeyDll?.AlgorithmName?.Trim() ?? string.Empty)
-            .Concat(FlowRows
-                .Where(row => row.IsSecurityAlgorithmStep)
-                .Select(row => row.SecurityAlgorithm))
-            .Where(name => !string.IsNullOrWhiteSpace(name))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
-            .Prepend(string.Empty)
-            .ToList();
+        var entries = ProjectAlgorithm.List(Workspace.SelectedProject).ToList();
+        Update(FlowSecurityAlgorithmOptions, false, FlowRows.Where(row => row.IsSecurityAlgorithmStep)
+            .Select(row => row.SecurityAlgorithm));
+        Update(FlowCrcAlgorithmOptions, true, FlowRows.Where(row => row.IsDownloadStep).Select(row => row.CrcAlgorithm));
 
-        FlowSecurityAlgorithmOptions.Clear();
-        foreach (var algorithm in securityAlgorithms)
+        void Update(ObservableCollection<string> options, bool crc, IEnumerable<string> selected)
         {
-            FlowSecurityAlgorithmOptions.Add(algorithm);
-        }
-
-        var crcAlgorithms = new[] { string.Empty, "CRC16_DNP", "CRC32" }
-            .Concat(FlowRows.Where(row => row.IsDownloadStep).Select(row => row.CrcAlgorithm))
-            .Where(name => !string.IsNullOrWhiteSpace(name))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
-            .Prepend(string.Empty)
-            .ToList();
-
-        FlowCrcAlgorithmOptions.Clear();
-        foreach (var algorithm in crcAlgorithms)
-        {
-            FlowCrcAlgorithmOptions.Add(algorithm);
+            // 保留节点原始拼写和待修复名称。清空集合会让 WPF 双向绑定把已有选择写回为空。
+            var names = selected.Where(name => !string.IsNullOrWhiteSpace(name)).Distinct().ToList();
+            var known = names.ToHashSet(ProjectAlgorithm.Names);
+            names.AddRange(entries.Where(item => item.IsCrc == crc && item.Name.Length > 0 && known.Add(item.Name))
+                .Select(item => item.Name));
+            names.Sort(ProjectAlgorithm.Names);
+            names.Insert(0, string.Empty);
+            foreach (var removed in options.Except(names).ToArray())
+            {
+                options.Remove(removed);
+            }
+            for (var index = 0; index < names.Count; index++)
+            {
+                if (!options.Contains(names[index]))
+                {
+                    options.Insert(index, names[index]);
+                }
+            }
         }
     }
 

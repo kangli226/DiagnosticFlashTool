@@ -14,7 +14,7 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:ProjectFlashFirmware}">
                         <StackPanel>
-                            <HeaderedContentControl Header="{Binding Label}" Style="{StaticResource FormFieldRowStyle}">
+                            <HeaderedContentControl Header="{Binding Label}" Style="{StaticResource ReadOnlyFormFieldRowStyle}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />

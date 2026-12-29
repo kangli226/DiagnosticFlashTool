@@ -12,6 +12,7 @@
     <RootNamespace>DiagnosticFlashTool.UiPreview</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="SettingsOriginal.png" />
     <ProjectReference Include="../../src/DiagnosticFlashTool.App/DiagnosticFlashTool.App.csproj" />
   </ItemGroup>
 </Project>

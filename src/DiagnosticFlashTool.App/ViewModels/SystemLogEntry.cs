@@ -6,13 +6,17 @@ namespace DiagnosticFlashTool.App.ViewModels;
 /// </remarks>
 public sealed record SystemLogEntry(DateTime Timestamp, DiagnosticStatusKind Kind, string Message)
 {
+    public long Number { get; init; }
+
     public string? ProjectName { get; init; }
 
     public string DisplayMessage { get; init; } = Message;
 
     public string SourceText => ProjectName is null ? "通用 UDS" : $"项目：{ProjectName}";
 
-    public string LevelText => Kind switch
+    public string LevelText => GetLevelText(Kind);
+
+    internal static string GetLevelText(DiagnosticStatusKind kind) => kind switch
     {
         DiagnosticStatusKind.Success => "成功",
         DiagnosticStatusKind.Running => "运行",

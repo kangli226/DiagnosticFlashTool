@@ -1,23 +1,90 @@
 using System.Diagnostics;
 using System.IO;
+using DiagnosticFlashTool.App.Views;
 using Microsoft.Win32;
 
 namespace DiagnosticFlashTool.App.ViewModels;
+
+public enum SettingsSection { General, CanAdapter, Configuration, Log }
+
+internal enum ConfigurationMaintenance { Restore, Clear }
 
 public sealed class SystemSettingsViewModel : ObservableObject
 {
     public WorkspaceViewModel Workspace { get; }
     private SystemLogViewModel Log => Workspace.Log;
+    private SettingsSection _selectedSection;
+    private string _probeMessage = string.Empty;
+    private DiagnosticStatusKind _probeKind;
+    private string _configurationMessage = string.Empty;
+    private DiagnosticStatusKind _configurationKind;
 
-    internal SystemSettingsViewModel(WorkspaceViewModel workspace)
+    internal SystemSettingsViewModel(WorkspaceViewModel workspace, Func<CancellationToken, Task> probeDevice)
     {
         Workspace = workspace;
+        ProbeDeviceCommand = workspace.CreateAsyncCommand(token => ProbeDeviceAsync(probeDevice, token),
+            () => CanProbeDevice && Workspace.DeviceTypes.Contains(Workspace.SelectedDeviceType));
         InitializeSystemSettingsCommands();
         workspace.CommandsChanged += RaiseCommandStates;
+        workspace.DeviceTypes.CollectionChanged += (_, _) => ProbeDeviceCommand.RaiseCanExecuteChanged();
+        workspace.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(Workspace.SelectedDeviceType) or nameof(Workspace.IsConnected) or "")
+            {
+                ProbeMessage = string.Empty;
+                ProbeKind = DiagnosticStatusKind.Neutral;
+                ProbeDeviceCommand.RaiseCanExecuteChanged();
+            }
+        };
+    }
+
+    public SettingsSection SelectedSection
+    {
+        get => _selectedSection;
+        set => SetProperty(ref _selectedSection, value == SettingsSection.Configuration && !Workspace.CanConfigureProjects
+            ? SettingsSection.General : value);
+    }
+
+    public bool CanProbeDevice => !Workspace.IsConnected && Workspace.CanEditCanAdapter;
+    public AsyncRelayCommand ProbeDeviceCommand { get; }
+    public string ProbeMessage { get => _probeMessage; private set => SetProperty(ref _probeMessage, value); }
+    public DiagnosticStatusKind ProbeKind { get => _probeKind; private set => SetProperty(ref _probeKind, value); }
+    public string ConfigurationMessage { get => _configurationMessage; private set => SetProperty(ref _configurationMessage, value); }
+    public DiagnosticStatusKind ConfigurationKind { get => _configurationKind; private set => SetProperty(ref _configurationKind, value); }
+
+    private async Task ProbeDeviceAsync(Func<CancellationToken, Task> probeDevice, CancellationToken cancellationToken)
+    {
+        Workspace.IsBusy = true;
+        ProbeKind = DiagnosticStatusKind.Running;
+        ProbeMessage = "正在检测设备…";
+        try
+        {
+            await probeDevice(cancellationToken);
+            ProbeKind = DiagnosticStatusKind.Success;
+            ProbeMessage = $"{Workspace.DetectedDeviceText} · {Workspace.CanFdCapabilityText}";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            ProbeKind = DiagnosticStatusKind.Neutral;
+            ProbeMessage = "已取消检测";
+        }
+        catch (Exception ex)
+        {
+            Workspace.DetectedCanDeviceInfo = null;
+            ProbeKind = DiagnosticStatusKind.Error;
+            ProbeMessage = "检测失败，请检查设备连接和驱动";
+            Log.AppendLog($"检测 CAN 设备失败，{ex.Message}");
+        }
+        finally
+        {
+            Workspace.IsBusy = false;
+        }
     }
 
     private void RaiseCommandStates()
     {
+        OnPropertyChanged(nameof(CanProbeDevice));
+        ProbeDeviceCommand.RaiseCanExecuteChanged();
         ChooseApplicationDataDirectoryCommand.RaiseCanExecuteChanged();
         ChooseFlowConfigDirectoryCommand.RaiseCanExecuteChanged();
         ChooseProjectConfigFileCommand.RaiseCanExecuteChanged();
@@ -27,6 +94,9 @@ public sealed class SystemSettingsViewModel : ObservableObject
     }
 
     internal Task CloseAsync() => Task.WhenAll(
+        ProbeDeviceCommand.CancelAndWaitAsync(),
+        ImportBuiltinConfigurationCommand.CancelAndWaitAsync(),
+        ClearRuntimeConfigurationCommand.CancelAndWaitAsync(),
         ChooseApplicationDataDirectoryCommand.CancelAndWaitAsync(),
         ChooseFlowConfigDirectoryCommand.CancelAndWaitAsync(),
         ChooseProjectConfigFileCommand.CancelAndWaitAsync());
@@ -54,7 +124,7 @@ public sealed class SystemSettingsViewModel : ObservableObject
         var path = BrowseFolder("选择应用数据目录", Workspace.ApplicationDataDirectory);
         if (path is not null)
         {
-            await Workspace.ChangeConfigurationPathAsync(WorkspaceViewModel.ConfigurationPathKind.ApplicationDataDirectory, path, cancellationToken);
+            await ChangePathAsync(WorkspaceViewModel.ConfigurationPathKind.ApplicationDataDirectory, path, cancellationToken);
         }
     }
 
@@ -63,7 +133,7 @@ public sealed class SystemSettingsViewModel : ObservableObject
         var path = BrowseFolder("选择流程配置目录", Workspace.FlowConfigDirectory);
         if (path is not null)
         {
-            await Workspace.ChangeConfigurationPathAsync(WorkspaceViewModel.ConfigurationPathKind.BootConfigDirectory, path, cancellationToken);
+            await ChangePathAsync(WorkspaceViewModel.ConfigurationPathKind.BootConfigDirectory, path, cancellationToken);
         }
     }
 
@@ -80,12 +150,27 @@ public sealed class SystemSettingsViewModel : ObservableObject
 
         if (dialog.ShowDialog() == true)
         {
-            await Workspace.ChangeConfigurationPathAsync(WorkspaceViewModel.ConfigurationPathKind.ProjectConfigFile, dialog.FileName, cancellationToken);
+            await ChangePathAsync(WorkspaceViewModel.ConfigurationPathKind.ProjectConfigFile, dialog.FileName, cancellationToken);
         }
     }
 
-    public RelayCommand ImportBuiltinConfigurationCommand { get; private set; } = null!;
-    public RelayCommand ClearRuntimeConfigurationCommand { get; private set; } = null!;
+    private async Task ChangePathAsync(WorkspaceViewModel.ConfigurationPathKind kind, string path, CancellationToken cancellationToken)
+    {
+        ConfigurationMessage = string.Empty;
+        if (await Workspace.ChangeConfigurationPathAsync(kind, path, cancellationToken))
+        {
+            ConfigurationKind = DiagnosticStatusKind.Success;
+            ConfigurationMessage = Workspace.StatusText;
+        }
+        else if (Workspace.ConfigurationError is { } error)
+        {
+            ConfigurationKind = DiagnosticStatusKind.Error;
+            ConfigurationMessage = error;
+        }
+    }
+
+    public AsyncRelayCommand ImportBuiltinConfigurationCommand { get; private set; } = null!;
+    public AsyncRelayCommand ClearRuntimeConfigurationCommand { get; private set; } = null!;
     public RelayCommand OpenApplicationDataDirectoryCommand { get; private set; } = null!;
     public AsyncRelayCommand ChooseApplicationDataDirectoryCommand { get; private set; } = null!;
     public RelayCommand OpenFlowConfigDirectoryCommand { get; private set; } = null!;
@@ -96,62 +181,65 @@ public sealed class SystemSettingsViewModel : ObservableObject
     public RelayCommand ChooseLogFileCommand { get; private set; } = null!;
     public RelayCommand RestoreDefaultLogStorageCommand { get; private set; } = null!;
 
-    private void ImportBuiltinConfiguration()
+    internal Func<ConfigurationMaintenance, bool> ConfirmMaintenance { get; set; } = ConfigurationMaintenanceDialog.Confirm;
+
+    private async Task MaintainConfigurationAsync(ConfigurationMaintenance operation, CancellationToken cancellationToken)
     {
-        if (!Workspace.TryLeave("导入内置配置"))
+        var restore = operation == ConfigurationMaintenance.Restore;
+        var action = restore ? "恢复内置配置" : "清空运行配置";
+        if (!ConfirmMaintenance(operation) || !Workspace.CanManageProjects || !Workspace.TryLeave(action))
         {
             return;
         }
 
+        Workspace.IsBusy = true;
+        ConfigurationKind = DiagnosticStatusKind.Running;
+        ConfigurationMessage = $"正在{action}…";
         try
         {
-            CopyFileIfDifferent(Workspace.Paths.BuiltInProjectConfigPath, Workspace.Paths.ProjectConfigPath);
-            CopyDirectoryIfDifferent(Workspace.Paths.BuiltInBootConfigDirectory, Workspace.Paths.BootConfigDirectory);
-            CopyDirectoryIfDifferent(Workspace.Paths.BuiltInScriptDirectory, Workspace.Paths.ScriptDirectory);
-            Workspace.Refresh();
-            Workspace.SetStatus("内置配置已导入", DiagnosticStatusKind.Success);
+            // 一旦开始写入就完成整批文件操作，避免关闭窗口在文件之间中断维护。
+            await Task.Run(restore ? ImportBuiltinConfiguration : ClearRuntimeConfiguration, cancellationToken);
+            await Workspace.RefreshAsync(cancellationToken);
+            ConfigurationKind = restore ? DiagnosticStatusKind.Success : DiagnosticStatusKind.Warning;
+            ConfigurationMessage = restore ? "已恢复内置配置" : "已清空运行配置";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return;
         }
         catch (Exception ex)
         {
-            Workspace.SetStatus("导入内置配置失败", DiagnosticStatusKind.Error);
-            Log.AppendLog($"Import builtin configuration failed: {ex.Message}");
+            ConfigurationKind = DiagnosticStatusKind.Error;
+            ConfigurationMessage = $"{action}失败，请检查配置文件和目录权限";
+            Log.AppendLog($"{action}失败，{ex.Message}");
         }
+        finally
+        {
+            Workspace.IsBusy = false;
+        }
+        Workspace.SetStatus(ConfigurationMessage, ConfigurationKind);
+    }
+
+    private void ImportBuiltinConfiguration()
+    {
+        CopyFileIfDifferent(Workspace.Paths.BuiltInProjectConfigPath, Workspace.Paths.ProjectConfigPath);
+        CopyDirectoryIfDifferent(Workspace.Paths.BuiltInBootConfigDirectory, Workspace.Paths.BootConfigDirectory);
+        CopyDirectoryIfDifferent(Workspace.Paths.BuiltInScriptDirectory, Workspace.Paths.ScriptDirectory);
     }
 
     private void ClearRuntimeConfiguration()
     {
-        var result = MessageBox.Show(
-            "将清空当前项目配置和流程配置，是否继续？",
-            "清空全部配置",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning);
-        if (result != MessageBoxResult.Yes)
+        if (File.Exists(Workspace.Paths.ProjectConfigPath))
         {
-            return;
+            File.Delete(Workspace.Paths.ProjectConfigPath);
         }
 
-        try
+        if (Directory.Exists(Workspace.Paths.BootConfigDirectory))
         {
-            if (File.Exists(Workspace.Paths.ProjectConfigPath))
+            foreach (var file in Directory.EnumerateFiles(Workspace.Paths.BootConfigDirectory, "*.json"))
             {
-                File.Delete(Workspace.Paths.ProjectConfigPath);
+                File.Delete(file);
             }
-
-            if (Directory.Exists(Workspace.Paths.BootConfigDirectory))
-            {
-                foreach (var file in Directory.EnumerateFiles(Workspace.Paths.BootConfigDirectory, "*.json"))
-                {
-                    File.Delete(file);
-                }
-            }
-
-            Workspace.Refresh();
-            Workspace.SetStatus("运行配置已清空", DiagnosticStatusKind.Warning);
-        }
-        catch (Exception ex)
-        {
-            Workspace.SetStatus("清空运行配置失败", DiagnosticStatusKind.Error);
-            Log.AppendLog($"Clear runtime configuration failed: {ex.Message}");
         }
     }
 
@@ -244,8 +332,10 @@ public sealed class SystemSettingsViewModel : ObservableObject
 
     private void InitializeSystemSettingsCommands()
     {
-        ImportBuiltinConfigurationCommand = Workspace.AdministratorCommand(ImportBuiltinConfiguration);
-        ClearRuntimeConfigurationCommand = Workspace.AdministratorCommand(ClearRuntimeConfiguration);
+        ImportBuiltinConfigurationCommand = Workspace.CreateAsyncCommand(
+            token => MaintainConfigurationAsync(ConfigurationMaintenance.Restore, token), () => Workspace.CanManageProjects);
+        ClearRuntimeConfigurationCommand = Workspace.CreateAsyncCommand(
+            token => MaintainConfigurationAsync(ConfigurationMaintenance.Clear, token), () => Workspace.CanManageProjects);
         OpenApplicationDataDirectoryCommand = Workspace.CreateCommand(() => OpenPathLocation(Workspace.ApplicationDataDirectory));
         ChooseApplicationDataDirectoryCommand = Workspace.CreateAsyncCommand(ChooseApplicationDataDirectoryAsync, () => Workspace.CanManageProjects);
         OpenFlowConfigDirectoryCommand = Workspace.CreateCommand(() => OpenPathLocation(Workspace.FlowConfigDirectory));

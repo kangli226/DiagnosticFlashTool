@@ -188,12 +188,22 @@ public sealed class FlashSessionService : IAsyncDisposable
 
     /// <summary>执行宿主已校验并加载的刷写请求。</summary>
     /// <remarks>调用方负责校验项目配置和加载固件。未提供时序时沿用 Core 的默认时序。</remarks>
-    public async Task<FlashResult> FlashAsync(
+    public Task<FlashResult> FlashAsync(
         FlashExecutionRequest request,
         DiagnosticTransportOptions transport,
         SeedKeyAlgorithmRegistry algorithms,
         IProgress<FlashProgress>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        FlashAsync(request, transport, algorithms, null, progress, cancellationToken);
+
+    /// <summary>使用宿主预检时解析的同一组安全访问与下载校验算法执行刷写。</summary>
+    public async Task<FlashResult> FlashAsync(
+        FlashExecutionRequest request,
+        DiagnosticTransportOptions transport,
+        SeedKeyAlgorithmRegistry algorithms,
+        CrcAlgorithmRegistry? crcAlgorithms,
+        IProgress<FlashProgress>? progress,
+        CancellationToken cancellationToken)
     {
         await _operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -204,7 +214,7 @@ public sealed class FlashSessionService : IAsyncDisposable
                 throw new InvalidOperationException("诊断传输通道必须与已连接的 CAN 通道一致。");
             }
 
-            return await ExecuteFlashAsync(device, request, transport, algorithms, progress, cancellationToken)
+            return await ExecuteFlashAsync(device, request, transport, algorithms, progress, cancellationToken, crcAlgorithms)
                 .ConfigureAwait(false);
         }
         finally
@@ -219,7 +229,8 @@ public sealed class FlashSessionService : IAsyncDisposable
         DiagnosticTransportOptions options,
         SeedKeyAlgorithmRegistry algorithms,
         IProgress<FlashProgress>? progress,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        CrcAlgorithmRegistry? crcAlgorithms = null)
     {
         if (device is MockCanDevice mockDevice)
         {
@@ -233,7 +244,7 @@ public sealed class FlashSessionService : IAsyncDisposable
             : null;
         testerPresent?.Start();
 
-        var executor = new FlashFlowExecutor(udsClient, algorithms);
+        var executor = new FlashFlowExecutor(udsClient, algorithms, crcAlgorithms);
         return await executor.ExecuteAsync(request, progress, cancellationToken).ConfigureAwait(false);
     }
 

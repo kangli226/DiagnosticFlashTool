@@ -1,8 +1,6 @@
-using System.IO;
 using DiagnosticFlashTool.Core.Algorithms;
 using DiagnosticFlashTool.Core.Configuration;
 using DiagnosticFlashTool.Core.Flashing;
-using DiagnosticFlashTool.Infrastructure.Security;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
@@ -10,27 +8,44 @@ internal sealed class BootFlowValidator(WorkspaceViewModel workspace)
 {
 
     internal IReadOnlyList<FlashFlowIssue> ValidateAppFlow(
-        BootConfig config, ProjectConfigEntry? project, out SeedKeyAlgorithmRegistry algorithms)
+        BootConfig config, ProjectConfigEntry? project,
+        out (SeedKeyAlgorithmRegistry Security, CrcAlgorithmRegistry Crc) algorithms)
     {
         var policyIssues = BuiltInFlowTemplateValidator.Validate(config).ToList();
-        // 同名算法可以来自不同项目的 DLL。本次校验和执行共用刚解析的注册表。
-        algorithms = new SeedKeyAlgorithmRegistry();
-        if (project?.SeedKeyDll is { } dllConfig)
+        algorithms = (new(), new());
+        // 在项目边界内解析本次用到的配置，未使用的失效 DLL 不应阻止其他流程。
+        var entries = ProjectAlgorithm.List(project).ToList();
+        foreach (var entry in entries.Where(item => !item.IsBuiltIn))
         {
+            var step = config.Flow.FirstOrDefault(row => entry.Matches(row.SecurityAlgorithm, row.CrcAlgorithm));
+            if (step is null)
+            {
+                continue;
+            }
+
             try
             {
-                algorithms.Register(DllSeedKeyAlgorithm.FromProjectConfig(dllConfig, workspace.ProjectConfigPath));
+                if (entries.Count(entry.SameKey) > 1)
+                {
+                    throw new ArgumentException("同类算法名称重复，请在算法管理中处理。");
+                }
+                if (entry.IsCrc)
+                {
+                    algorithms.Crc.Register(entry.CreateCrc());
+                }
+                else
+                {
+                    algorithms.Security.Register(entry.CreateDll(workspace.ProjectConfigPath, out _));
+                }
             }
-            catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException
-                or FormatException or OverflowException)
+            catch (Exception ex) when (ProjectAlgorithm.IsConfigError(ex))
             {
-                var reason = ex is FileNotFoundException missing ? $"找不到文件 {missing.FileName}" : ex.Message;
-                policyIssues.Add(new(FlashFlowIssueKind.Error, 0,
-                    $"项目「{project.ProjectName}」的 Seed&Key DLL 配置无效：{reason}"));
+                policyIssues.Add(new(FlashFlowIssueKind.Error, step.Id,
+                    $"项目「{project?.ProjectName}」的算法「{entry.Name}」无效：{ProjectAlgorithm.Describe(ex)}"));
             }
         }
 
-        foreach (var issue in FlashFlowValidator.Validate(config, algorithms))
+        foreach (var issue in FlashFlowValidator.Validate(config, algorithms.Security, algorithms.Crc))
         {
             if (!IsCoveredByTemplatePolicy(issue, policyIssues))
             {

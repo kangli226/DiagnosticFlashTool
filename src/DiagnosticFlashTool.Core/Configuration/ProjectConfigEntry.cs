@@ -49,6 +49,27 @@ public sealed class ProjectConfigEntry : INotifyPropertyChanged
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ProjectSeedKeyDllConfig? SeedKeyDll { get; set; }
 
+    // 旧项目仍用 SeedKeyDll 存放首条配置，避免仅有一条时改变文件结构。
+    [JsonPropertyName("AdditionalSeedKeyDlls")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<ProjectSeedKeyDllConfig>? AdditionalSeedKeyDlls { get; set; }
+
+    [JsonPropertyName("CrcAlgorithms")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<ProjectCrcConfig>? CrcAlgorithms { get; set; }
+
+    public IEnumerable<ProjectSeedKeyDllConfig> GetSeedKeyDlls()
+    {
+        if (SeedKeyDll is not null)
+        {
+            yield return SeedKeyDll;
+        }
+        foreach (var dll in AdditionalSeedKeyDlls ?? [])
+        {
+            yield return dll;
+        }
+    }
+
     [JsonIgnore]
     public bool IsDriverFileConfigured => !string.IsNullOrWhiteSpace(DriveFilePath);
 

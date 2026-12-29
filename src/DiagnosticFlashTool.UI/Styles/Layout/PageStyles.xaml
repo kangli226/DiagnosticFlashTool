@@ -10,6 +10,8 @@
     <Thickness x:Key="PageMargin">16,16,16,16</Thickness>
     <Thickness x:Key="PageCardBottomGap">0,0,0,14</Thickness>
     <Thickness x:Key="PageCardTopGap">0,14,0,0</Thickness>
+    <Thickness x:Key="PageColumnEndGap">0,0,14,0</Thickness>
+    <Thickness x:Key="PageColumnStartGap">14,0,0,0</Thickness>
     <Thickness x:Key="PageContentBottomGap">0,0,0,8</Thickness>
     <Thickness x:Key="PageContentTopGap">0,8,0,0</Thickness>
     <Thickness x:Key="FormAssistTextAfterLabelMargin">100,0,0,0</Thickness>
@@ -17,6 +19,80 @@
 
     <Style x:Key="PageRootGridStyle" TargetType="Grid">
         <Setter Property="Margin" Value="{StaticResource PageMargin}" />
+    </Style>
+
+    <!-- 页内导航保留单选列表的方向键和焦点语义，选中项额外显示下划线。 -->
+    <Style x:Key="PageSectionNavigationStyle" TargetType="ListBox">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="MinHeight" Value="{StaticResource CardContentRowHeight}" />
+                    <Setter Property="Padding" Value="12,0" />
+                    <Setter Property="Foreground" Value="{StaticResource LabelTextBrush}" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+                    <Setter Property="Cursor" Value="Hand" />
+                    <Setter Property="ContentTemplate">
+                        <Setter.Value>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                           FontWeight="{Binding FontWeight, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                           FontSize="{Binding FontSize, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                                        BorderThickness="1" BorderBrush="Transparent"
+                                        CornerRadius="{StaticResource CornerRadius.Control}">
+                                    <Grid>
+                                        <ContentPresenter ContentSource="Content" Margin="{TemplateBinding Padding}"
+                                                          VerticalAlignment="Center" />
+                                        <Border x:Name="Indicator" Height="2" VerticalAlignment="Bottom"
+                                                Margin="{TemplateBinding Padding}" />
+                                    </Grid>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsMouseCaptured" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource PrimaryPressedBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter TargetName="Indicator" Property="Background" Value="{StaticResource PrimaryBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource FocusRingBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="PageSectionGapRowStyle" TargetType="RowDefinition">
@@ -50,15 +126,24 @@
                 <ControlTemplate TargetType="{x:Type HeaderedContentControl}">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Style="{StaticResource FormLabelColumnStyle}" />
+                            <!-- 让标准字段和同一表单中的多列行共享局部标签列样式。 -->
+                            <ColumnDefinition Style="{DynamicResource FormLabelColumnStyle}" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="{TemplateBinding Header}" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBlock Text="{TemplateBinding Header}" Style="{DynamicResource FieldLabelStyle}" />
                         <ContentPresenter Grid.Column="1" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- 只替换这一行模板查找的标签样式。忙碌时禁用的输入框仍沿用可编辑字段的层级。 -->
+    <Style x:Key="ReadOnlyFormFieldRowStyle" TargetType="{x:Type HeaderedContentControl}"
+           BasedOn="{StaticResource FormFieldRowStyle}">
+        <Style.Resources>
+            <Style x:Key="FieldLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource ReadOnlyFieldLabelStyle}" />
+        </Style.Resources>
     </Style>
 
     <Style x:Key="PageLeadStandardCardStyle" TargetType="Border" BasedOn="{StaticResource Card.Form}">

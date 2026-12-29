@@ -4,31 +4,56 @@
         <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Colors.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <!-- Shared radius tokens keep cards and their controls visually aligned.
-         桌面工具改版：统一收紧为 3 DIP 级小圆角，弱化"卡片"观感。 -->
+    <!-- 卡片和常规控件的外框与路径框对齐，徽标和进度条使用紧凑圆角。 -->
     <CornerRadius x:Key="CornerRadius.Window">6</CornerRadius>
     <CornerRadius x:Key="CornerRadius.Brand">4</CornerRadius>
-    <CornerRadius x:Key="CornerRadius.Card">3</CornerRadius>
-    <CornerRadius x:Key="CornerRadius.Control">3</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.Card">6</CornerRadius>
+    <!-- 标题底色沿卡片描边内侧只收上角，下边与正文平接。 -->
+    <CornerRadius x:Key="CornerRadius.CardHeader">5,5,0,0</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.SwitchTrack">10</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.Control">6</CornerRadius>
     <CornerRadius x:Key="CornerRadius.ComboBox">6</CornerRadius>
     <CornerRadius x:Key="CornerRadius.ToolbarControl">6</CornerRadius>
+    <!-- 内层分段距外框 2 DIP。 -->
     <CornerRadius x:Key="CornerRadius.ToolbarControlInner">4</CornerRadius>
-    <CornerRadius x:Key="CornerRadius.InputGroupLeading">3,0,0,3</CornerRadius>
-    <CornerRadius x:Key="CornerRadius.Compact">2</CornerRadius>
-    <CornerRadius x:Key="CornerRadius.SegmentedControl">10</CornerRadius>
-    <CornerRadius x:Key="CornerRadius.SegmentedControlItem">7</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.InputGroupLeading">6,0,0,6</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.InputGroupTrailing">0,6,6,0</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.Compact">3</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.FocusRing">8</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.SegmentedControl">6</CornerRadius>
+    <CornerRadius x:Key="CornerRadius.SegmentedControlItem">4</CornerRadius>
+
+    <!-- Fluent 的描边读取 ControlCornerRadius。仅在对应样式中提供该键，避免影响菜单等系统控件。 -->
+    <ResourceDictionary x:Key="Fluent.ControlRadiusResources">
+        <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Fluent.InnerRadiusResources">
+        <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
+    </ResourceDictionary>
 
     <SolidColorBrush x:Key="ChromeBrush" Color="{StaticResource Color.Chrome.Background}" />
     <SolidColorBrush x:Key="ChromeBorderBrush" Color="{StaticResource Color.Chrome.Border}" />
     <SolidColorBrush x:Key="FocusRingBrush" Color="{StaticResource Color.Primary}" />
     <SolidColorBrush x:Key="AppBackgroundBrush" Color="{StaticResource Color.App.Background}" />
     <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource Color.Card.Background}" />
+    <SolidColorBrush x:Key="CardHeaderBackgroundBrush" Color="{StaticResource Color.Card.HeaderBackground}" />
+    <SolidColorBrush x:Key="HeaderedCardBorderBrush" Color="{StaticResource Color.Border.HeaderedCard}" />
+    <SolidColorBrush x:Key="SwitchTrackBrush" Color="{StaticResource Color.Switch.Track}" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Color.Surface.Background}" />
     <SolidColorBrush x:Key="OverlayBrush" Color="{StaticResource Color.Surface.Overlay}" />
     <SolidColorBrush x:Key="CardBorderBrush" Color="{StaticResource Color.Border.Card}" />
     <SolidColorBrush x:Key="DividerBrush" Color="{StaticResource Color.Border.Divider}" />
     <SolidColorBrush x:Key="InputBackgroundBrush" Color="{StaticResource Color.Card.Background}" />
     <SolidColorBrush x:Key="InputBorderBrush" Color="{StaticResource Color.Border.Input}" />
+    <SolidColorBrush x:Key="FieldValueTextBrush" Color="{StaticResource Color.Text.FieldValue}" />
+    <SolidColorBrush x:Key="ReadOnlyFieldBorderBrush" Color="{StaticResource Color.Border.ReadOnly}" />
+    <SolidColorBrush x:Key="ReadOnlyLabelTextBrush" Color="{StaticResource Color.Text.ReadOnlyLabel}" />
+    <SolidColorBrush x:Key="ReadOnlyValueTextBrush" Color="{StaticResource Color.Text.ReadOnlyValue}" />
+    <SolidColorBrush x:Key="PathBackgroundBrush" Color="{StaticResource Color.Path.Background}" />
+    <SolidColorBrush x:Key="PathTextBrush" Color="{StaticResource Color.Path.Text}" />
+    <SolidColorBrush x:Key="PathIconBrush" Color="{StaticResource Color.Path.Icon}" />
+    <SolidColorBrush x:Key="PathActionTextBrush" Color="{StaticResource Color.Path.ActionText}" />
+    <SolidColorBrush x:Key="PathActionBorderBrush" Color="{StaticResource Color.Path.ActionBorder}" />
     <SolidColorBrush x:Key="SecondaryButtonBackgroundBrush" Color="{StaticResource Color.Button.Secondary.Background}" />
     <SolidColorBrush x:Key="SecondaryButtonBorderBrush" Color="{StaticResource Color.Button.Secondary.Border}" />
     <SolidColorBrush x:Key="SecondaryButtonTextBrush" Color="{StaticResource Color.Button.Secondary.Text}" />
@@ -46,6 +71,7 @@
     <SolidColorBrush x:Key="BrandNavigationBrush" Color="{StaticResource Color.Brand.Navigation}" />
     <SolidColorBrush x:Key="TextBrush" Color="{StaticResource Color.Text.Primary}" />
     <SolidColorBrush x:Key="CardTitleTextBrush" Color="{StaticResource Color.Text.CardTitle}" />
+    <SolidColorBrush x:Key="CardLabelTextBrush" Color="{StaticResource Color.Text.CardLabel}" />
     <SolidColorBrush x:Key="BodyTextBrush" Color="{StaticResource Color.Text.Secondary}" />
     <SolidColorBrush x:Key="LabelTextBrush" Color="{StaticResource Color.Text.Label}" />
     <SolidColorBrush x:Key="SubtleTextBrush" Color="{StaticResource Color.Text.Muted}" />
@@ -71,7 +97,7 @@
     <SolidColorBrush x:Key="TableHeaderBrush" Color="{StaticResource Color.Table.Header}" />
     <SolidColorBrush x:Key="TableAltRowBrush" Color="{StaticResource Color.Table.AlternateRow}" />
     <SolidColorBrush x:Key="ProgressTrackBrush" Color="{StaticResource Color.Progress.Track}" />
-    <SolidColorBrush x:Key="ProgressFillBrush" Color="{StaticResource Color.Primary.Hover}" />
+    <SolidColorBrush x:Key="ProgressFillBrush" Color="{StaticResource Color.Progress.Fill}" />
     <SolidColorBrush x:Key="LogPanelBrush" Color="{StaticResource Color.Log.Panel}" />
     <SolidColorBrush x:Key="LogHoverBrush" Color="{StaticResource Color.Log.PanelHover}" />
     <SolidColorBrush x:Key="LogSelectedBrush" Color="{StaticResource Color.Log.PanelSelected}" />

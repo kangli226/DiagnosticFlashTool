@@ -1,12 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!--
-        .NET 10 WPF Fluent uses the SystemColors accent palette. Keep the
-        desktop theme Fluent while pinning the product accent to the stable
-        diagnostic-tool brand palette instead of the operator's OS accent.
-        v3.3 深色框架：品牌色由 #1668C4 换为更稳的工业蓝 #1466B8，
-        并同步深色框架上的强调色 #4AA3E8（见 Brushes.ChromeAccentBrush）。
-    -->
+    <!-- 固定 Fluent 系统强调色，避免 Windows 个性化设置改变主操作和键盘焦点的颜色。
+         侧栏与状态栏使用 Colors.xaml 中的深色框架专用色。 -->
     <Color x:Key="{x:Static SystemColors.AccentColorKey}">#1466B8</Color>
     <Color x:Key="{x:Static SystemColors.AccentColorDark1Key}">#0F5599</Color>
     <Color x:Key="{x:Static SystemColors.AccentColorDark2Key}">#0B4479</Color>

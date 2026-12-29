@@ -1,0 +1,28 @@
+<Window x:Class="DiagnosticFlashTool.App.Views.ConfigurationMaintenanceDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls;assembly=DiagnosticFlashTool.UI"
+        Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        WindowStyle="None" FontFamily="{StaticResource Font.UI}">
+    <Border Style="{StaticResource DialogPanelStyle}" KeyboardNavigation.TabNavigation="Cycle">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <controls:FluentIcon Kind="WarningOutline" Style="{StaticResource StatusCardIconStyle}"
+                                     Foreground="{StaticResource StatusWarningBrush}" />
+                <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                           Style="{StaticResource DialogTitleTextStyle}" Margin="{StaticResource PageHeaderContentMargin}" />
+            </StackPanel>
+            <TextBlock x:Name="Message" Style="{StaticResource HintTextStyle}"
+                       Margin="{StaticResource PageCardTopGap}" />
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Margin="{StaticResource PageCardTopGap}">
+                <Button x:Name="CancelButton" IsCancel="True" IsDefault="True" Style="{StaticResource Button.Normal}">
+                    <TextBlock Text="取消" Style="{StaticResource Button.IconLabel}" Margin="0" />
+                </Button>
+                <Button Style="{StaticResource Button.Danger}" Margin="0" Click="Confirm_Click">
+                    <TextBlock x:Name="ConfirmLabel" Style="{StaticResource Button.IconLabel}" Margin="0" />
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

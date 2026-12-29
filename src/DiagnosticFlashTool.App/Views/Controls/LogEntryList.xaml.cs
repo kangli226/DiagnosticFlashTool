@@ -1,9 +1,12 @@
 using System.Collections;
+using System.Collections.Specialized;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using DiagnosticFlashTool.App.ViewModels;
+using ListBox = System.Windows.Controls.ListBox;
 
 namespace DiagnosticFlashTool.App.Views.Controls;
 
@@ -13,6 +16,9 @@ namespace DiagnosticFlashTool.App.Views.Controls;
 /// </remarks>
 public sealed partial class LogEntryList : UserControl
 {
+    private DataGrid? _table;
+    private bool _scrollPending;
+
     public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
         nameof(ItemsSource), typeof(IEnumerable), typeof(LogEntryList), new PropertyMetadata(null));
 
@@ -26,7 +32,8 @@ public sealed partial class LogEntryList : UserControl
         nameof(EmptyHintText), typeof(string), typeof(LogEntryList), new PropertyMetadata(string.Empty));
 
     public static readonly DependencyProperty AutoScrollEnabledProperty = DependencyProperty.Register(
-        nameof(AutoScrollEnabled), typeof(bool), typeof(LogEntryList), new PropertyMetadata(true));
+        nameof(AutoScrollEnabled), typeof(bool), typeof(LogEntryList),
+        new PropertyMetadata(true, (sender, _) => ((LogEntryList)sender).ScheduleTableScroll()));
 
     public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
         nameof(IsCompact), typeof(bool), typeof(LogEntryList), new PropertyMetadata(false));
@@ -91,21 +98,63 @@ public sealed partial class LogEntryList : UserControl
         set => SetValue(VerticalScrollBarVisibilityProperty, value);
     }
 
-    private void CopyEntries_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+    private void Table_Loaded(object sender, RoutedEventArgs e)
     {
-        e.CanExecute = IsCompact && Entries.SelectedItems.Count > 0;
-        e.Handled = IsCompact;
+        _table = (DataGrid)sender;
+        ((INotifyCollectionChanged)_table.Items).CollectionChanged += OnRowsChanged;
+        ScheduleTableScroll();
     }
 
-    private void CopyEntries_Executed(object sender, ExecutedRoutedEventArgs e)
+    private void Table_Unloaded(object sender, RoutedEventArgs e)
     {
-        if (!IsCompact || Entries.SelectedItems.Count == 0)
+        var table = (DataGrid)sender;
+        ((INotifyCollectionChanged)table.Items).CollectionChanged -= OnRowsChanged;
+        _table = null;
+    }
+
+    private void OnRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action is NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Reset)
+        {
+            ScheduleTableScroll();
+        }
+    }
+
+    private void ScheduleTableScroll()
+    {
+        if (_scrollPending || !AutoScrollEnabled || _table is null)
         {
             return;
         }
 
-        var selectedLines = Entries.Items.OfType<SystemLogEntry>()
-            .Where(entry => Entries.SelectedItems.Contains(entry))
+        // 一次筛选或恢复显示可能连续添加多行，只在布局完成后定位一次。
+        _scrollPending = true;
+        Dispatcher.InvokeAsync(() =>
+        {
+            _scrollPending = false;
+            if (AutoScrollEnabled && _table is { IsVisible: true, Items.Count: > 0 })
+            {
+                // 表格允许按列排序，最新记录始终取自原集合的末尾。
+                _table.ScrollIntoView(ItemsSource is IList { Count: > 0 } entries ? entries[^1] : _table.Items[^1]);
+            }
+        }, DispatcherPriority.Background);
+    }
+
+    private void CopyEntries_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+    {
+        e.CanExecute = sender is ListBox { SelectedItems.Count: > 0 };
+        e.Handled = true;
+    }
+
+    private void CopyEntries_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (sender is not ListBox entries || entries.SelectedItems.Count == 0)
+        {
+            return;
+        }
+
+        var selectedLines = entries.Items.OfType<SystemLogEntry>()
+            .Where(entry => entries.SelectedItems.Contains(entry))
             .Select(entry => entry.Text);
         e.Handled = true;
 

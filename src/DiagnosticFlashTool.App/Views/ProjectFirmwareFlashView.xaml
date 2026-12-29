@@ -105,6 +105,7 @@
                     </Button>
                     <Button Command="{Binding Session.CancelFlashCommand}"
                             Style="{StaticResource Button.Danger}"
+                            Margin="0"
                             ToolTip="请求停止当前刷写">
                         <StackPanel Style="{StaticResource Button.InlineContent}">
                             <controls:FluentIcon Kind="CloseCircleOutline" Style="{StaticResource Button.Glyph.Current}" />
@@ -131,20 +132,20 @@
                                TextTrimming="CharacterEllipsis"
                                Style="{StaticResource HintTextStyle}" />
                     <StackPanel Grid.Column="2">
-                        <TextBlock Text="用时" HorizontalAlignment="Center" Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="用时" HorizontalAlignment="Center" Style="{StaticResource CompactFieldLabelStyle}" />
                         <TextBlock Text="{Binding Session.FlashDurationText}"
                                    FontFamily="{StaticResource Font.Mono}"
                                    Style="{StaticResource ProgressValueTextStyle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="4">
-                        <TextBlock Text="已完成固件包" HorizontalAlignment="Center" Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="已完成固件包" HorizontalAlignment="Center" Style="{StaticResource CompactFieldLabelStyle}" />
                         <TextBlock Text="{Binding Session.ProjectFlashPackageProgressText}"
                                    FontFamily="{StaticResource Font.Mono}"
                                    Foreground="{StaticResource StatusSuccessBrush}"
                                    Style="{StaticResource ProgressValueTextStyle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="6">
-                        <TextBlock Text="总进度" HorizontalAlignment="Center" Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="总进度" HorizontalAlignment="Center" Style="{StaticResource CompactFieldLabelStyle}" />
                         <TextBlock Text="{Binding Session.ProgressText}"
                                    FontFamily="{StaticResource Font.Mono}"
                                    Style="{StaticResource ProgressValueTextStyle}" />
@@ -238,8 +239,9 @@
         <controls:HeaderedCard Grid.Row="6" Header="本次日志" Style="{StaticResource HeaderedCard.Panel}">
             <controls:HeaderedCard.Actions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <CheckBox x:Name="FollowFlashLog" Content="跟随最新" IsChecked="True" VerticalAlignment="Center" />
-                    <Button Command="{Binding NavigateToSystemLogCommand}" Style="{StaticResource Button.Normal}">
+                    <CheckBox x:Name="FollowFlashLog" Content="跟随最新" IsChecked="True" VerticalAlignment="Center"
+                              MinWidth="0" Margin="{StaticResource PageColumnEndGap}" />
+                    <Button Command="{Binding NavigateToSystemLogCommand}" Style="{StaticResource Button.Normal}" Margin="0">
                         <StackPanel Style="{StaticResource Button.InlineContent}">
                             <controls:FluentIcon Kind="ArrowRight" Style="{StaticResource Button.Glyph.Current}" />
                             <TextBlock Text="操作日志" Style="{StaticResource Button.IconLabel}" />

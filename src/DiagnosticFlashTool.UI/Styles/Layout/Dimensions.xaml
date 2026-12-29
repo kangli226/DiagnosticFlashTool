@@ -9,19 +9,20 @@
     <system:Double x:Key="ControlHeight.Input">26</system:Double>
     <system:Double x:Key="ControlHeight.Button">26</system:Double>
     <system:Double x:Key="ControlHeight.StatusBarAction">20</system:Double>
-    <system:Double x:Key="ControlHeight.Toolbar">36</system:Double>
+    <system:Double x:Key="ControlHeight.Toolbar">32</system:Double>
     <system:Double x:Key="ControlHeight.WindowButton">32</system:Double>
     <system:Double x:Key="CardContentRowHeight">32</system:Double>
     <system:Double x:Key="ControlHeight.ComboItem">24</system:Double>
     <system:Double x:Key="ControlHeight.TableEditor">24</system:Double>
     <system:Double x:Key="ControlHeight.TemplateSelector">44</system:Double>
     <system:Double x:Key="ControlHeight.Progress">22</system:Double>
-    <system:Double x:Key="ControlHeight.Switch">24</system:Double>
+    <system:Double x:Key="ControlHeight.Switch">20</system:Double>
+    <system:Double x:Key="ControlSize.SwitchThumb">16</system:Double>
     <system:Double x:Key="ControlHeight.TableHeader">24</system:Double>
     <system:Double x:Key="ControlHeight.TableRow">26</system:Double>
     <GridLength x:Key="PageHeaderRowHeight">26</GridLength>
 
-    <system:Double x:Key="ControlWidth.Switch">44</system:Double>
+    <system:Double x:Key="ControlWidth.Switch">36</system:Double>
     <system:Double x:Key="ControlWidth.ToolbarPrimaryMin">120</system:Double>
     <system:Double x:Key="ControlWidth.ToolbarDangerMin">88</system:Double>
     <system:Double x:Key="ControlSize.ToolbarIcon">15</system:Double>

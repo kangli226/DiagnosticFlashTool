@@ -44,17 +44,17 @@
                 <TextBlock Text="{Binding Session.ProjectFlashBusText}" Style="{StaticResource MonoAssistTextStyle}" />
             </controls:HeaderedCard.Actions>
             <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}">
-                <HeaderedContentControl Header="物理请求 ID" Style="{StaticResource FormFieldRowStyle}">
+                <HeaderedContentControl Header="物理请求 ID" Style="{StaticResource ReadOnlyFormFieldRowStyle}">
                     <TextBlock Text="{Binding Workspace.SelectedProject.PhysicalRequestId, Mode=OneWay}"
-                               Style="{StaticResource MonoAssistTextStyle}" />
+                               Style="{StaticResource MonoFieldValueTextStyle}" />
                 </HeaderedContentControl>
-                <HeaderedContentControl Header="功能请求 ID" Style="{StaticResource FormFieldRowStyle}">
+                <HeaderedContentControl Header="功能请求 ID" Style="{StaticResource ReadOnlyFormFieldRowStyle}">
                     <TextBlock Text="{Binding Workspace.SelectedProject.FunctionalRequestId, Mode=OneWay}"
-                               Style="{StaticResource MonoAssistTextStyle}" />
+                               Style="{StaticResource MonoFieldValueTextStyle}" />
                 </HeaderedContentControl>
-                <HeaderedContentControl Header="响应 ID" Style="{StaticResource FormFieldRowStyle}">
+                <HeaderedContentControl Header="响应 ID" Style="{StaticResource ReadOnlyFormFieldRowStyle}">
                     <TextBlock Text="{Binding Workspace.SelectedProject.ResponseAddressId, Mode=OneWay}"
-                               Style="{StaticResource MonoAssistTextStyle}" />
+                               Style="{StaticResource MonoFieldValueTextStyle}" />
                 </HeaderedContentControl>
             </controls:CardContentPanel>
         </controls:HeaderedCard>

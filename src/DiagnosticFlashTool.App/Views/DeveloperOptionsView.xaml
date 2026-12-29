@@ -3,94 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls;assembly=DiagnosticFlashTool.UI"
              xmlns:appControls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
+             xmlns:vm="clr-namespace:DiagnosticFlashTool.App.ViewModels"
              xmlns:system="clr-namespace:System;assembly=System.Runtime">
     <UserControl.Resources>
-        <Thickness x:Key="CommunicationViewControlPadding">2</Thickness>
-
-        <Style x:Key="CommunicationViewOptionStyle" TargetType="RadioButton">
-            <Setter Property="Height" Value="30" />
-            <Setter Property="Padding" Value="12,0" />
-            <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
-            <Setter Property="FontSize" Value="{StaticResource FontSize.ToolbarAction}" />
-            <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Grid SnapsToDevicePixels="True">
-                            <Border x:Name="OptionBackground"
-                                    Background="Transparent"
-                                    BorderBrush="Transparent"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource CornerRadius.ToolbarControlInner}" />
-                            <Border x:Name="FocusOutline"
-                                    BorderBrush="Transparent"
-                                    BorderThickness="0"
-                                    CornerRadius="{StaticResource CornerRadius.ToolbarControlInner}"
-                                    IsHitTestVisible="False" />
-                            <ContentPresenter Margin="{TemplateBinding Padding}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"
-                                              Focusable="False"
-                                              TextElement.Foreground="{TemplateBinding Foreground}"
-                                              TextElement.FontSize="{TemplateBinding FontSize}"
-                                              TextElement.FontWeight="{TemplateBinding FontWeight}" />
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
-                                    <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="False" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter TargetName="OptionBackground" Property="Background" Value="{StaticResource SecondaryButtonHoverBackgroundBrush}" />
-                                <Setter TargetName="OptionBackground" Property="BorderBrush" Value="{StaticResource SecondaryButtonHoverBorderBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource SecondaryButtonTextBrush}" />
-                            </MultiDataTrigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="OptionBackground" Property="Background" Value="{StaticResource SecondaryButtonBackgroundBrush}" />
-                                <Setter TargetName="OptionBackground" Property="BorderBrush" Value="{StaticResource SecondaryButtonBorderBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource SecondaryButtonTextBrush}" />
-                            </Trigger>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
-                                    <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter TargetName="OptionBackground" Property="Background" Value="{StaticResource SecondaryButtonHoverBackgroundBrush}" />
-                                <Setter TargetName="OptionBackground" Property="BorderBrush" Value="{StaticResource SecondaryButtonHoverBorderBrush}" />
-                            </MultiDataTrigger>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
-                                    <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="False" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter TargetName="OptionBackground" Property="Background" Value="{StaticResource SecondaryButtonPressedBackgroundBrush}" />
-                                <Setter TargetName="OptionBackground" Property="BorderBrush" Value="{StaticResource SecondaryButtonPressedBorderBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource SecondaryButtonTextBrush}" />
-                            </MultiDataTrigger>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
-                                    <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter TargetName="OptionBackground" Property="Background" Value="{StaticResource SecondaryButtonPressedBackgroundBrush}" />
-                                <Setter TargetName="OptionBackground" Property="BorderBrush" Value="{StaticResource SecondaryButtonPressedBorderBrush}" />
-                            </MultiDataTrigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="FocusOutline" Property="BorderBrush" Value="{StaticResource FocusRingBrush}" />
-                                <Setter TargetName="FocusOutline" Property="BorderThickness" Value="1" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="OptionBackground" Property="Background" Value="{StaticResource NeutralSoftBrush}" />
-                                <Setter TargetName="OptionBackground" Property="BorderBrush" Value="{StaticResource DividerBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="CommunicationEmptyHint" TargetType="TextBlock" BasedOn="{StaticResource HintTextStyle}">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
 
@@ -98,244 +22,33 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
             <RowDefinition Height="*" />
             <RowDefinition Style="{StaticResource PageSectionGapRowStyle}" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- 项目选择保留在左侧，设备操作与通信视图在右侧分组显示。 -->
-        <Border Grid.Row="0" Style="{StaticResource Card.Compact}">
-            <Grid Style="{StaticResource Card.ContentRow}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="200" />
-                    <ColumnDefinition Width="Auto" MinWidth="14" />
-                    <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <appControls:WorkspaceProjectSelector Grid.Column="0"
-                                                   DataContext="{Binding Workspace}"
-                                                   SelectorHeight="{StaticResource ControlHeight.Input}" />
-
-                <Border Grid.Column="3"
-                        Width="1"
-                        Height="20"
-                        Background="{StaticResource DividerBrush}"
-                        VerticalAlignment="Center" />
-
-                <StackPanel Grid.Column="5"
-                            Orientation="Horizontal" VerticalAlignment="Center">
-                    <appControls:CanConnectionButton DataContext="{Binding Session}"
-                                                  IsToolbarAction="True" />
-
-                    <Button Command="{Binding Session.StartFlashCommand}"
-                            Style="{StaticResource Button.ToolbarPrimary}"
-                            ToolTip="连接 CAN 设备并选择 BOOT 配置后开始刷写"
-                            ToolTipService.ShowOnDisabled="True">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="CloudDownloadOutline"
-                                                 Style="{StaticResource Button.ToolbarGlyph.Current}" />
-                            <TextBlock Text="开始刷写" Style="{StaticResource Button.ToolbarIconLabel}" />
-                        </StackPanel>
-                    </Button>
-
-                    <Button Command="{Binding Session.CancelFlashCommand}"
-                            Margin="0"
-                            Style="{StaticResource Button.ToolbarDanger}"
-                            ToolTip="中止正在进行的刷写，并让 ECU 退出编程会话"
-                            ToolTipService.ShowOnDisabled="True">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="CloseCircleOutline"
-                                                 Style="{StaticResource Button.ToolbarGlyph.Current}" />
-                            <TextBlock Text="取消" Style="{StaticResource Button.ToolbarIconLabel}" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-
-                <Border Grid.Column="7"
-                        Width="1"
-                        Height="20"
-                        Background="{StaticResource DividerBrush}"
-                        VerticalAlignment="Center" />
-
-                <Border Grid.Column="9"
-                        Height="{StaticResource ControlHeight.Toolbar}"
-                        Background="{StaticResource SurfaceBrush}"
-                        BorderBrush="{StaticResource DividerBrush}"
-                        BorderThickness="1"
-                        Padding="{StaticResource CommunicationViewControlPadding}"
-                        CornerRadius="{StaticResource CornerRadius.ToolbarControl}"
-                        AutomationProperties.Name="通信视图">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <RadioButton GroupName="CommunicationView"
-                                     IsChecked="{Binding IsCanFrameView, Mode=TwoWay}"
-                                     AutomationProperties.Name="CAN 原始报文"
-                                     ToolTip="显示 CAN 原始报文"
-                                     Style="{StaticResource CommunicationViewOptionStyle}">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <controls:FluentIcon Kind="DataBarVertical"
-                                                     Style="{StaticResource Button.ToolbarGlyph.Current}"
-                                                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                                <TextBlock Text="CAN 原始报文"
-                                           Style="{StaticResource Button.ToolbarIconLabel}"
-                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton GroupName="CommunicationView"
-                                     IsChecked="{Binding IsUdsCommunicationView, Mode=TwoWay}"
-                                     AutomationProperties.Name="刷写 UDS 诊断"
-                                     ToolTip="显示本次刷写的 UDS 收发记录"
-                                     Style="{StaticResource CommunicationViewOptionStyle}">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <controls:FluentIcon Kind="CogOutline"
-                                                     Style="{StaticResource Button.ToolbarGlyph.Current}"
-                                                     Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                                <TextBlock Text="刷写 UDS 诊断"
-                                           Style="{StaticResource Button.ToolbarIconLabel}"
-                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
-                            </StackPanel>
-                        </RadioButton>
-                    </StackPanel>
-                </Border>
-            </Grid>
-        </Border>
-
-        <Border x:Name="ManualFrameToolbar" Grid.Row="2" Style="{StaticResource Card.Toolbar}">
-            <Border.Resources>
-                <system:Double x:Key="ManualFrameButtonHeight">30</system:Double>
-                <GridLength x:Key="ManualFrameIdFieldWidth">108</GridLength>
-                <system:Double x:Key="ManualFrameLoopIndicatorSize">15</system:Double>
-                <Thickness x:Key="ManualFrameLoopIndicatorLabelGap">8,0,0,0</Thickness>
-                <GridLength x:Key="ManualFrameFieldGap">20</GridLength>
+        <controls:HeaderedCard Header="调试操作"
+                               Focusable="False" IsTabStop="False"
+                               HeaderTopInset="{StaticResource CompactFormHeaderInset}"
+                               ShowHeaderDivider="True"
+                               Style="{StaticResource HeaderedCard.Form}">
+            <controls:HeaderedCard.Resources>
+                <GridLength x:Key="ManualFrameIdFieldWidth">124</GridLength>
                 <system:Double x:Key="ManualFrameLoopFieldWidth">114</system:Double>
                 <system:Double x:Key="ManualFrameLoopStepButtonSize">16</system:Double>
                 <GridLength x:Key="ManualFrameLoopStepButtonAreaWidth">28</GridLength>
                 <system:Double x:Key="ManualFrameLoopStepButtonHeight">15</system:Double>
                 <system:Double x:Key="ManualFrameLoopStepIconSize">9</system:Double>
 
-                <Style x:Key="ManualFrameLoopCheckBoxStyle"
-                       TargetType="{x:Type CheckBox}"
-                       BasedOn="{StaticResource {x:Type CheckBox}}">
-                    <Setter Property="Cursor" Value="Hand" />
-                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="{x:Type CheckBox}">
-                                <Grid Background="Transparent" SnapsToDevicePixels="True">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid Width="{StaticResource ManualFrameLoopIndicatorSize}"
-                                          Height="{StaticResource ManualFrameLoopIndicatorSize}"
-                                          VerticalAlignment="Center">
-                                        <Border x:Name="Indicator"
-                                                Background="{StaticResource InputBackgroundBrush}"
-                                                BorderBrush="{StaticResource SubtleTextBrush}"
-                                                BorderThickness="1"
-                                                CornerRadius="{StaticResource CornerRadius.ToolbarControlInner}" />
-                                        <Path x:Name="CheckMark"
-                                              Data="M 1,5 L 4,8 L 10,1"
-                                              Width="10"
-                                              Height="10"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              Stretch="Uniform"
-                                              Stroke="{StaticResource InverseTextBrush}"
-                                              StrokeThickness="1.5"
-                                              StrokeLineJoin="Round"
-                                              Visibility="Collapsed" />
-                                        <Border x:Name="FocusOutline"
-                                                BorderBrush="Transparent"
-                                                BorderThickness="0"
-                                                CornerRadius="{StaticResource CornerRadius.ToolbarControlInner}"
-                                                IsHitTestVisible="False"
-                                                Margin="-3" />
-                                    </Grid>
-                                    <ContentPresenter Grid.Column="1"
-                                                      Margin="{StaticResource ManualFrameLoopIndicatorLabelGap}"
-                                                      VerticalAlignment="Center"
-                                                      RecognizesAccessKey="True"
-                                                      Focusable="False"
-                                                      Content="{TemplateBinding Content}"
-                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
-                                                      ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
-                                                      ContentStringFormat="{TemplateBinding ContentStringFormat}"
-                                                      TextElement.Foreground="{TemplateBinding Foreground}"
-                                                      TextElement.FontFamily="{TemplateBinding FontFamily}"
-                                                      TextElement.FontSize="{TemplateBinding FontSize}"
-                                                      TextElement.FontWeight="{TemplateBinding FontWeight}" />
-                                </Grid>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Indicator" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
-                                    </Trigger>
-                                    <Trigger Property="IsChecked" Value="True">
-                                        <Setter TargetName="Indicator" Property="Background" Value="{StaticResource PrimaryBrush}" />
-                                        <Setter TargetName="Indicator" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
-                                        <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
-                                    </Trigger>
-                                    <MultiDataTrigger>
-                                        <MultiDataTrigger.Conditions>
-                                            <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
-                                            <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
-                                        </MultiDataTrigger.Conditions>
-                                        <Setter TargetName="Indicator" Property="Background" Value="{StaticResource PrimaryActiveBrush}" />
-                                        <Setter TargetName="Indicator" Property="BorderBrush" Value="{StaticResource PrimaryActiveBrush}" />
-                                    </MultiDataTrigger>
-                                    <Trigger Property="IsPressed" Value="True">
-                                        <Setter TargetName="Indicator" Property="Background" Value="{StaticResource PrimaryPressedBrush}" />
-                                        <Setter TargetName="Indicator" Property="BorderBrush" Value="{StaticResource PrimaryActiveBrush}" />
-                                    </Trigger>
-                                    <MultiDataTrigger>
-                                        <MultiDataTrigger.Conditions>
-                                            <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
-                                            <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
-                                        </MultiDataTrigger.Conditions>
-                                        <Setter TargetName="Indicator" Property="Background" Value="{StaticResource PrimaryStrongBrush}" />
-                                        <Setter TargetName="Indicator" Property="BorderBrush" Value="{StaticResource PrimaryStrongBrush}" />
-                                    </MultiDataTrigger>
-                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                        <Setter TargetName="FocusOutline" Property="BorderBrush" Value="{StaticResource FocusRingBrush}" />
-                                        <Setter TargetName="FocusOutline" Property="BorderThickness" Value="1" />
-                                    </Trigger>
-                                    <Trigger Property="IsEnabled" Value="False">
-                                        <Setter TargetName="Indicator" Property="Background" Value="{StaticResource NeutralSoftBrush}" />
-                                        <Setter TargetName="Indicator" Property="BorderBrush" Value="{StaticResource DividerBrush}" />
-                                        <Setter TargetName="CheckMark" Property="Stroke" Value="{StaticResource DisabledTextBrush}" />
-                                        <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-
-                <Style x:Key="ManualFrameLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource FieldLabelStyle}">
-                    <Setter Property="Margin" Value="0,0,10,0" />
-                </Style>
-
                 <Style x:Key="ManualFrameFieldStyle" TargetType="Border" BasedOn="{StaticResource InputGroupBorderStyle}">
                     <Setter Property="Height" Value="{StaticResource CardContentRowHeight}" />
-                </Style>
-
-                <Style x:Key="ManualFrameDataFieldStyle" TargetType="Border" BasedOn="{StaticResource ManualFrameFieldStyle}">
-                    <Setter Property="CornerRadius" Value="{StaticResource CornerRadius.ToolbarControlInner}" />
                 </Style>
 
                 <Style x:Key="ManualFrameDataFocusRingStyle" TargetType="Border">
                     <Setter Property="Margin" Value="-2" />
                     <Setter Property="BorderBrush" Value="{StaticResource FocusRingBrush}" />
                     <Setter Property="BorderThickness" Value="2" />
-                    <Setter Property="CornerRadius" Value="{StaticResource CornerRadius.ToolbarControl}" />
+                    <Setter Property="CornerRadius" Value="{StaticResource CornerRadius.FocusRing}" />
                     <Setter Property="Opacity" Value="0" />
                     <Setter Property="IsHitTestVisible" Value="False" />
                     <Style.Triggers>
@@ -346,7 +59,6 @@
                 </Style>
 
                 <Style x:Key="ManualFrameLoopIntervalFieldStyle" TargetType="Border" BasedOn="{StaticResource ManualFrameFieldStyle}">
-                    <Setter Property="CornerRadius" Value="{StaticResource CornerRadius.ToolbarControlInner}" />
                     <Style.Triggers>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Background" Value="{StaticResource NeutralSoftBrush}" />
@@ -365,256 +77,366 @@
                     <Setter Property="VerticalContentAlignment" Value="Center" />
                     <Setter Property="HorizontalAlignment" Value="Right" />
                 </Style>
-            </Border.Resources>
+            </controls:HeaderedCard.Resources>
 
-            <Grid VerticalAlignment="Center" KeyboardNavigation.TabNavigation="Continue">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="{StaticResource ManualFrameIdFieldWidth}" />
-                    <ColumnDefinition Width="{StaticResource ManualFrameFieldGap}" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="{StaticResource ManualFrameFieldGap}" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="{StaticResource ManualFrameFieldGap}" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="{StaticResource ManualFrameFieldGap}" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}" Grid.IsSharedSizeScope="True">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="ManualFrameIdLabel" Grid.Column="0"
-                           Text="帧 ID"
-                           Style="{StaticResource ManualFrameLabelStyle}" />
-                <controls:HexInputBox Grid.Column="1"
-                                      Height="{StaticResource CardContentRowHeight}"
-                                      AutomationProperties.LabeledBy="{Binding ElementName=ManualFrameIdLabel}"
-                                      Text="{Binding ManualFrameId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                      ToolTip="输入十六进制 ID，例如 7E0"
-                                      IsEnabled="{Binding CanEditManualFrame}" />
+                    <appControls:WorkspaceProjectSelector DataContext="{Binding Workspace}"
+                                                          SelectorHeight="{StaticResource CardContentRowHeight}" />
 
-                <TextBlock x:Name="ManualFrameTypeLabel" Grid.Column="3"
-                           Text="报文类型"
-                           Style="{StaticResource ManualFrameLabelStyle}" />
-                <ComboBox Grid.Column="4" Width="100"
-                          Height="{StaticResource CardContentRowHeight}"
-                          Padding="10,0,0,0"
-                          AutomationProperties.LabeledBy="{Binding ElementName=ManualFrameTypeLabel}"
-                          ItemsSource="{Binding Workspace.CanProtocols}"
-                          SelectedItem="{Binding ManualFrameCanProtocol, Mode=TwoWay}"
-                          IsEnabled="{Binding CanEditManualFrame}"
-                          ToolTip="发送 CAN FD 帧要求当前连接处于 CANFD 模式。"
-                          Style="{StaticResource StandardComboBoxStyle}" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <appControls:CanConnectionButton DataContext="{Binding Session}" Height="{StaticResource CardContentRowHeight}" />
 
-                <TextBlock x:Name="ManualFrameDataLabel" Grid.Column="6"
-                           Text="发送数据"
-                           Style="{StaticResource ManualFrameLabelStyle}" />
-                <Grid Grid.Column="7">
-                    <Border Style="{StaticResource ManualFrameDataFieldStyle}">
-                        <DockPanel>
-                            <ContentPresenter DockPanel.Dock="Right" Margin="0,0,9,0"
-                                              Content="{Binding ManualFrameByteCountText}"
-                                              ContentTemplate="{StaticResource InputGroupAnnotationTemplate}" />
-                            <Border DockPanel.Dock="Right"
-                                    Width="1"
-                                    Height="18"
-                                    Margin="0,0,8,0"
-                                    Background="{StaticResource DividerBrush}"
-                                    VerticalAlignment="Center" />
-                            <TextBox AutomationProperties.LabeledBy="{Binding ElementName=ManualFrameDataLabel}"
-                                     Text="{Binding ManualFrameData, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     ToolTip="例如 02 10 03"
-                                     IsEnabled="{Binding CanEditManualFrame}"
-                                     Style="{StaticResource InputGroupMonoTextBoxStyle}" />
-                        </DockPanel>
-                    </Border>
-                    <Border Style="{StaticResource ManualFrameDataFocusRingStyle}" />
+                        <Button Command="{Binding Session.StartFlashCommand}"
+                                Style="{StaticResource Button.ToolbarPrimary}"
+                                ToolTip="连接 CAN 设备并选择 BOOT 配置后开始刷写"
+                                ToolTipService.ShowOnDisabled="True">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="CloudDownloadOutline"
+                                                     Style="{StaticResource Button.ToolbarGlyph.Current}" />
+                                <TextBlock Text="开始刷写" Style="{StaticResource Button.ToolbarIconLabel}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding Session.CancelFlashCommand}"
+                                Margin="0"
+                                Style="{StaticResource Button.ToolbarDanger}"
+                                ToolTip="中止正在进行的刷写，并让 ECU 退出编程会话"
+                                ToolTipService.ShowOnDisabled="True">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="CloseCircleOutline"
+                                                     Style="{StaticResource Button.ToolbarGlyph.Current}" />
+                                <TextBlock Text="取消刷写" Style="{StaticResource Button.ToolbarIconLabel}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </Grid>
 
-                <StackPanel Grid.Column="9" Orientation="Horizontal" VerticalAlignment="Center">
-                    <CheckBox x:Name="ManualFrameLoopCheckBox"
-                              Content="循环"
-                              MinWidth="0"
-                              Width="Auto"
-                              Margin="0,0,12,0"
-                              IsChecked="{Binding IsManualFrameLoopEnabled, Mode=TwoWay}"
-                              AutomationProperties.Name="循环发送"
-                              ToolTip="勾选后点击发送开始循环；取消勾选可停止"
-                              VerticalAlignment="Center"
-                              Style="{StaticResource ManualFrameLoopCheckBoxStyle}" />
-                    <Border x:Name="ManualFrameLoopIntervalField"
-                            Width="{StaticResource ManualFrameLoopFieldWidth}"
-                            Style="{StaticResource ManualFrameLoopIntervalFieldStyle}"
-                            IsEnabled="{Binding IsChecked, ElementName=ManualFrameLoopCheckBox}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Grid x:Name="ManualFrameLoopIntervalInputGrid" Background="Transparent">
+                <Grid x:Name="ManualFrameToolbar" KeyboardNavigation.TabNavigation="Continue">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="WorkspaceFieldLabel" />
+                        <ColumnDefinition Width="{StaticResource ManualFrameIdFieldWidth}" />
+                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="ManualFrameIdLabel" Grid.Column="0"
+                               Text="帧 ID"
+                               Style="{StaticResource FieldLabelStyle}" />
+                    <controls:HexInputBox Grid.Column="1"
+                                          Height="{StaticResource CardContentRowHeight}"
+                                          AutomationProperties.LabeledBy="{Binding ElementName=ManualFrameIdLabel}"
+                                          Text="{Binding ManualFrameId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          ToolTip="输入十六进制 ID，例如 7E0" />
+
+                    <TextBlock x:Name="ManualFrameTypeLabel" Grid.Column="3"
+                               Text="报文类型"
+                               Style="{StaticResource FieldLabelStyle}" />
+                    <ComboBox Grid.Column="4" Width="100"
+                              Height="{StaticResource CardContentRowHeight}"
+                              AutomationProperties.LabeledBy="{Binding ElementName=ManualFrameTypeLabel}"
+                              ItemsSource="{Binding Workspace.CanProtocols}"
+                              SelectedItem="{Binding ManualFrameCanProtocol, Mode=TwoWay}"
+                              ToolTip="发送 CAN FD 帧要求当前连接处于 CANFD 模式。"
+                              Style="{StaticResource StandardComboBoxStyle}" />
+
+                    <TextBlock x:Name="ManualFrameDataLabel" Grid.Column="6"
+                               Text="发送数据"
+                               Style="{StaticResource FieldLabelStyle}" />
+                    <Grid Grid.Column="7">
+                        <Border Style="{StaticResource ManualFrameFieldStyle}">
+                            <DockPanel>
+                                <ContentPresenter DockPanel.Dock="Right" Margin="0,0,9,0"
+                                                  Content="{Binding ManualFrameByteCountText}"
+                                                  ContentTemplate="{StaticResource InputGroupAnnotationTemplate}" />
+                                <TextBox AutomationProperties.LabeledBy="{Binding ElementName=ManualFrameDataLabel}"
+                                         Text="{Binding ManualFrameData, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="例如 02 10 03"
+                                         Style="{StaticResource InputGroupMonoTextBoxStyle}" />
+                            </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource ManualFrameDataFocusRingStyle}" />
+                    </Grid>
+
+                    <StackPanel Grid.Column="9" Orientation="Horizontal" VerticalAlignment="Center">
+                        <CheckBox x:Name="ManualFrameLoopCheckBox"
+                                  Content="循环"
+                                  MinWidth="0"
+                                  Width="Auto"
+                                  Margin="{StaticResource PageColumnEndGap}"
+                                  IsChecked="{Binding IsManualFrameLoopEnabled, Mode=TwoWay}"
+                                  AutomationProperties.Name="循环发送"
+                                  ToolTip="勾选后可调整间隔。当前每次点击“发送”只发送一帧。"
+                                  VerticalAlignment="Center"
+                                  Style="{StaticResource CompactCheckBoxStyle}" />
+                        <Border x:Name="ManualFrameLoopIntervalField"
+                                Width="{StaticResource ManualFrameLoopFieldWidth}"
+                                Style="{StaticResource ManualFrameLoopIntervalFieldStyle}"
+                                IsEnabled="{Binding IsChecked, ElementName=ManualFrameLoopCheckBox}">
+                            <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="{StaticResource ManualFrameLoopStepButtonAreaWidth}" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBox x:Name="ManualFrameLoopIntervalTextBox"
-                                         AutomationProperties.Name="循环发送间隔（毫秒）"
-                                         Text="{Binding ManualFrameIntervalMillisecondsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=100}"
-                                         TextAlignment="Center"
-                                         Padding="0"
-                                         ToolTip="输入 1 至 60000 毫秒；点击发送时生效"
-                                         Grid.Column="0">
-                                    <TextBox.Style>
-                                        <Style TargetType="TextBox" BasedOn="{StaticResource InputGroupMonoTextBoxNoClearButtonStyle}">
-                                            <Style.Triggers>
-                                                <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                                    <Setter Property="Grid.ColumnSpan" Value="2" />
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBox.Style>
-                                </TextBox>
-                                <StackPanel Orientation="Vertical"
-                                            Grid.Column="1"
-                                            Background="{StaticResource InputBackgroundBrush}">
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <Setter Property="Opacity" Value="0" />
-                                            <Setter Property="IsHitTestVisible" Value="False" />
-                                            <Style.Triggers>
-                                                <MultiDataTrigger>
-                                                    <MultiDataTrigger.Conditions>
-                                                        <Condition Binding="{Binding IsMouseOver, ElementName=ManualFrameLoopIntervalField}" Value="True" />
-                                                        <Condition Binding="{Binding IsKeyboardFocusWithin, ElementName=ManualFrameLoopIntervalTextBox}" Value="False" />
-                                                    </MultiDataTrigger.Conditions>
-                                                    <Setter Property="Opacity" Value="1" />
-                                                    <Setter Property="IsHitTestVisible" Value="True" />
-                                                </MultiDataTrigger>
-                                                <DataTrigger Binding="{Binding IsKeyboardFocusWithin, ElementName=ManualFrameLoopIntervalInputGrid}" Value="True">
-                                                    <Setter Property="Opacity" Value="1" />
-                                                    <Setter Property="IsHitTestVisible" Value="True" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding IsKeyboardFocusWithin, ElementName=ManualFrameLoopIntervalTextBox}" Value="True">
-                                                    <Setter Property="Opacity" Value="0" />
-                                                    <Setter Property="IsHitTestVisible" Value="False" />
-                                                </DataTrigger>
-                                                <MultiDataTrigger>
-                                                    <MultiDataTrigger.Conditions>
-                                                        <Condition Binding="{Binding IsMouseOver, ElementName=ManualFrameLoopIntervalField}" Value="True" />
-                                                        <Condition Binding="{Binding IsEnabled, ElementName=ManualFrameLoopIntervalField}" Value="False" />
-                                                    </MultiDataTrigger.Conditions>
-                                                    <Setter Property="Opacity" Value="0.45" />
-                                                </MultiDataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
-                                    <Button Style="{StaticResource ManualFrameLoopStepButtonStyle}"
-                                            AutomationProperties.Name="增加循环发送间隔"
-                                            ToolTip="增加间隔"
-                                            Command="{Binding IncreaseManualFrameIntervalCommand}">
-                                        <controls:FluentIcon Kind="ChevronUp"
-                                                             Width="{StaticResource ManualFrameLoopStepIconSize}"
-                                                             Height="{StaticResource ManualFrameLoopStepIconSize}"
-                                                             FontSize="{StaticResource ManualFrameLoopStepIconSize}"
-                                                             Foreground="{StaticResource SubtleTextBrush}" />
-                                    </Button>
-                                    <Button Style="{StaticResource ManualFrameLoopStepButtonStyle}"
-                                            AutomationProperties.Name="减少循环发送间隔"
-                                            ToolTip="减少间隔"
-                                            Command="{Binding DecreaseManualFrameIntervalCommand}">
-                                        <controls:FluentIcon Kind="ChevronDown"
-                                                             Width="{StaticResource ManualFrameLoopStepIconSize}"
-                                                             Height="{StaticResource ManualFrameLoopStepIconSize}"
-                                                             FontSize="{StaticResource ManualFrameLoopStepIconSize}"
-                                                             Foreground="{StaticResource SubtleTextBrush}" />
-                                    </Button>
-                                </StackPanel>
+                                <Grid x:Name="ManualFrameLoopIntervalInputGrid" Background="Transparent">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="{StaticResource ManualFrameLoopStepButtonAreaWidth}" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="ManualFrameLoopIntervalTextBox"
+                                             AutomationProperties.Name="循环发送间隔（毫秒）"
+                                             Text="{Binding ManualFrameIntervalMillisecondsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=100}"
+                                             TextAlignment="Center"
+                                             Padding="0"
+                                             ToolTip="可设置 1 至 60000 毫秒。当前仅支持单次发送。"
+                                             Grid.Column="0">
+                                        <TextBox.Style>
+                                            <Style TargetType="TextBox" BasedOn="{StaticResource InputGroupMonoTextBoxNoClearButtonStyle}">
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBox.Style>
+                                    </TextBox>
+                                    <StackPanel Orientation="Vertical"
+                                                Grid.Column="1"
+                                                Background="{StaticResource InputBackgroundBrush}">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Opacity" Value="0" />
+                                                <Setter Property="IsHitTestVisible" Value="False" />
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding IsMouseOver, ElementName=ManualFrameLoopIntervalField}" Value="True" />
+                                                            <Condition Binding="{Binding IsKeyboardFocusWithin, ElementName=ManualFrameLoopIntervalTextBox}" Value="False" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Opacity" Value="1" />
+                                                        <Setter Property="IsHitTestVisible" Value="True" />
+                                                    </MultiDataTrigger>
+                                                    <DataTrigger Binding="{Binding IsKeyboardFocusWithin, ElementName=ManualFrameLoopIntervalInputGrid}" Value="True">
+                                                        <Setter Property="Opacity" Value="1" />
+                                                        <Setter Property="IsHitTestVisible" Value="True" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsKeyboardFocusWithin, ElementName=ManualFrameLoopIntervalTextBox}" Value="True">
+                                                        <Setter Property="Opacity" Value="0" />
+                                                        <Setter Property="IsHitTestVisible" Value="False" />
+                                                    </DataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding IsMouseOver, ElementName=ManualFrameLoopIntervalField}" Value="True" />
+                                                            <Condition Binding="{Binding IsEnabled, ElementName=ManualFrameLoopIntervalField}" Value="False" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Opacity" Value="0.45" />
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <Button Style="{StaticResource ManualFrameLoopStepButtonStyle}"
+                                                AutomationProperties.Name="增加循环发送间隔"
+                                                ToolTip="增加间隔"
+                                                Command="{Binding IncreaseManualFrameIntervalCommand}">
+                                            <controls:FluentIcon Kind="ChevronUp"
+                                                                 Width="{StaticResource ManualFrameLoopStepIconSize}"
+                                                                 Height="{StaticResource ManualFrameLoopStepIconSize}"
+                                                                 FontSize="{StaticResource ManualFrameLoopStepIconSize}"
+                                                                 Foreground="{StaticResource SubtleTextBrush}" />
+                                        </Button>
+                                        <Button Style="{StaticResource ManualFrameLoopStepButtonStyle}"
+                                                AutomationProperties.Name="减少循环发送间隔"
+                                                ToolTip="减少间隔"
+                                                Command="{Binding DecreaseManualFrameIntervalCommand}">
+                                            <controls:FluentIcon Kind="ChevronDown"
+                                                                 Width="{StaticResource ManualFrameLoopStepIconSize}"
+                                                                 Height="{StaticResource ManualFrameLoopStepIconSize}"
+                                                                 FontSize="{StaticResource ManualFrameLoopStepIconSize}"
+                                                                 Foreground="{StaticResource SubtleTextBrush}" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Grid.Column="1"
+                                        Background="{StaticResource NeutralSoftBrush}"
+                                        CornerRadius="{StaticResource CornerRadius.InputGroupTrailing}">
+                                    <TextBlock Text="ms"
+                                               Foreground="{StaticResource HexInputPrefixTextBrush}"
+                                               Style="{StaticResource FieldLabelStyle}"
+                                               Margin="8,0"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="Center" />
+                                </Border>
                             </Grid>
-                            <TextBlock Grid.Column="1"
-                                       Text="ms"
-                                       Style="{StaticResource FieldLabelStyle}"
-                                       Margin="8,0"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Center" />
-                        </Grid>
-                    </Border>
-                </StackPanel>
-
-                <Button Grid.Column="11" Width="78"
-                        Height="{StaticResource ManualFrameButtonHeight}"
-                        Command="{Binding SendManualFrameCommand}"
-                        Margin="0"
-                        Style="{StaticResource Button.Primary}"
-                        ToolTip="连接 CAN 设备后发送报文"
-                        ToolTipService.ShowOnDisabled="True">
-                    <StackPanel Style="{StaticResource Button.InlineContent}">
-                        <controls:FluentIcon Kind="SendOutline"
-                                             Style="{StaticResource Button.Glyph.Current}"
-                                             RenderTransformOrigin="0.5,0.5">
-                            <controls:FluentIcon.RenderTransform>
-                                <RotateTransform Angle="-75" />
-                            </controls:FluentIcon.RenderTransform>
-                        </controls:FluentIcon>
-                        <TextBlock Text="发送" Style="{StaticResource Button.IconLabel}" />
+                        </Border>
                     </StackPanel>
-                </Button>
-            </Grid>
-        </Border>
 
-        <!-- 两类通信记录共用一个区域，避免同时重复展示十六进制数据。 -->
-        <controls:HeaderedCard Grid.Row="4"
-                           Header="{Binding CommunicationHeaderText}"
-                           Style="{StaticResource HeaderedCard.Data.Actions}">
+                    <Button Grid.Column="11" Width="78"
+                            Height="{StaticResource CardContentRowHeight}"
+                            Command="{Binding SendManualFrameCommand}"
+                            Margin="0"
+                            Style="{StaticResource Button.Primary}"
+                            ToolTip="连接 CAN 设备后发送报文"
+                            ToolTipService.ShowOnDisabled="True">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Kind="SendOutline"
+                                                 Style="{StaticResource Button.Glyph.Current}"
+                                                 RenderTransformOrigin="0.5,0.5">
+                                <controls:FluentIcon.RenderTransform>
+                                    <RotateTransform Angle="-75" />
+                                </controls:FluentIcon.RenderTransform>
+                            </controls:FluentIcon>
+                            <TextBlock Text="发送" Style="{StaticResource Button.IconLabel}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </controls:CardContentPanel>
+        </controls:HeaderedCard>
+
+        <!-- 筛选栏和表格通栏相接，标题与筛选栏共用卡片的水平留白。 -->
+        <controls:HeaderedCard Grid.Row="2"
+                               Header="{Binding}"
+                               Focusable="False" IsTabStop="False"
+                               KeyboardNavigation.TabNavigation="Local"
+                               ShowHeaderDivider="True"
+                               BodyPadding="0"
+                               Style="{StaticResource HeaderedCard.Data.Actions}">
+            <controls:HeaderedCard.HeaderTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="通信记录" Style="{StaticResource CardHeaderTextStyle}"
+                                   Margin="{StaticResource PageColumnEndGap}" />
+                        <Border Width="1" Height="{StaticResource ControlHeight.StatusBarAction}"
+                                Background="{StaticResource CardBorderBrush}" />
+                        <controls:PageSectionNavigation AutomationProperties.Name="通信视图"
+                                                        Style="{StaticResource PageSectionNavigationStyle}">
+                            <ListBoxItem Content="CAN 原始报文" IsSelected="{Binding IsCanFrameView, Mode=TwoWay}"
+                                         AutomationProperties.HelpText="查看收发的原始 CAN 帧" />
+                            <ListBoxItem Content="刷写 UDS 诊断" IsSelected="{Binding IsUdsCommunicationView, Mode=TwoWay}"
+                                         AutomationProperties.HelpText="查看本次刷写的 UDS 请求、响应和超时" />
+                        </controls:PageSectionNavigation>
+                        <Border Visibility="{Binding IsFrameCapturePaused, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                Style="{StaticResource StatusBadgeBorderStyle}" Tag="{x:Static vm:DiagnosticStatusKind.Warning}"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{Binding FrameCapturePausedText}" Style="{StaticResource StatusBadgeTextStyle}" />
+                        </Border>
+                    </StackPanel>
+                </DataTemplate>
+            </controls:HeaderedCard.HeaderTemplate>
             <controls:HeaderedCard.Actions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal"
-                                Visibility="{Binding IsCanFrameView, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CommunicationSummaryText}" Style="{StaticResource SettingAssistTextStyle}"
+                               Typography.NumeralAlignment="Tabular" Margin="{StaticResource PageColumnEndGap}" />
+                    <Button Command="{Binding ExportFramesCommand}" BorderThickness="0"
+                            Style="{StaticResource Button.Normal}"
+                            ToolTip="将当前视图保留的全部记录导出为 CSV，包括未显示的记录"
+                            ToolTipService.Placement="Top"
+                            ToolTipService.ShowOnDisabled="True"
+                            AutomationProperties.Name="导出通信记录">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Kind="ExportVariant"
+                                                 Style="{StaticResource Button.Glyph.Current}" />
+                            <TextBlock Text="导出" Style="{StaticResource Button.IconLabel}" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding ClearFramesCommand}" BorderThickness="0"
+                            Margin="0"
+                            Style="{StaticResource Button.Danger}"
+                            ToolTip="清空当前视图保留的全部记录，包括未显示的记录。清空前需确认。"
+                            ToolTipService.Placement="Top"
+                            ToolTipService.ShowOnDisabled="True"
+                            AutomationProperties.Name="清空通信记录">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Kind="DeleteSweepOutline"
+                                                 Style="{StaticResource Button.Glyph.Current}" />
+                            <TextBlock Text="清空" Style="{StaticResource Button.IconLabel}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </controls:HeaderedCard.Actions>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Padding="{StaticResource CardContentPadding}">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
                         <Button Command="{Binding ToggleFrameCaptureCommand}"
+                                Height="{StaticResource CardContentRowHeight}"
+                                Margin="{StaticResource PageColumnEndGap}"
                                 Style="{StaticResource Button.Normal}"
-                                ToolTip="暂停或继续接收报文显示">
+                                AutomationProperties.Name="{Binding FrameCaptureActionText}"
+                                ToolTip="{Binding FrameCaptureHintText}">
                             <StackPanel Style="{StaticResource Button.InlineContent}">
-                                <controls:FluentIcon Kind="Pause"
-                                                     Style="{StaticResource Button.Glyph.Current}" />
+                                <controls:FluentIcon Tag="{Binding IsFrameCapturePaused}" Style="{StaticResource Button.Glyph.PlayPause}" />
                                 <TextBlock Text="{Binding FrameCaptureActionText}"
                                            Style="{StaticResource Button.IconLabel}" />
                             </StackPanel>
                         </Button>
 
-                        <Button Command="{Binding ToggleFrameFilterCommand}"
-                                Style="{StaticResource Button.Normal}"
-                                ToolTip="按当前配置的物理请求、功能请求和响应地址切换报文过滤">
-                            <StackPanel Style="{StaticResource Button.InlineContent}">
-                                <controls:FluentIcon Kind="FilterOutline"
-                                                     Style="{StaticResource Button.Glyph.Current}" />
-                                <TextBlock Text="{Binding FrameFilterActionText}"
-                                           Style="{StaticResource Button.IconLabel}" />
-                            </StackPanel>
-                        </Button>
+                        <controls:SearchBox Grid.Column="1" VerticalAlignment="Center"
+                                            AutomationProperties.Name="筛选 ID、数据或 UDS 服务"
+                                            Placeholder="筛选 ID / 数据 / UDS 服务"
+                                            Text="{Binding FrameSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                        <Button Command="{Binding ExportFramesCommand}"
-                                Style="{StaticResource Button.Normal}"
-                                ToolTip="导出当前报文历史">
-                            <StackPanel Style="{StaticResource Button.InlineContent}">
-                                <controls:FluentIcon Kind="ExportVariant"
-                                                     Style="{StaticResource Button.Glyph.Current}" />
-                                <TextBlock Text="导出" Style="{StaticResource Button.IconLabel}" />
-                            </StackPanel>
-                        </Button>
+                        <ComboBox Grid.Column="2" Width="Auto" MinWidth="120"
+                                  Height="{StaticResource CardContentRowHeight}"
+                                  Margin="{StaticResource PageColumnStartGap}"
+                                  AutomationProperties.Name="通信方向筛选"
+                                  ItemsSource="{Binding FrameDirectionFilters}"
+                                  ItemStringFormat="方向：{0}"
+                                  SelectedItem="{Binding SelectedFrameDirectionFilter, Mode=TwoWay}"
+                                  Style="{StaticResource StandardComboBoxStyle}" />
 
-                        <Button Command="{Binding ClearFramesCommand}"
-                                Margin="0"
-                                Style="{StaticResource Button.Danger}"
-                                ToolTip="清空当前显示的报文历史"
-                                ToolTipService.ShowOnDisabled="True">
-                            <StackPanel Style="{StaticResource Button.InlineContent}">
-                                <controls:FluentIcon Kind="DeleteSweepOutline"
-                                                     Style="{StaticResource Button.Glyph.Current}" />
-                                <TextBlock Text="清空报文" Style="{StaticResource Button.IconLabel}" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                        <ComboBox Grid.Column="3" Width="Auto"
+                                  Height="{StaticResource CardContentRowHeight}"
+                                  Margin="{StaticResource PageColumnStartGap}"
+                                  AutomationProperties.Name="通信时间显示方式"
+                                  ItemsSource="{Binding FrameTimeDisplayModes}"
+                                  ItemStringFormat="时间：{0}"
+                                  SelectedItem="{Binding SelectedFrameTimeDisplayMode, Mode=TwoWay}"
+                                  Style="{StaticResource StandardComboBoxStyle}" />
 
-                    <Grid VerticalAlignment="Center"
-                          Visibility="{Binding IsUdsCommunicationView, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <CheckBox Grid.Column="4" Margin="{StaticResource PageColumnStartGap}" MinWidth="0"
+                                  Content="自动滚动"
+                                  IsChecked="{Binding IsFrameAutoScrollEnabled, Mode=TwoWay}"
+                                  VerticalAlignment="Center"
+                                  AutomationProperties.Name="通信记录自动滚动"
+                                  ToolTip="开启后自动滚动到最新记录"
+                                  Style="{StaticResource CompactCheckBoxStyle}" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1"
+                        Visibility="{Binding IsUdsCommunicationView, Converter={StaticResource BooleanToVisibilityConverter}}"
+                        Padding="{StaticResource CardHorizontalContentPadding}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0">
+                    <Grid Style="{StaticResource Card.ContentRow}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
@@ -624,91 +446,87 @@
                             <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0"
-                                Padding="8,2"
-                                Style="{StaticResource PageHeaderBadgeStyle}">
-                            <TextBlock Text="{Binding Session.FlashDiagnostics.VisibleCommunicationCountText}"
-                                       Style="{StaticResource PageHeaderBadgeTextStyle}" />
-                        </Border>
+                        <TextBlock Text="协议过滤：" Style="{StaticResource CompactFieldLabelStyle}" />
                         <CheckBox Grid.Column="2"
                                   Content="隐藏 $3E 心跳"
                                   IsChecked="{Binding Session.FlashDiagnostics.HideTesterPresent, Mode=TwoWay}"
                                   VerticalAlignment="Center"
-                                  AutomationProperties.Name="隐藏 Tester Present 心跳记录" />
+                                  AutomationProperties.Name="隐藏 Tester Present 心跳记录"
+                                  Style="{StaticResource CompactCheckBoxStyle}" />
                         <CheckBox Grid.Column="4"
-                                  IsChecked="{Binding Session.FlashDiagnostics.NegativeResponsesOnly, Mode=TwoWay}"
+                                  Content="仅看异常 (NRC/超时)"
+                                  IsChecked="{Binding Session.FlashDiagnostics.AbnormalCommunicationsOnly, Mode=TwoWay}"
                                   VerticalAlignment="Center"
-                                  AutomationProperties.Name="仅显示 UDS 负响应">
-                            <TextBlock Text="仅看负响应 (NRC)"
-                                       Foreground="{StaticResource DangerTextBrush}" />
-                        </CheckBox>
-                        <Button Grid.Column="6"
-                                Command="ApplicationCommands.Copy" CommandTarget="{Binding ElementName=UdsGrid}"
-                                Style="{StaticResource Button.Inline}" Margin="0">
-                            <TextBlock Text="复制完整数据" Margin="0" Style="{StaticResource Button.IconLabel}" />
-                        </Button>
+                                  ToolTip="仅显示 UDS 负响应（含 NRC 0x78）和通信超时"
+                                  Style="{StaticResource CompactCheckBoxStyle}" />
+                        <CheckBox Grid.Column="6"
+                                  Content="折叠长数据 ($36)"
+                                  IsChecked="{Binding Session.FlashDiagnostics.CollapseLongData, Mode=TwoWay}"
+                                  VerticalAlignment="Center"
+                                  ToolTip="取消勾选可展开超过 16 字节的 $36 请求。选中一行可查看完整数据。"
+                                  Style="{StaticResource CompactCheckBoxStyle}" />
                     </Grid>
-                </StackPanel>
-            </controls:HeaderedCard.Actions>
+                </Border>
 
-            <Grid>
-                <Grid Visibility="{Binding IsCanFrameView, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid Grid.Row="2"
+                      Visibility="{Binding IsCanFrameView, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <DataGrid x:Name="CanFrameGrid" ItemsSource="{Binding Frames}"
                               IsReadOnly="True"
                               AutomationProperties.Name="CAN 原始报文"
                               ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                              Style="{StaticResource DataGrid.Base}">
-                        <!-- 窄窗口中依靠横向滚动查看超出的列，避免表格压缩固定格式字段。 -->
+                              Style="{StaticResource DataGrid.Log}">
+                        <!-- 各列平分可用宽度，数据列至少容纳一帧经典 CAN 的 8 个字节。 -->
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="时间" Binding="{Binding Timestamp}" Width="100" MinWidth="100"
+                            <DataGridTextColumn Header="时间" Binding="{Binding TimestampDisplayText}" Width="*" MinWidth="108"
                                                 ElementStyle="{StaticResource DataGrid.MonoCellText}" />
-                            <DataGridTextColumn Header="方向" Binding="{Binding Direction}" Width="52" MinWidth="46"
+                            <DataGridTextColumn Header="方向" Binding="{Binding Direction}" Width="*" MinWidth="46"
                                                 ElementStyle="{StaticResource DataGrid.CellText}" />
-                            <DataGridTextColumn Header="ID" Binding="{Binding IdText}" Width="88" MinWidth="88"
+                            <DataGridTextColumn Header="ID" Binding="{Binding IdText}" Width="*" MinWidth="88"
                                                 ElementStyle="{StaticResource DataGrid.MonoCellText}" />
-                            <DataGridTextColumn Header="格式" Binding="{Binding FormatText}" Width="64" MinWidth="64"
+                            <DataGridTextColumn Header="格式" Binding="{Binding FormatText}" Width="*" MinWidth="64"
                                                 ElementStyle="{StaticResource DataGrid.CellText}" />
-                            <DataGridTextColumn Header="协议" Binding="{Binding ProtocolText}" Width="72" MinWidth="68"
+                            <DataGridTextColumn Header="协议" Binding="{Binding ProtocolText}" Width="*" MinWidth="68"
                                                 ElementStyle="{StaticResource DataGrid.CellText}" />
-                            <DataGridTextColumn Header="长度" Binding="{Binding Dlc}" Width="48" MinWidth="44"
-                                                ElementStyle="{StaticResource DataGrid.MonoCellText}" />
-                            <DataGridTextColumn Header="数据" Binding="{Binding DataText}" Width="*" MinWidth="180"
-                                                ElementStyle="{StaticResource DataGrid.MonoCellText}" />
+                            <DataGridTemplateColumn Header="数据" Width="*" MinWidth="180"
+                                                    SortMemberPath="DataText" ClipboardContentBinding="{Binding DataText}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding DataText}" Style="{StaticResource DataGrid.MonoCellText}"
+                                                   HorizontalAlignment="Stretch" Background="Transparent"
+                                                   AutomationProperties.HelpText="{Binding Dlc, StringFormat=长度 {0} 字节}">
+                                            <TextBlock.ToolTip>
+                                                <ToolTip>
+                                                    <TextBlock MaxWidth="480" TextWrapping="Wrap" Style="{StaticResource MonoAssistTextStyle}">
+                                                        <Run Text="{Binding Dlc, Mode=OneWay, StringFormat=长度 {0} 字节}" />
+                                                        <LineBreak />
+                                                        <Run Text="{Binding DataText, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </ToolTip>
+                                            </TextBlock.ToolTip>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <TextBlock Text="暂无报文，连接设备并开始捕获后显示。"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               IsHitTestVisible="False">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource HintTextStyle}">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasItems, ElementName=CanFrameGrid}" Value="False">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                    <TextBlock Text="{Binding EmptyFrameHintText}"
+                               Tag="{Binding HasItems, ElementName=CanFrameGrid}"
+                               Style="{StaticResource CommunicationEmptyHint}" />
                 </Grid>
 
-                <Grid Visibility="{Binding IsUdsCommunicationView, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid Grid.Row="2"
+                      Visibility="{Binding IsUdsCommunicationView, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <DataGrid x:Name="UdsGrid" ItemsSource="{Binding Session.FlashDiagnostics.VisibleCommunications}"
-                              IsReadOnly="True" RowDetailsVisibilityMode="VisibleWhenSelected"
+                              IsReadOnly="True" RowDetailsVisibilityMode="Visible"
                               AreRowDetailsFrozen="True"
                               AutomationProperties.Name="刷写 UDS 收发记录"
                               ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                              Style="{StaticResource DataGrid.Base}">
-                        <DataGrid.CommandBindings>
-                            <CommandBinding Command="ApplicationCommands.Copy"
-                                            CanExecute="CopyUdsData_CanExecute" Executed="CopyUdsData_Executed" />
-                        </DataGrid.CommandBindings>
+                              Style="{StaticResource DataGrid.Log}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="时间" Binding="{Binding TimeText}" Width="100"
+                            <DataGridTextColumn Header="时间" Binding="{Binding TimeText}" Width="*" MinWidth="100"
                                                 ElementStyle="{StaticResource DataGrid.MonoCellText}" />
-                            <DataGridTemplateColumn Header="节点" SortMemberPath="NodeName" Width="2*" MinWidth="140">
+                            <DataGridTemplateColumn Header="节点" SortMemberPath="NodeName" Width="*" MinWidth="140">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding NodeName}" ToolTip="{Binding NodeName}"
@@ -716,41 +534,57 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="方向" Binding="{Binding Direction}" Width="52"
-                                                ElementStyle="{StaticResource DataGrid.MonoCellText}" />
-                            <DataGridTextColumn Header="数据" Binding="{Binding DataPreview}" Width="5*" MinWidth="280"
-                                                ElementStyle="{StaticResource DataGrid.MonoCellText}" />
+                            <DataGridTextColumn Header="方向" Binding="{Binding Direction}" Width="*" MinWidth="52"
+                                                ElementStyle="{StaticResource DataGrid.CellText}" />
+                            <DataGridTemplateColumn Header="数据" SortMemberPath="DataPreview" Width="*" MinWidth="180">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding DataPreview}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                                   Style="{StaticResource DataGrid.MonoCellText}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                         </DataGrid.Columns>
                         <DataGrid.RowDetailsTemplate>
                             <DataTemplate>
-                                <TextBox Text="{Binding FullDataText, Mode=OneWay}" IsReadOnly="True"
+                                <!-- 只在展开时格式化完整载荷，避免滚动浏览时为每个传输块生成长字符串。 -->
+                                <TextBox x:Name="Details" Visibility="Collapsed" IsReadOnly="True"
                                          AutomationProperties.Name="完整 UDS 数据"
                                          FontFamily="{StaticResource Font.Mono}" Height="Auto" MaxLines="3"
                                          MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}}"
                                          TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                                          Style="{StaticResource SoftTextBoxStyle}" />
+                                <DataTemplate.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True" />
+                                            <Condition Binding="{Binding IsTimeout}" Value="False" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter TargetName="Details" Property="Visibility" Value="Visible" />
+                                        <Setter TargetName="Details" Property="Text" Value="{Binding FullDataText, Mode=OneWay}" />
+                                    </MultiDataTrigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsLongTransferData}" Value="True" />
+                                            <Condition Binding="{Binding DataContext.Session.FlashDiagnostics.CollapseLongData, RelativeSource={RelativeSource AncestorType=DataGrid}}" Value="False" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter TargetName="Details" Property="Visibility" Value="Visible" />
+                                        <Setter TargetName="Details" Property="MaxLines" Value="8" />
+                                        <Setter TargetName="Details" Property="Text" Value="{Binding FullDataText, Mode=OneWay}" />
+                                    </MultiDataTrigger>
+                                </DataTemplate.Triggers>
                             </DataTemplate>
                         </DataGrid.RowDetailsTemplate>
                     </DataGrid>
 
                     <TextBlock Text="{Binding Session.FlashDiagnostics.EmptyCommunicationText}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource HintTextStyle}">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasItems, ElementName=UdsGrid}" Value="False">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                               Tag="{Binding HasItems, ElementName=UdsGrid}"
+                               Style="{StaticResource CommunicationEmptyHint}" />
                 </Grid>
             </Grid>
         </controls:HeaderedCard>
 
-        <Border Grid.Row="6" Style="{StaticResource Card.Compact}">
+        <Border Grid.Row="4" Style="{StaticResource Card.Compact}">
             <Grid Style="{StaticResource Card.ContentRow}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -766,7 +600,7 @@
 
                 <TextBlock x:Name="FlashProgressLabel"
                            Text="刷写进度"
-                           Style="{StaticResource FieldLabelStyle}" />
+                           Style="{StaticResource ReadOnlyFieldLabelStyle}" />
                 <ProgressBar Grid.Column="1"
                              Minimum="0"
                              Maximum="100"
@@ -779,9 +613,9 @@
                            Text="{Binding Session.ProgressText}"
                            TextAlignment="Center"
                            Style="{StaticResource ProgressValueTextStyle}" />
-                <TextBlock Grid.Column="4" Text="开始时间" Style="{StaticResource FieldLabelStyle}" />
+                <TextBlock Grid.Column="4" Text="开始时间" Style="{StaticResource ReadOnlyFieldLabelStyle}" />
                 <TextBlock Grid.Column="5" Text="{Binding Session.FlashStartTimeText}" Style="{StaticResource ConfigValueTextStyle}" />
-                <TextBlock Grid.Column="7" Text="持续时间" Style="{StaticResource FieldLabelStyle}" />
+                <TextBlock Grid.Column="7" Text="持续时间" Style="{StaticResource ReadOnlyFieldLabelStyle}" />
                 <TextBlock Grid.Column="8" Text="{Binding Session.FlashDurationText}" Style="{StaticResource ConfigValueTextStyle}" />
             </Grid>
         </Border>

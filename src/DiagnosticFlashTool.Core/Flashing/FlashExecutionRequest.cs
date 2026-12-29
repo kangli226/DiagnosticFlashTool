@@ -16,6 +16,6 @@ public sealed record FlashExecutionRequest(
     /// <summary>可选的实时日志接收器；执行结果仍保留完整日志，取消时也会报告已产生的日志。</summary>
     public IProgress<string>? LogProgress { get; init; }
 
-    /// <summary>接收本次流程的 UDS 载荷，包括 Pending 响应。按收发顺序报告，回调应快速返回。</summary>
+    /// <summary>按发生顺序接收 UDS 载荷（含 Pending）和请求超时。超时记录仅标明服务号，回调应快速返回。</summary>
     public IProgress<FlashCommunication>? CommunicationProgress { get; init; }
 }

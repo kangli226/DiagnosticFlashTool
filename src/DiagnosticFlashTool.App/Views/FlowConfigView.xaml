@@ -40,6 +40,13 @@
                     <appControls:WorkspaceProjectSelector Grid.Column="0" DataContext="{Binding Workspace}" />
 
                     <StackPanel Grid.Column="1" Margin="10,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Command="{Binding DataContext.OpenAlgorithmConfigCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Style="{StaticResource Button.Normal}" ToolTip="管理本项目的安全访问 DLL 和下载 CRC，保留流程草稿">
+                            <StackPanel Style="{StaticResource Button.InlineContent}">
+                                <controls:FluentIcon Kind="FunctionVariant" Style="{StaticResource Button.Glyph.Current}" />
+                                <TextBlock Text="算法管理" Style="{StaticResource Button.IconLabel}" />
+                            </StackPanel>
+                        </Button>
                         <Button Command="{Binding LoadFlowCommand}"
                                 ToolTip="重新加载当前流程配置"
                                 Style="{StaticResource Button.Normal}">

@@ -3,113 +3,98 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls;assembly=DiagnosticFlashTool.UI"
              xmlns:appControls="clr-namespace:DiagnosticFlashTool.App.Views.Controls">
-    <Grid Style="{StaticResource PageRootGridStyle}">
-        <Border Style="{StaticResource Card.Compact}">
+
+    <Grid Style="{StaticResource PageRootGridStyle}" KeyboardNavigation.TabNavigation="Local">
+        <controls:HeaderedCard Header="{Binding}" Style="{StaticResource HeaderedCard.Data}"
+                               ShowHeaderDivider="True" BodyPadding="0" Focusable="False" IsTabStop="False">
+            <controls:HeaderedCard.HeaderTemplate>
+                <DataTemplate>
+                    <controls:PageSectionNavigation AutomationProperties.Name="日志级别" HorizontalAlignment="Left"
+                                                     Style="{StaticResource PageSectionNavigationStyle}"
+                                                     ItemTemplate="{StaticResource SectionCountTemplate}"
+                                                     ItemsSource="{Binding LogLevelFilters}" SelectedValuePath="Name"
+                                                     TextSearch.TextPath="Name"
+                                                     SelectedValue="{Binding SelectedLogLevelFilter, Mode=TwoWay}" />
+                </DataTemplate>
+            </controls:HeaderedCard.HeaderTemplate>
+            <controls:HeaderedCard.Actions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Style="{StaticResource PageHeaderBadgeStyle}" Padding="{StaticResource InputDisplayContentPadding}"
+                            MinHeight="{StaticResource ControlHeight.StatusBarAction}"
+                            Margin="{StaticResource PageColumnEndGap}" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding LogScopeText}" Style="{StaticResource PageHeaderBadgeTextStyle}" />
+                    </Border>
+                    <TextBlock Text="{Binding LogFilterSummaryText}" Style="{StaticResource SettingAssistTextStyle}" />
+                </StackPanel>
+            </controls:HeaderedCard.Actions>
+
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-
-                <WrapPanel Grid.Row="0" VerticalAlignment="Center" Style="{StaticResource Card.ContentRow}">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
-                        <TextBlock Text="级别" Width="34" Style="{StaticResource FieldLabelStyle}" />
-                        <ComboBox Width="88" Margin="0"
-                                  AutomationProperties.Name="日志级别"
-                                  ItemsSource="{Binding LogLevelFilters}"
-                                  SelectedItem="{Binding SelectedLogLevelFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                  Style="{StaticResource StandardComboBoxStyle}" />
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
-                        <TextBlock Text="关键词" Width="46" Style="{StaticResource FieldLabelStyle}" />
-                        <TextBox Width="144" Margin="0"
-                                 AutomationProperties.Name="日志关键词"
-                                 Text="{Binding LogSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
-                        <TextBlock Text="时间范围" Width="58" Style="{StaticResource FieldLabelStyle}" />
-                        <ComboBox Width="116" Margin="0"
-                                  AutomationProperties.Name="日志时间范围"
-                                  ItemsSource="{Binding LogTimeRangeFilters}"
-                                  SelectedItem="{Binding SelectedLogTimeRangeFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                  Style="{StaticResource StandardComboBoxStyle}" />
-                    </StackPanel>
-
-                    <Button Command="{Binding OpenLogFileCommand}"
-                            Style="{StaticResource Button.Normal}"
-                            ToolTip="用系统默认程序打开磁盘上的日志文件；文件日志未开启时不可用"
-                            ToolTipService.ShowOnDisabled="True">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="TextBoxOutline" Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="打开文件" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-
-                    <Button Command="{Binding ExportLogCommand}" Style="{StaticResource Button.Normal}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="ExportVariant" Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="导出" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-
-                    <Button Command="{Binding ClearLogCommand}"
-                            Style="{StaticResource Button.Danger}" Margin="0"
-                            ToolTip="仅清空本次运行的显示日志，不删除磁盘日志文件">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="DeleteSweepOutline" Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="清空显示" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                </WrapPanel>
-
-                <Grid Grid.Row="1" Margin="0,4,0,6">
+                <Grid Style="{StaticResource Card.ContentRow}" Margin="{StaticResource CardContentPadding}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-
-                    <Border Grid.Column="0" Tag="{Binding Workspace.LogFileStatusKind}"
-                            VerticalAlignment="Center" Margin="0,0,10,0"
-                            ToolTip="文件日志关闭时仅保留本次运行记录，可在日志设置中开启"
-                            Style="{StaticResource StatusBadgeBorderStyle}">
-                        <TextBlock Text="{Binding Workspace.LogFileStatusText}" Style="{StaticResource StatusBadgeTextStyle}" />
-                    </Border>
-
-                    <TextBlock Grid.Column="1" Text="{Binding Workspace.LogFileStatusPathText}"
-                               ToolTip="{Binding Workspace.LogFilePathFullPath}"
-                               Style="{StaticResource MonoAssistTextStyle}" />
-
-                    <Button Grid.Column="2" Command="{Binding NavigateToLogSettingsCommand}"
-                            Style="{StaticResource Button.Normal}" Margin="8,0,12,0" Content="日志设置" />
-
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                        <ToggleButton IsChecked="{Binding Workspace.LogAutoScrollEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                      AutomationProperties.Name="日志自动滚动"
-                                      Style="{StaticResource SoftSwitchStyle}"
-                                      ToolTip="开启后自动滚动到最新日志" />
-                        <TextBlock Text="自动滚动" Margin="8,0,12,0" Style="{StaticResource SettingAssistTextStyle}" />
-                    </StackPanel>
-
-                    <TextBlock Grid.Column="4" Text="{Binding LogFilterSummaryText}"
-                               Style="{StaticResource SettingAssistTextStyle}" VerticalAlignment="Center" />
+                    <Button Command="{Binding ToggleLogPauseCommand}" Style="{StaticResource Button.Normal}"
+                            Height="{StaticResource CardContentRowHeight}" ToolTip="{Binding LogPauseHintText}"
+                            AutomationProperties.Name="{Binding LogPauseActionText}">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Tag="{Binding IsLogPaused}" Style="{StaticResource Button.Glyph.PlayPause}" />
+                            <TextBlock Text="{Binding LogPauseActionText}" Style="{StaticResource Button.IconLabel}" />
+                        </StackPanel>
+                    </Button>
+                    <controls:SearchBox Grid.Column="1" AutomationProperties.Name="日志关键词"
+                                        Placeholder="关键词 / 项目编号 / 报文（如 0x7E0）"
+                                        Text="{Binding LogSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <ComboBox Grid.Column="2" Width="154" Height="{StaticResource CardContentRowHeight}"
+                              Margin="{StaticResource PageColumnStartGap}"
+                              AutomationProperties.Name="日志时间范围" Style="{StaticResource Input.ComboBox.Secondary}"
+                              ItemsSource="{Binding LogTimeRangeFilters}" ItemStringFormat="时间：{0}"
+                              SelectedItem="{Binding SelectedLogTimeRangeFilter, Mode=TwoWay}" />
+                    <CheckBox Grid.Column="3" Content="自动滚动" MinWidth="0" VerticalAlignment="Center"
+                              Margin="{StaticResource PageColumnStartGap}"
+                              AutomationProperties.Name="日志自动滚动" ToolTip="开启后自动滚动到最新日志"
+                              Style="{StaticResource CompactCheckBoxStyle}"
+                              IsChecked="{Binding Workspace.LogAutoScrollEnabled, Mode=TwoWay}" />
+                    <Border Grid.Column="4" Width="1" Height="{StaticResource ControlHeight.StatusBarAction}"
+                            Margin="{StaticResource PageColumnStartGap}" Background="{StaticResource CardBorderBrush}" />
+                    <Button Grid.Column="5" Command="{Binding ExportLogCommand}" Style="{StaticResource Button.Normal}"
+                            Margin="{StaticResource PageColumnStartGap}"
+                            Height="{StaticResource CardContentRowHeight}" ToolTipService.ShowOnDisabled="True"
+                            AutomationProperties.Name="导出日志" ToolTip="仅导出当前筛选结果">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Kind="ExportVariant" Style="{StaticResource Button.Glyph.Current}" />
+                            <TextBlock Text="导出" Style="{StaticResource Button.IconLabel}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="6" Command="{Binding ClearLogCommand}" Style="{StaticResource Button.Danger}"
+                            Height="{StaticResource CardContentRowHeight}" Margin="{StaticResource PageColumnStartGap}"
+                            AutomationProperties.Name="清空显示"
+                            ToolTip="清空本次运行的全部内存记录，包括筛选隐藏和暂停期间的记录。磁盘日志文件保留。">
+                        <StackPanel Style="{StaticResource Button.InlineContent}">
+                            <controls:FluentIcon Kind="DeleteSweepOutline" Style="{StaticResource Button.Glyph.Current}" />
+                            <TextBlock Text="清空显示" Style="{StaticResource Button.IconLabel}" />
+                        </StackPanel>
+                    </Button>
                 </Grid>
 
-                <!-- 保留滚动条，便于在完整日志中拖动定位。 -->
-                <appControls:LogEntryList Grid.Row="2"
-                                       ReportError="{Binding ReportError}"
-                                       ItemsSource="{Binding FilteredLogEntries}"
-                                       AutomationProperties.Name="操作日志列表"
-                                       AutoScrollEnabled="{Binding Workspace.LogAutoScrollEnabled}"
-                                       VerticalScrollBarVisibility="Auto"
-                                       EmptyText="{Binding LogEmptyStateText}"
-                                       EmptyHintText="{Binding LogEmptyStateHintText}" />
+                <!-- 仅表格滚动，保留滑块以便在长日志中拖动定位。 -->
+                <appControls:LogEntryList Grid.Row="1" AutomationProperties.Name="操作日志列表"
+                                          ReportError="{Binding ReportError}"
+                                          ItemsSource="{Binding FilteredLogEntries}"
+                                          AutoScrollEnabled="{Binding Workspace.LogAutoScrollEnabled}"
+                                          VerticalScrollBarVisibility="Auto"
+                                          EmptyText="{Binding LogEmptyStateText}"
+                                          EmptyHintText="{Binding LogEmptyStateHintText}" />
             </Grid>
-        </Border>
+        </controls:HeaderedCard>
     </Grid>
 </UserControl>

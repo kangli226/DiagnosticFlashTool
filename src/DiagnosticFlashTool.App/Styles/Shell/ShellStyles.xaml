@@ -69,6 +69,28 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
+    <Style x:Key="ShellNavigationGroupBorderStyle" TargetType="Border">
+        <Setter Property="BorderThickness" Value="1,0,0,0" />
+        <Setter Property="BorderBrush" Value="{StaticResource SidebarBorderBrush}" />
+    </Style>
+
+    <DataTemplate x:Key="ShellToolNavigationGroupTemplate">
+        <StackPanel Margin="0,0,0,8"
+                    Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TextBlock Text="{Binding Title}"
+                       Style="{StaticResource ShellNavGroupTextStyle}"
+                       AutomationProperties.HeadingLevel="Level1"
+                       FontSize="{StaticResource FontSize.Caption}"
+                       LineHeight="{StaticResource LineHeight.Assist}"
+                       LineStackingStrategy="BlockLineHeight"
+                       Margin="2,0,0,4" />
+            <Border Style="{StaticResource ShellNavigationGroupBorderStyle}"
+                    Margin="16,0,0,0" Padding="6,0,0,0">
+                <ItemsControl Focusable="False" ItemsSource="{Binding Pages}" />
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
     <Style x:Key="ShellNavCountTextStyle" TargetType="TextBlock"
            BasedOn="{StaticResource ShellNavGroupTextStyle}">
         <Setter Property="HorizontalAlignment" Value="Center" />
@@ -113,7 +135,7 @@
                             SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="38" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
@@ -121,6 +143,7 @@
                                                  Kind="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
                                                  Width="16"
                                                  Height="16"
+                                                 Margin="11,0"
                                                  FontSize="{StaticResource FontSize.Body}"
                                                  Foreground="{StaticResource SidebarTextBrush}"
                                                  HorizontalAlignment="Center"
@@ -138,6 +161,9 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Project}" Value="{x:Null}">
+                            <Setter TargetName="NavIcon" Property="Margin" Value="6,0,8,0" />
+                        </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="NavBorder" Property="Background" Value="{StaticResource SidebarHoverBrush}" />
                         </Trigger>
@@ -159,12 +185,6 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Project}" Value="{x:Null}">
-                <Setter Property="Height" Value="{StaticResource ShellNavigationRowHeight}" />
-                <Setter Property="Margin" Value="{StaticResource ShellNavigationRowGap}" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <!-- 项目列表独立滚动，保留滚轮、触控板和键盘滚动。 -->
@@ -257,15 +277,14 @@
 
     <Style x:Key="ShellNavDividerStyle" TargetType="Border">
         <Setter Property="Height" Value="1" />
-        <Setter Property="Margin" Value="8,14,8,14" />
+        <Setter Property="Margin" Value="2,8,2,14" />
         <Setter Property="Background" Value="{StaticResource SidebarBorderBrush}" />
     </Style>
 
-    <Style x:Key="ShellProjectChildrenStyle" TargetType="Border">
+    <Style x:Key="ShellProjectChildrenStyle" TargetType="Border"
+           BasedOn="{StaticResource ShellNavigationGroupBorderStyle}">
         <Setter Property="Margin" Value="23,0,0,4" />
         <Setter Property="Padding" Value="2,0,0,0" />
-        <Setter Property="BorderThickness" Value="1,0,0,0" />
-        <Setter Property="BorderBrush" Value="{StaticResource SidebarBorderBrush}" />
         <Setter Property="Visibility" Value="{Binding IsExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
     </Style>
 
@@ -320,8 +339,8 @@
             <DataTrigger Binding="{Binding ProjectNavigationView.IsEmpty}" Value="True">
                 <Setter Property="Visibility" Value="Visible" />
             </DataTrigger>
-            <DataTrigger Binding="{Binding HasNoProjects}" Value="True">
-                <Setter Property="Text" Value="{Binding NoProjectsText}" />
+            <DataTrigger Binding="{Binding Workspace.HasNoProjects}" Value="True">
+                <Setter Property="Text" Value="{Binding Workspace.NoProjectsText}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

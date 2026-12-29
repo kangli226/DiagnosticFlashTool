@@ -7,6 +7,7 @@
 
     <FontFamily x:Key="Font.UI">Microsoft YaHei UI, Segoe UI, PingFang SC</FontFamily>
     <FontFamily x:Key="Font.Mono">Cascadia Mono, Consolas, Microsoft YaHei UI</FontFamily>
+    <FontFamily x:Key="Font.Path">Consolas, Cascadia Mono, Microsoft YaHei UI</FontFamily>
 
     <system:Double x:Key="FontSize.Caption">11</system:Double>
     <system:Double x:Key="FontSize.Assist">12</system:Double>
@@ -31,7 +32,7 @@
         <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
         <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource ReadOnlyValueTextBrush}" />
         <Setter Property="LineHeight" Value="{StaticResource LineHeight.Body}" />
         <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -62,7 +63,7 @@
     <Style x:Key="SectionHeaderTextStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
         <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="Foreground" Value="{StaticResource CardTitleTextBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="LineHeight" Value="{StaticResource LineHeight.Body}" />
         <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -73,7 +74,7 @@
            BasedOn="{StaticResource SectionHeaderTextStyle}" />
 
     <Style x:Key="ConfigLabelTextStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource LabelTextBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource ReadOnlyLabelTextBrush}" />
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -90,7 +91,7 @@
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="LineHeight" Value="{StaticResource LineHeight.CardTitle}" />
         <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
-        <Setter Property="Foreground" Value="{StaticResource CardTitleTextBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
@@ -125,6 +126,11 @@
         <Setter Property="TextWrapping" Value="NoWrap" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
+
+    <Style x:Key="MonoFieldValueTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MonoAssistTextStyle}">
+        <Setter Property="Foreground" Value="{StaticResource ReadOnlyValueTextBrush}" />
+    </Style>
+
     <!-- 深色状态栏：与框架同族的前景，不复用内容区文字令牌。 -->
     <Style x:Key="ShellStatusTextStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />

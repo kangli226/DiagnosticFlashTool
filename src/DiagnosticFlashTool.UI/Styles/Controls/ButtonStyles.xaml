@@ -43,6 +43,16 @@
         <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="{StaticResource Color.Text.Disabled}" />
     </ResourceDictionary>
 
+    <!-- 路径按钮共用外框，只有当前操作的分段显示悬停和按下反馈。 -->
+    <ResourceDictionary x:Key="Button.PathSegmentStateResources">
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource Color.Neutral.Soft}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{StaticResource Color.Path.ActionBorder}" />
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource Color.Path.ActionText}" />
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{StaticResource Color.Neutral.Border}" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="{StaticResource Color.Path.ActionBorder}" />
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource Color.Path.ActionText}" />
+    </ResourceDictionary>
+
     <ResourceDictionary x:Key="Button.DangerStateResources">
         <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource Color.Button.Danger.Background}" />
         <SolidColorBrush x:Key="ButtonBorderBrush" Color="{StaticResource Color.Button.Danger.Border}" />
@@ -75,7 +85,8 @@
 
     <Style x:Key="Button.Base"
            TargetType="Button"
-           BasedOn="{StaticResource DefaultButtonStyle}">
+           BasedOn="{StaticResource DefaultButtonStyle}"
+           Resources="{StaticResource Fluent.ControlRadiusResources}">
         <Setter Property="Height" Value="{StaticResource ControlHeight.Button}" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -122,8 +133,6 @@
         <Setter Property="Height" Value="{StaticResource ControlHeight.Toolbar}" />
         <Setter Property="MinWidth" Value="{StaticResource ControlWidth.ToolbarPrimaryMin}" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.ToolbarAction}" />
-        <Setter Property="controls:CornerRadiusClipBehavior.CornerRadius"
-                Value="{StaticResource CornerRadius.ToolbarControl}" />
     </Style>
 
     <!-- 二级（默认）：浅蓝底纹 + 1px 描边，悬停加深底色与描边，用于除主流程入口外的常规功能。 -->
@@ -174,12 +183,11 @@
         <Setter Property="Height" Value="{StaticResource ControlHeight.Toolbar}" />
         <Setter Property="MinWidth" Value="{StaticResource ControlWidth.ToolbarDangerMin}" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.ToolbarAction}" />
-        <Setter Property="controls:CornerRadiusClipBehavior.CornerRadius"
-                Value="{StaticResource CornerRadius.ToolbarControl}" />
     </Style>
 
     <!-- 三级：行内轻量操作，正常态无边框，悬停或聚焦时才出现边框和底色。 -->
-    <Style x:Key="Button.Inline" TargetType="Button" BasedOn="{StaticResource Button.Base}">
+    <Style x:Key="Button.Inline" TargetType="Button" BasedOn="{StaticResource Button.Base}"
+           Resources="{StaticResource Fluent.InnerRadiusResources}">
         <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.InlineStateResources}" />
         <Setter Property="Padding" Value="8,0" />
         <!-- 保留透明边框占位，悬停出现边框时不改变按钮尺寸。 -->
@@ -213,6 +221,15 @@
         <Setter Property="Height" Value="16" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+    </Style>
+
+    <Style x:Key="Button.Glyph.PlayPause" TargetType="{x:Type controls:FluentIcon}" BasedOn="{StaticResource Button.Glyph.Current}">
+        <Setter Property="Kind" Value="Pause" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                <Setter Property="Kind" Value="Play" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <Style x:Key="Button.Glyph.Accent" TargetType="{x:Type controls:FluentIcon}" BasedOn="{StaticResource Button.Glyph}">

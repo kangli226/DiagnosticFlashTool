@@ -50,6 +50,26 @@ public sealed class ShellNavigationItemViewModel : ObservableObject
     }
 }
 
+/// <summary>工具分组仅在当前角色有可访问的页面时显示。</summary>
+public sealed class ShellNavigationGroupViewModel : ObservableObject
+{
+    private bool _isVisible;
+
+    internal ShellNavigationGroupViewModel(string title, IReadOnlyList<ShellNavigationItemViewModel> pages)
+    {
+        Title = title;
+        Pages = pages;
+        RefreshVisibility();
+    }
+
+    public string Title { get; }
+    public IReadOnlyList<ShellNavigationItemViewModel> Pages { get; }
+
+    public bool IsVisible => _isVisible;
+
+    internal void RefreshVisibility() => SetProperty(ref _isVisible, Pages.Any(page => page.IsVisible), nameof(IsVisible));
+}
+
 /// <summary>将一个项目的工作区页面组织为侧栏分组。</summary>
 /// <remarks>
 /// 分组单独保存展开状态，页面选择由各入口自身维护。

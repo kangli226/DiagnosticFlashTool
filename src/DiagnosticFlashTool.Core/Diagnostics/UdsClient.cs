@@ -1,6 +1,6 @@
 namespace DiagnosticFlashTool.Core.Diagnostics;
 
-internal delegate void UdsPayloadObserver(bool isResponse, ReadOnlyMemory<byte> payload);
+internal delegate void UdsPayloadObserver(bool isResponse, ReadOnlyMemory<byte> payload, byte? timedOutServiceId = null);
 
 /// <summary>通过 ISO-TP 发送 UDS 请求并等待响应。</summary>
 /// <remarks>
@@ -76,6 +76,12 @@ public sealed class UdsClient
             }
 
             return UdsResponse.FromPayload(request, response);
+        }
+        catch (TimeoutException)
+        {
+            // 下载失败后可能立即补发 0x37，需在收尾请求之前按原服务记录超时。
+            observePayload?.Invoke(isResponse: false, ReadOnlyMemory<byte>.Empty, serviceId);
+            throw;
         }
         finally
         {

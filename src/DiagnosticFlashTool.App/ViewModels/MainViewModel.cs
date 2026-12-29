@@ -34,6 +34,8 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
         ProjectConfig = new ProjectConfigViewModel(Workspace, confirmLeave);
         FlowConfig = new FlowConfigViewModel(Workspace, validator, confirmLeave);
+        AlgorithmConfig = new AlgorithmConfigViewModel(Workspace, FlowConfig, confirmLeave);
+        Workspace.RegisterEditor(AlgorithmConfig);
         Workspace.RegisterEditor(ProjectConfig);
         Workspace.RegisterEditor(FlowConfig);
 
@@ -46,24 +48,25 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
                 AdministratorOnly: true, Leave: ProjectConfig.CloseProjectEditor),
             new(ShellPage.FlowConfig, "流程配置", FluentIconKind.FileTreeOutline, PageArea.Tools,
                 AdministratorOnly: true, Enter: FlowConfig.Activate, Leave: FlowConfig.CloseDialogs),
-            new(ShellPage.AlgorithmConfig, "算法配置", FluentIconKind.FunctionVariant, PageArea.Tools, AdministratorOnly: true),
+            new(ShellPage.AlgorithmConfig, "算法管理", FluentIconKind.FunctionVariant, PageArea.Tools,
+                AdministratorOnly: true, Enter: _ => AlgorithmConfig.Activate(), Leave: AlgorithmConfig.Deactivate),
             new(ShellPage.SystemSettings, "系统设置", FluentIconKind.CogOutline, PageArea.Shared),
             new(ShellPage.ProjectFlashFlow, "刷写流程", FluentIconKind.FileTreeOutline, PageArea.Project,
                 Enter: ActivateProjectFlashFlow)
         ];
 
         NavigateToSystemLogCommand = CreateNavigationCommand(ShellPage.SystemLog);
-        NavigateToLogSettingsCommand = CreateNavigationCommand(ShellPage.SystemSettings);
+        Settings = new SystemSettingsViewModel(Workspace, _session.ProbeCanDeviceCoreAsync);
+        NavigateToLogSettingsCommand = CreateSettingsCommand(SettingsSection.Log);
         OpenActiveProjectConfigCommand = CreateNavigationCommand(ShellPage.ProjectConfig, () => Workspace.HasSelectedProject);
         OpenProjectFlashFlowCommand = CreateNavigationCommand(ShellPage.ProjectFlashFlow);
         OpenProjectFirmwareFlashCommand = CreateNavigationCommand(ShellPage.ProjectFirmwareFlash);
         OpenActiveProjectFlowConfigCommand = CreateNavigationCommand(ShellPage.FlowConfig, () => Workspace.HasSelectedProject);
-        NavigateToCanAdapterSettingsCommand = CreateNavigationCommand(ShellPage.SystemSettings,
+        NavigateToCanAdapterSettingsCommand = CreateSettingsCommand(SettingsSection.CanAdapter,
             () => !Workspace.IsConnected && Workspace.CanEditCanAdapter);
 
         DeveloperOptions = new DeveloperOptionsViewModel(Workspace, _session);
-        Settings = new SystemSettingsViewModel(Workspace);
-        AlgorithmConfig = new AlgorithmConfigViewModel(Workspace);
+        OpenAlgorithmConfigCommand = CreateNavigationCommand(ShellPage.AlgorithmConfig, () => Workspace.HasSelectedProject);
         SystemLog.NavigateToLogSettingsCommand = NavigateToLogSettingsCommand;
         ProjectFirmwareFlash = new ProjectFirmwareFlashViewModel(_session, NavigateToCanAdapterSettingsCommand,
             OpenProjectFlashFlowCommand, NavigateToSystemLogCommand);
@@ -75,6 +78,11 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         {
             UdsNavigationItems.Add(CreateNavigationItem(page));
         }
+        ToolNavigationGroups.Add(CreateToolNavigationGroup("工程与刷写",
+            ShellPage.ProjectConfig, ShellPage.FlowConfig, ShellPage.AlgorithmConfig));
+        ToolNavigationGroups.Add(CreateToolNavigationGroup("监控与日志", ShellPage.SystemLog));
+        ToolNavigationGroups.Add(CreateToolNavigationGroup("系统与调试",
+            ShellPage.DeveloperOptions, ShellPage.SystemSettings));
         SyncNavigationSelection();
 
         Workspace.Projects.CollectionChanged += OnProjectsChanged;
@@ -129,8 +137,10 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     {
         try
         {
-            await Task.WhenAll(Workspace.CloseAsync(), Settings.CloseAsync(),
-                DeveloperOptions.SendManualFrameCommand.CancelAndWaitAsync(), _session.DisposeAsync().AsTask());
+            await Task.WhenAll(Workspace.CloseAsync(), Settings.CloseAsync(), AlgorithmConfig.CloseAsync(),
+                DeveloperOptions.SendManualFrameCommand.CancelAndWaitAsync(),
+                DeveloperOptions.ExportFramesCommand.CancelAndWaitAsync(), SystemLog.ExportLogCommand.CancelAndWaitAsync(),
+                _session.DisposeAsync().AsTask());
         }
         finally
         {
@@ -184,11 +194,13 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public ObservableCollection<ProjectNavigationGroupViewModel> ProjectNavigationItems { get; } = [];
     public ICollectionView ProjectNavigationView { get; }
     public ObservableCollection<ShellNavigationItemViewModel> UdsNavigationItems { get; } = [];
+    public ObservableCollection<ShellNavigationGroupViewModel> ToolNavigationGroups { get; } = [];
     public int VisibleToolCount => UdsNavigationItems.Count(page => page.IsVisible);
     public RelayCommand OpenActiveProjectConfigCommand { get; }
     public RelayCommand OpenProjectFlashFlowCommand { get; }
     public RelayCommand OpenProjectFirmwareFlashCommand { get; }
     public RelayCommand OpenActiveProjectFlowConfigCommand { get; }
+    public RelayCommand OpenAlgorithmConfigCommand { get; }
     public RelayCommand NavigateToCanAdapterSettingsCommand { get; }
     public RelayCommand NavigateToSystemLogCommand { get; }
     public RelayCommand NavigateToLogSettingsCommand { get; }
@@ -263,7 +275,10 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         }
 
         var action = modeChanged || projectChanged ? "切换刷写工作区" : "切换页面";
-        if (Workspace.TryLeave(action, Commit, changesProject: projectChanged))
+        // 在同一项目的流程和算法之间往返时，保留节点草稿。其他导航仍走统一离开确认。
+        var keepFlow = (previous.Page, page.Id) is
+            (ShellPage.FlowConfig, ShellPage.AlgorithmConfig) or (ShellPage.AlgorithmConfig, ShellPage.FlowConfig);
+        if (Workspace.TryLeave(action, Commit, changesProject: projectChanged, keepEditor: keepFlow ? FlowConfig : null))
         {
             return true;
         }
@@ -290,6 +305,18 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         }
     }
 
+    private RelayCommand CreateSettingsCommand(SettingsSection section, Func<bool>? canExecute = null)
+    {
+        var page = _pages.First(definition => definition.Id == ShellPage.SystemSettings);
+        return Workspace.CreateCommand(() =>
+        {
+            if (NavigateTo(page))
+            {
+                Settings.SelectedSection = section;
+            }
+        }, () => (canExecute?.Invoke() ?? true) && CanNavigate(page, null));
+    }
+
     private RelayCommand CreateNavigationCommand(ShellPage id, Func<bool>? canExecute = null)
     {
         var page = _pages.First(definition => definition.Id == id);
@@ -300,6 +327,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private ShellNavigationItemViewModel CreateNavigationItem(PageDefinition page, ProjectConfigEntry? project = null) =>
         new(page.Title, page.Icon, page.Id, GetPageIndex(page.Id), project,
             Workspace.CreateCommand(() => NavigateTo(page, project), () => CanNavigate(page, project)));
+
+    private ShellNavigationGroupViewModel CreateToolNavigationGroup(string title, params ShellPage[] pages) =>
+        new(title, pages.Select(page => UdsNavigationItems.Single(item => item.Page == page)).ToArray());
 
     private void OnProjectsChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
@@ -413,6 +443,10 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             page.IsVisible = IsAvailableToRole(_pages.First(definition => definition.Id == page.Page));
             page.IsSelected = page.Page == SelectedShellPage;
         }
+        foreach (var group in ToolNavigationGroups)
+        {
+            group.RefreshVisibility();
+        }
         OnPropertyChanged(nameof(VisibleToolCount));
         RefreshNavigationCommands();
     }
@@ -424,6 +458,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         NavigateToCanAdapterSettingsCommand.RaiseCanExecuteChanged();
         OpenActiveProjectConfigCommand.RaiseCanExecuteChanged();
         OpenActiveProjectFlowConfigCommand.RaiseCanExecuteChanged();
+        OpenAlgorithmConfigCommand.RaiseCanExecuteChanged();
         OpenProjectFlashFlowCommand.RaiseCanExecuteChanged();
         OpenProjectFirmwareFlashCommand.RaiseCanExecuteChanged();
 

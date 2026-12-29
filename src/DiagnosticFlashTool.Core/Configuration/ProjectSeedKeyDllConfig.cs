@@ -27,6 +27,10 @@ public sealed record ProjectSeedKeyDllConfig
     [JsonPropertyName("Options")]
     public string Options { get; init; } = string.Empty;
 
+    [JsonPropertyName("Remark")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Remark { get; init; }
+
     [JsonPropertyName("TimeoutMs")]
     public int TimeoutMs { get; init; } = 10_000;
 }

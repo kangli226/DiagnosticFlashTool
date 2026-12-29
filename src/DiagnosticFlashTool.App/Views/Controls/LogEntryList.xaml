@@ -6,35 +6,97 @@
              xmlns:appControls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
              xmlns:vm="clr-namespace:DiagnosticFlashTool.App.ViewModels">
     <UserControl.Resources>
-        <DataTemplate x:Key="LogEntryTemplate">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="52" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding LevelText}" Tag="{Binding Kind}"
-                           FontSize="{StaticResource FontSize.Assist}"
-                           LineHeight="{StaticResource LineHeight.Assist}"
-                           LineStackingStrategy="BlockLineHeight"
-                           Style="{StaticResource StatusValueTextStyle}" />
-                <TextBlock Grid.Column="1" Text="{Binding Text}" ToolTip="{Binding Text}"
-                           Foreground="{StaticResource LogTextBrush}"
-                           FontFamily="{StaticResource Font.Mono}"
-                           FontSize="{StaticResource FontSize.Assist}"
-                           LineHeight="{StaticResource LineHeight.Assist}"
-                           LineStackingStrategy="BlockLineHeight"
-                           TextTrimming="CharacterEllipsis" />
-            </Grid>
+        <ToolTip x:Key="FullLogEntryToolTip">
+            <TextBlock Text="{Binding PlacementTarget.DataContext.Text, RelativeSource={RelativeSource AncestorType=ToolTip}}"
+                       MaxWidth="480" TextWrapping="Wrap" />
+        </ToolTip>
+
+        <DataTemplate x:Key="LogTableTemplate">
+            <DataGrid ItemsSource="{Binding ItemsSource}" IsReadOnly="True" Style="{StaticResource DataGrid.Log}"
+                      AutomationProperties.Name="{Binding (AutomationProperties.Name)}"
+                      ScrollViewer.VerticalScrollBarVisibility="{Binding VerticalScrollBarVisibility}"
+                      Loaded="Table_Loaded" Unloaded="Table_Unloaded">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="#" Width="50" MinWidth="48" Binding="{Binding Number}"
+                                        ElementStyle="{StaticResource DataGrid.MonoCellText}" />
+                    <!-- 时间列省略日期，跨日记录仍按完整时间排序。 -->
+                    <DataGridTemplateColumn Header="时间&#x0a;(HH:mm:ss.fff)" Width="122" MinWidth="112"
+                                            SortMemberPath="Timestamp" ClipboardContentBinding="{Binding Timestamp}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}"
+                                           Style="{StaticResource DataGrid.MonoCellText}">
+                                    <TextBlock.ToolTip>
+                                        <ToolTip Content="{Binding Timestamp}" ContentStringFormat="{}{0:yyyy-MM-dd HH:mm:ss.fff}" />
+                                    </TextBlock.ToolTip>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="级别" Width="82" MinWidth="78" SortMemberPath="Kind"
+                                            ClipboardContentBinding="{Binding LevelText}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Tag="{Binding Kind}" Style="{StaticResource StatusBadgeBorderStyle}"
+                                        Margin="{Binding Padding, RelativeSource={RelativeSource AncestorType=DataGridCell}}"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Tag="{Binding Kind}" Style="{StaticResource StatusDotStyle}" />
+                                        <TextBlock x:Name="Level" Text="{Binding LevelText}" Margin="{StaticResource PageHeaderContentMargin}"
+                                                   Style="{StaticResource StatusBadgeTextStyle}" />
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:DiagnosticStatusKind.Neutral}">
+                                        <Setter TargetName="Level" Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="项目" Width="104" MinWidth="84" SortMemberPath="SourceText"
+                                            ClipboardContentBinding="{Binding SourceText}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource StatusBadgeBorderStyle}" BorderThickness="0"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                                        Margin="{Binding Padding, RelativeSource={RelativeSource AncestorType=DataGridCell}}"
+                                        ToolTip="{StaticResource FullLogEntryToolTip}">
+                                    <TextBlock Text="{Binding ProjectName, TargetNullValue='通用 UDS'}"
+                                               Style="{StaticResource StatusBarCodeTextStyle}" TextTrimming="CharacterEllipsis" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="日志内容 / 事件详情" Width="*" MinWidth="180" SortMemberPath="Message"
+                                            ClipboardContentBinding="{Binding Message}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock x:Name="Message" Text="{Binding Message}" Style="{StaticResource DataGrid.LogMessageCellText}"
+                                           ToolTip="{StaticResource FullLogEntryToolTip}" />
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:DiagnosticStatusKind.Success}">
+                                        <Setter TargetName="Message" Property="Foreground" Value="{StaticResource StatusSuccessBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:DiagnosticStatusKind.Running}">
+                                        <Setter TargetName="Message" Property="Foreground" Value="{StaticResource StatusRunningBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:DiagnosticStatusKind.Warning}">
+                                        <Setter TargetName="Message" Property="Foreground" Value="{StaticResource StatusWarningBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:DiagnosticStatusKind.Error}">
+                                        <Setter TargetName="Message" Property="Foreground" Value="{StaticResource StatusErrorBrush}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
         </DataTemplate>
 
         <DataTemplate x:Key="CompactLogEntryTemplate">
-            <Grid Background="Transparent">
-                <Grid.ToolTip>
-                    <ToolTip>
-                        <TextBlock Text="{Binding PlacementTarget.DataContext.Text, RelativeSource={RelativeSource AncestorType=ToolTip}}"
-                                   MaxWidth="480" TextWrapping="Wrap" />
-                    </ToolTip>
-                </Grid.ToolTip>
+            <Grid Background="Transparent" ToolTip="{StaticResource FullLogEntryToolTip}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="60" />
                     <ColumnDefinition Width="*" />
@@ -79,44 +141,42 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+        <DataTemplate x:Key="CompactLogListTemplate">
+            <ListBox ItemsSource="{Binding ItemsSource}" ItemTemplate="{StaticResource CompactLogEntryTemplate}"
+                     AutomationProperties.Name="{Binding (AutomationProperties.Name)}"
+                     controls:ListBoxAutoScrollBehavior.IsEnabled="{Binding AutoScrollEnabled}"
+                     ScrollViewer.VerticalScrollBarVisibility="{Binding VerticalScrollBarVisibility}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     Style="{StaticResource LogListBoxStyle}" Background="Transparent" BorderThickness="0" Padding="0"
+                     SelectionMode="Extended" VirtualizingPanel.ScrollUnit="Pixel">
+                <ListBox.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="复制完整记录" Command="ApplicationCommands.Copy"
+                                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                    </ContextMenu>
+                </ListBox.ContextMenu>
+                <ListBox.CommandBindings>
+                    <CommandBinding Command="ApplicationCommands.Copy"
+                                    CanExecute="CopyEntries_CanExecute"
+                                    Executed="CopyEntries_Executed" />
+                </ListBox.CommandBindings>
+            </ListBox>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid>
-        <ListBox x:Name="Entries"
-                 ItemsSource="{Binding ItemsSource, ElementName=Root}"
-                 AutomationProperties.Name="{Binding (AutomationProperties.Name), ElementName=Root}"
-                 controls:ListBoxAutoScrollBehavior.IsEnabled="{Binding AutoScrollEnabled, ElementName=Root}"
-                 ScrollViewer.VerticalScrollBarVisibility="{Binding VerticalScrollBarVisibility, ElementName=Root}"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <ListBox.Style>
-                <Style TargetType="ListBox" BasedOn="{StaticResource LogListBoxStyle}">
-                    <Setter Property="ItemTemplate" Value="{StaticResource LogEntryTemplate}" />
+        <ContentPresenter Content="{Binding ElementName=Root}">
+            <ContentPresenter.Style>
+                <Style TargetType="ContentPresenter">
+                    <Setter Property="ContentTemplate" Value="{StaticResource LogTableTemplate}" />
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True">
-                            <Setter Property="ItemTemplate" Value="{StaticResource CompactLogEntryTemplate}" />
-                            <Setter Property="Background" Value="Transparent" />
-                            <Setter Property="BorderThickness" Value="0" />
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="SelectionMode" Value="Extended" />
-                            <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
-                            <Setter Property="ContextMenu">
-                                <Setter.Value>
-                                    <ContextMenu>
-                                        <MenuItem Header="复制完整记录" Command="ApplicationCommands.Copy"
-                                                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                                    </ContextMenu>
-                                </Setter.Value>
-                            </Setter>
+                            <Setter Property="ContentTemplate" Value="{StaticResource CompactLogListTemplate}" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
-            </ListBox.Style>
-            <ListBox.CommandBindings>
-                <CommandBinding Command="ApplicationCommands.Copy"
-                                CanExecute="CopyEntries_CanExecute"
-                                Executed="CopyEntries_Executed" />
-            </ListBox.CommandBindings>
-        </ListBox>
+            </ContentPresenter.Style>
+        </ContentPresenter>
 
         <StackPanel VerticalAlignment="Center" Margin="{StaticResource CardContentPadding}"
                     IsHitTestVisible="False">
@@ -124,7 +184,7 @@
                 <Style TargetType="StackPanel">
                     <Setter Property="Visibility" Value="Collapsed" />
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasItems, ElementName=Entries}" Value="False">
+                        <DataTrigger Binding="{Binding ItemsSource.Count, ElementName=Root, FallbackValue=0}" Value="0">
                             <Setter Property="Visibility" Value="Visible" />
                         </DataTrigger>
                     </Style.Triggers>

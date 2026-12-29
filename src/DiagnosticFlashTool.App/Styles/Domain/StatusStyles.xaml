@@ -5,6 +5,7 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Brushes.xaml" />
         <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Typography.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/Controls/PageHeaderStyles.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="StatusValueTextStyle" TargetType="TextBlock">
@@ -98,6 +99,33 @@
             </DataTrigger>
         </Style.Triggers>
     </Style>
+
+    <DataTemplate x:Key="SectionCountTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                       FontWeight="{Binding FontWeight, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+            <Border x:Name="Badge" Tag="{Binding Kind}" Style="{StaticResource StatusBadgeBorderStyle}"
+                    Margin="{StaticResource PageHeaderContentMargin}" Padding="{StaticResource PageHeaderContentMargin}"
+                    MinWidth="{StaticResource ControlHeight.StatusBarAction}" MinHeight="{StaticResource ControlHeight.StatusBarAction}"
+                    VerticalAlignment="Center" BorderThickness="0">
+                <TextBlock x:Name="Count" Text="{Binding Count}" Style="{StaticResource StatusBadgeTextStyle}" />
+            </Border>
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Null}">
+                <Setter TargetName="Badge" Property="Background" Value="{StaticResource PrimarySoftBrush}" />
+                <Setter TargetName="Count" Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:DiagnosticStatusKind.Neutral}">
+                <Setter TargetName="Count" Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Count}" Value="0">
+                <Setter TargetName="Badge" Property="Background" Value="{StaticResource NeutralSoftBrush}" />
+                <Setter TargetName="Count" Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
 
     <Style x:Key="ProgressValueTextStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource FontSize.CardTitle}" />

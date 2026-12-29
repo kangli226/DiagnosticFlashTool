@@ -37,11 +37,12 @@ internal static class Program
             return 0;
         }
 
+        bool reviewSettings = args is ["--settings-review"];
         PreviewOptions options;
         string runPrefix;
         try
         {
-            options = PreviewOptions.Parse(args, AppContext.BaseDirectory);
+            options = PreviewOptions.Parse(reviewSettings ? [] : args, AppContext.BaseDirectory);
             Directory.CreateDirectory(options.OutputDirectory);
             runPrefix = $"preview-{DateTime.Now:yyyyMMdd-HHmmssfff}-{Guid.NewGuid():N}";
             var mockDirectory = Path.Combine(AppContext.BaseDirectory, $"mock-data-{runPrefix}");
@@ -66,6 +67,12 @@ internal static class Program
         {
             var app = new DiagnosticApp();
             app.InitializeComponent();
+            if (reviewSettings)
+            {
+                app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                app.StartupUri = new Uri("pack://application:,,,/DiagnosticFlashTool.UiPreview;component/SettingsReviewWindow.xaml");
+                return app.Run();
+            }
             app.StartupUri = new Uri("pack://application:,,,/DiagnosticFlashTool;component/MainWindow.xaml");
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             EventManager.RegisterClassHandler(typeof(MainWindow), FrameworkElement.LoadedEvent,
@@ -354,6 +361,7 @@ internal static class Program
         选项：
           --all                 捕获全部 Shell 页面（默认）
           --page <ShellPage>    仅捕获一个页面，例如 DeveloperOptions 或 FlowConfig
+          --settings-review     单独使用，打开系统设置交互原型与原版问题标注
           --output <目录>       输出根目录，默认为当前工具构建输出目录
           --width <DIP>         主窗口宽度，默认 1180
           --height <DIP>        主窗口高度，默认 760

@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.IO;
 using System.Text;
+using System.Windows;
+using DiagnosticFlashTool.App.Utilities;
 using DiagnosticFlashTool.Core.Can;
 using DiagnosticFlashTool.Core.Util;
-using Microsoft.Win32;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
@@ -21,19 +21,25 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
         InitializeDeveloperOptionCommands();
         session.FrameReceived += OnFrameReceived;
         session.FrameSent += OnFrameSent;
-        workspace.CommandsChanged += SendManualFrameCommand.RaiseCanExecuteChanged;
+        session.FlashDiagnostics.PropertyChanged += (_, args) =>
+        {
+            if (IsUdsCommunicationView && args.PropertyName == nameof(FlashDiagnosticsViewModel.CommunicationCounts))
+            {
+                UpdateCommunicationCounts();
+            }
+        };
+        workspace.CommandsChanged += () =>
+        {
+            SendManualFrameCommand.RaiseCanExecuteChanged();
+            ToggleFrameCaptureCommand.RaiseCanExecuteChanged();
+            RaiseFrameHistoryCommandStates();
+        };
         workspace.PropertyChanged += (_, args) =>
         {
             if (_manualFrameCanProtocol is null &&
                 args.PropertyName is nameof(Workspace.SelectedProject) or nameof(Workspace.IsProjectWorkspace) or nameof(Workspace.IsConnected))
             {
                 OnPropertyChanged(nameof(ManualFrameCanProtocol));
-            }
-
-            if (IsFrameFilterEnabled &&
-                args.PropertyName is nameof(Workspace.SelectedProject) or nameof(Workspace.IsProjectWorkspace))
-            {
-                Frames.Clear();
             }
         };
     }
@@ -45,10 +51,19 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
     private string _manualFrameIntervalMillisecondsText = "100";
     private string? _manualFrameCanProtocol;
     private string _selectedCommunicationView = CanFrameView;
+    private (int Visible, int Retained) _communicationCounts;
     private bool _isManualFrameLoopEnabled;
-    private bool _isFrameCapturePaused;
-    private bool _isFrameFilterEnabled;
+    private bool _isCanCapturePaused;
+    private bool _isFrameAutoScrollEnabled = true;
+    private string _selectedFrameDirectionFilter = "全部";
+    private string _selectedFrameTimeDisplayMode = "绝对时间";
+    private string _frameSearchText = string.Empty;
+    private readonly List<CanFrameRow> _displayFrameHistory = [];
+    private DateTime? _frameTimeOrigin;
+    private const int MaxVisibleFrameEntries = 1000;
     public ObservableCollection<CanFrameRow> Frames { get; } = [];
+    public ObservableCollection<string> FrameDirectionFilters { get; } = ["全部", "RX", "TX"];
+    public ObservableCollection<string> FrameTimeDisplayModes { get; } = ["绝对时间", "相对时间"];
 
     public string SelectedCommunicationView
     {
@@ -59,14 +74,23 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
             {
                 OnPropertyChanged(nameof(IsCanFrameView));
                 OnPropertyChanged(nameof(IsUdsCommunicationView));
-                OnPropertyChanged(nameof(CommunicationHeaderText));
+                OnPropertyChanged(nameof(CommunicationViewTitle));
+                OnPropertyChanged(nameof(FrameCaptureHintText));
+                OnPropertyChanged(nameof(FrameCapturePausedText));
+                NotifyCaptureStateChanged();
+                UpdateCommunicationCounts();
             }
         }
     }
 
-    public string CommunicationHeaderText => IsUdsCommunicationView
-        ? "通信记录：刷写 UDS 诊断协议"
-        : "通信记录";
+    public string CommunicationViewTitle => IsUdsCommunicationView ? "刷写 UDS 诊断" : CanFrameView;
+
+    public string CommunicationSummaryText => _communicationCounts switch
+    {
+        (_, 0) => "暂无记录",
+        var (visible, retained) when visible == retained => $"可见 {visible} 条",
+        var (visible, retained) => $"可见 {visible} 条 · 保留 {retained} 条"
+    };
 
     public bool IsCanFrameView
     {
@@ -143,8 +167,7 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
         {
             try
             {
-                var count = HexUtil.ParseBytes(ManualFrameData).Length;
-                return count == 1 ? "1 Byte" : $"{count} Bytes";
+                return $"{HexUtil.ParseBytes(ManualFrameData).Length} 字节";
             }
             catch (Exception ex) when (ex is FormatException or OverflowException)
             {
@@ -153,39 +176,74 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
         }
     }
 
-    public bool IsFrameCapturePaused
+    public bool IsFrameCapturePaused => IsUdsCommunicationView
+        ? Session.FlashDiagnostics.IsDisplayPaused
+        : _isCanCapturePaused;
+
+    public string FrameCapturePausedText => IsUdsCommunicationView ? "已暂停显示" : "已暂停显示接收帧";
+
+    public string FrameCaptureHintText => IsUdsCommunicationView
+        ? "仅暂停显示，刷写和记录继续进行，点击“继续”可补齐暂停期间的记录"
+        : "仅暂停显示新接收的 CAN 报文，发送和历史记录不受影响";
+
+    public bool IsFrameAutoScrollEnabled
     {
-        get => _isFrameCapturePaused;
-        private set
+        get => _isFrameAutoScrollEnabled;
+        set => SetProperty(ref _isFrameAutoScrollEnabled, value);
+    }
+
+    public string SelectedFrameDirectionFilter
+    {
+        get => _selectedFrameDirectionFilter;
+        set
         {
-            if (SetProperty(ref _isFrameCapturePaused, value))
+            if (SetProperty(ref _selectedFrameDirectionFilter, value))
             {
-                OnPropertyChanged(nameof(FrameCaptureActionText));
+                Session.FlashDiagnostics.SelectedDirectionFilter = value;
+                ApplyFrameFilters();
             }
         }
     }
 
-    public bool IsFrameFilterEnabled
+    public string SelectedFrameTimeDisplayMode
     {
-        get => _isFrameFilterEnabled;
-        private set
+        get => _selectedFrameTimeDisplayMode;
+        set
         {
-            if (SetProperty(ref _isFrameFilterEnabled, value))
+            if (SetProperty(ref _selectedFrameTimeDisplayMode, value))
             {
-                OnPropertyChanged(nameof(FrameFilterActionText));
+                Session.FlashDiagnostics.UseRelativeTime = value == "相对时间";
+                ApplyFrameFilters();
+            }
+        }
+    }
+
+    public string FrameSearchText
+    {
+        get => _frameSearchText;
+        set
+        {
+            if (SetProperty(ref _frameSearchText, value))
+            {
+                Session.FlashDiagnostics.SearchText = value;
+                ApplyFrameFilters();
             }
         }
     }
 
     public string FrameCaptureActionText => IsFrameCapturePaused ? "继续" : "暂停";
-    public string FrameFilterActionText => IsFrameFilterEnabled ? "过滤开启" : "过滤关闭";
+    public string EmptyFrameHintText => _displayFrameHistory.Count > 0
+        ? "请调整筛选关键词或通信方向。"
+        : _isCanCapturePaused
+            ? "接收显示已暂停，点击“继续”可查看新报文。"
+            : "连接设备并开始捕获后，报文将在这里显示。";
+
     private readonly List<CanFrameRow> _frameHistory = [];
 
     public AsyncRelayCommand SendManualFrameCommand { get; private set; } = null!;
     public RelayCommand ClearFramesCommand { get; private set; } = null!;
     public RelayCommand ToggleFrameCaptureCommand { get; private set; } = null!;
-    public RelayCommand ToggleFrameFilterCommand { get; private set; } = null!;
-    public RelayCommand ExportFramesCommand { get; private set; } = null!;
+    public AsyncRelayCommand ExportFramesCommand { get; private set; } = null!;
     public RelayCommand IncreaseManualFrameIntervalCommand { get; private set; } = null!;
     public RelayCommand DecreaseManualFrameIntervalCommand { get; private set; } = null!;
 
@@ -241,38 +299,65 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
 
     private void ClearFrames()
     {
+        var result = MessageBox.Show(
+            $"将清空“{CommunicationViewTitle}”的全部通信记录及可导出的历史，且无法恢复。是否继续？",
+            "确认清空通信记录",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No);
+        if (result == MessageBoxResult.Yes)
+        {
+            ClearCommunicationHistory();
+        }
+    }
+
+    internal void ClearCommunicationHistory()
+    {
+        if (IsUdsCommunicationView)
+        {
+            Session.FlashDiagnostics.ClearCommunications();
+            return;
+        }
+
         Frames.Clear();
+        _displayFrameHistory.Clear();
         _frameHistory.Clear();
+        _frameTimeOrigin = null;
+        OnPropertyChanged(nameof(EmptyFrameHintText));
+        UpdateCommunicationCounts();
     }
 
     private void ToggleFrameCapture()
     {
-        IsFrameCapturePaused = !IsFrameCapturePaused;
-        Log.AppendLog(IsFrameCapturePaused ? "CAN 接收显示已暂停" : "CAN 接收显示已继续");
-    }
-
-    private void ToggleFrameFilter()
-    {
-        IsFrameFilterEnabled = !IsFrameFilterEnabled;
-        Frames.Clear();
-        Log.AppendLog(IsFrameFilterEnabled
-            ? "CAN ID 过滤已开启，仅显示当前配置相关 ID"
-            : "CAN ID 过滤已关闭");
-    }
-
-    private void ExportFrames()
-    {
-        if (_frameHistory.Count == 0)
+        if (IsUdsCommunicationView)
         {
-            Workspace.SetStatus("当前没有可导出的报文", DiagnosticStatusKind.Warning);
-            Log.AppendLog("CAN 报文导出失败：当前没有可导出的报文");
-            return;
+            Session.FlashDiagnostics.IsDisplayPaused = !Session.FlashDiagnostics.IsDisplayPaused;
+        }
+        else
+        {
+            _isCanCapturePaused = !_isCanCapturePaused;
+            OnPropertyChanged(nameof(EmptyFrameHintText));
         }
 
+        NotifyCaptureStateChanged();
+        Log.AppendLog($"{CommunicationViewTitle}显示已{(IsFrameCapturePaused ? "暂停" : "继续")}");
+    }
+
+    private void NotifyCaptureStateChanged()
+    {
+        OnPropertyChanged(nameof(IsFrameCapturePaused));
+        OnPropertyChanged(nameof(FrameCaptureActionText));
+    }
+
+    private async Task ExportFramesAsync(CancellationToken cancellationToken)
+    {
+        var title = CommunicationViewTitle;
+        var prefix = IsUdsCommunicationView ? "uds-communications" : "can-frames";
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
-            Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
-            FileName = $"can-frames-{DateTime.Now:yyyyMMdd-HHmmss}.csv"
+            Title = $"导出{title}记录",
+            Filter = "CSV 文件 (*.csv)|*.csv|所有文件 (*.*)|*.*",
+            FileName = $"{prefix}-{DateTime.Now:yyyyMMdd-HHmmss}.csv"
         };
 
         if (dialog.ShowDialog() != true)
@@ -282,28 +367,37 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
 
         try
         {
-            var exportFrames = _frameHistory.ToArray();
-            var lines = new[] { "Time,Direction,Channel,ID,Format,Protocol,BRS,ESI,DLC,Data" }
-                .Concat(exportFrames.Select(frame => string.Join(
-                    ",",
-                    frame.Timestamp,
-                    frame.Direction,
-                    frame.Channel,
-                    frame.IdText,
-                    frame.FormatText,
-                    frame.ProtocolText,
-                    frame.BrsText,
-                    frame.EsiText,
-                    frame.Dlc,
-                    frame.DataText)));
-            File.WriteAllLines(dialog.FileName, lines);
-            Workspace.SetStatus("报文已导出", DiagnosticStatusKind.Success);
+            await ExportHistoryAsync(dialog.FileName, cancellationToken);
+            Workspace.SetStatus($"{title}已导出", DiagnosticStatusKind.Success);
+            Log.AppendLog($"{title}记录已导出。");
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Workspace.SetStatus("导出报文失败", DiagnosticStatusKind.Error);
-            Log.AppendLog($"Export frames failed: {ex.Message}");
+            var message = $"导出{title}失败，请检查文件是否被占用及目录写入权限。";
+            Workspace.SetStatus(message, DiagnosticStatusKind.Error);
+            Log.AppendLog($"{message} {ex.Message}");
         }
+    }
+
+    internal Task ExportHistoryAsync(string path, CancellationToken cancellationToken)
+    {
+        // 在 UI 线程固定历史范围，长载荷格式化和写盘不占用刷写通知所用的调度器。
+        var lines = IsUdsCommunicationView
+            ? Session.FlashDiagnostics.SnapshotHistory().Select(FormatUdsRecord)
+                .Prepend("Time,Node,Direction,Data")
+            : _frameHistory.ToArray().Select(frame => string.Join(",",
+                frame.Timestamp, frame.Direction, frame.Channel, frame.IdText, frame.FormatText,
+                frame.ProtocolText, frame.BrsText, frame.EsiText, frame.Dlc, frame.DataText))
+                .Prepend("Time,Direction,Channel,ID,Format,Protocol,BRS,ESI,DLC,Data");
+        var encoding = IsUdsCommunicationView ? Encoding.UTF8 : new UTF8Encoding(false);
+        return LogFileExporter.WriteLinesAsync(path, lines, encoding, cancellationToken);
+    }
+
+    private static string FormatUdsRecord(FlashCommunicationRow row)
+    {
+        var node = row.NodeName.Replace("\"", "\"\"");
+        var data = row.IsTimeout ? row.DataPreview : row.FullDataText;
+        return $"{row.Timestamp},\"{node}\",{row.Direction},{data}";
     }
 
     private void AddFrame(string direction, CanFrame frame)
@@ -318,53 +412,78 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
                 _frameHistory.RemoveAt(0);
             }
 
-            if ((IsFrameCapturePaused && string.Equals(direction, "RX", StringComparison.Ordinal))
-                || !FrameMatchesFilter(frame))
+            if (_isCanCapturePaused && string.Equals(direction, "RX", StringComparison.Ordinal))
             {
+                UpdateCommunicationCounts();
                 return;
             }
 
-            Frames.Add(row);
-            while (Frames.Count > 1000)
+            _frameTimeOrigin ??= row.TimestampValue;
+            row.UpdateTimestampDisplay(SelectedFrameTimeDisplayMode == "相对时间", _frameTimeOrigin);
+            _displayFrameHistory.Add(row);
+            if (_displayFrameHistory.Count == 1)
             {
-                Frames.RemoveAt(0);
+                OnPropertyChanged(nameof(EmptyFrameHintText));
             }
+
+            if (_displayFrameHistory.Count > MaxVisibleFrameEntries)
+            {
+                var oldestFrame = _displayFrameHistory[0];
+                _displayFrameHistory.RemoveAt(0);
+                Frames.Remove(oldestFrame);
+            }
+
+            if (FrameMatchesFilters(row))
+            {
+                Frames.Add(row);
+            }
+
+            UpdateCommunicationCounts();
         });
     }
 
-    private bool FrameMatchesFilter(CanFrame frame)
+    private void ApplyFrameFilters()
     {
-        if (!IsFrameFilterEnabled)
+        Frames.Clear();
+        foreach (var frame in _displayFrameHistory)
         {
-            return true;
-        }
-
-        if (Workspace.ActiveFlashConfiguration is null)
-        {
-            return true;
-        }
-
-        var projectIds = new[]
-        {
-            Workspace.ActiveFlashConfiguration.PhysicalRequestId,
-            Workspace.ActiveFlashConfiguration.FunctionalRequestId,
-            Workspace.ActiveFlashConfiguration.ResponseAddressId
-        };
-
-        var hasValidProjectId = false;
-        foreach (var projectId in projectIds)
-        {
-            if (TryParseConfiguredCanId(projectId, out var parsedProjectId))
+            frame.UpdateTimestampDisplay(SelectedFrameTimeDisplayMode == "相对时间", _frameTimeOrigin);
+            if (FrameMatchesFilters(frame))
             {
-                hasValidProjectId = true;
-                if (frame.Id == parsedProjectId)
-                {
-                    return true;
-                }
+                Frames.Add(frame);
             }
         }
 
-        return !hasValidProjectId;
+        UpdateCommunicationCounts();
+    }
+
+    private bool FrameMatchesFilters(CanFrameRow frame)
+    {
+        if (SelectedFrameDirectionFilter is "RX" or "TX"
+            && !string.Equals(frame.Direction, SelectedFrameDirectionFilter, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return FrameMatchesSearch(frame);
+    }
+
+    private bool FrameMatchesSearch(CanFrameRow frame)
+    {
+        var searchText = FrameSearchText.Trim();
+        if (searchText.Length == 0)
+        {
+            return true;
+        }
+
+        if (searchText.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+        {
+            return uint.TryParse(searchText.AsSpan(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var searchedId)
+                && frame.Id == searchedId;
+        }
+
+        return frame.Id.ToString("X", CultureInfo.InvariantCulture).Contains(searchText, StringComparison.OrdinalIgnoreCase)
+            || frame.DataText.Contains(searchText, StringComparison.OrdinalIgnoreCase);
     }
 
     internal void OnFrameReceived(object? sender, CanFrame frame) => AddFrame("RX", frame);
@@ -395,51 +514,36 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
         return text.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? text[2..] : text;
     }
 
-    private static bool TryParseConfiguredCanId(string? value, out uint id)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            id = 0;
-            return false;
-        }
-
-        // 空值表示未配置。0x000 是合法 CAN ID，不能作为未配置标记。
-        try
-        {
-            id = HexUtil.ParseUInt32(value);
-            return true;
-        }
-        catch
-        {
-            try
-            {
-                var parsedId = ParseManualFrameId(value ?? string.Empty);
-                if (parsedId > uint.MaxValue)
-                {
-                    id = 0;
-                    return false;
-                }
-
-                id = (uint)parsedId;
-                return true;
-            }
-            catch
-            {
-                id = 0;
-                return false;
-            }
-        }
-    }
-
     private void InitializeDeveloperOptionCommands()
     {
-        ClearFramesCommand = Workspace.CreateCommand(ClearFrames, () => Workspace.IsSystemAdministrator);
+        ClearFramesCommand = Workspace.CreateCommand(ClearFrames, CanManageFrameHistory);
         ToggleFrameCaptureCommand = Workspace.CreateCommand(ToggleFrameCapture, () => Workspace.IsSystemAdministrator);
-        ToggleFrameFilterCommand = Workspace.CreateCommand(ToggleFrameFilter, () => Workspace.IsSystemAdministrator);
-        ExportFramesCommand = Workspace.CreateCommand(ExportFrames, () => Workspace.IsSystemAdministrator);
+        ExportFramesCommand = Workspace.CreateAsyncCommand(ExportFramesAsync, CanManageFrameHistory);
         IncreaseManualFrameIntervalCommand = Workspace.CreateCommand(() => AdjustManualFrameInterval(1), () => IsManualFrameLoopEnabled);
         DecreaseManualFrameIntervalCommand = Workspace.CreateCommand(() => AdjustManualFrameInterval(-1), () => IsManualFrameLoopEnabled);
         SendManualFrameCommand = Workspace.CreateAsyncCommand(SendManualFrameAsync, () => Workspace.IsSystemAdministrator && Workspace.IsConnected && Workspace.CanChangeWorkspace);
+    }
+
+    private bool CanManageFrameHistory() => Workspace.IsSystemAdministrator && _communicationCounts.Retained > 0;
+
+    private void UpdateCommunicationCounts()
+    {
+        // 筛选和暂停只影响可见条数。批量更新结束后再通知，避免逐行刷新标题。
+        var hadHistory = _communicationCounts.Retained > 0;
+        var counts = IsUdsCommunicationView
+            ? Session.FlashDiagnostics.CommunicationCounts
+            : (Frames.Count, _frameHistory.Count);
+        SetProperty(ref _communicationCounts, counts, nameof(CommunicationSummaryText));
+        if (hadHistory != (_communicationCounts.Retained > 0))
+        {
+            RaiseFrameHistoryCommandStates();
+        }
+    }
+
+    private void RaiseFrameHistoryCommandStates()
+    {
+        ExportFramesCommand.RaiseCanExecuteChanged();
+        ClearFramesCommand.RaiseCanExecuteChanged();
     }
 
     private void AdjustManualFrameInterval(int change)

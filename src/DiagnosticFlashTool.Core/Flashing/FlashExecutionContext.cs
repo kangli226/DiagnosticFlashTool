@@ -18,8 +18,11 @@ internal sealed class FlashExecutionContext
         if (request.CommunicationProgress is { } communication)
         {
             // 按请求传入观察器，避免并发的 Tester Present 归入当前流程节点。
-            ObservePayload = (isResponse, payload) =>
-                communication.Report(new(StepIndex, DateTimeOffset.Now, isResponse, payload));
+            ObservePayload = (isResponse, payload, timedOutServiceId) =>
+                communication.Report(new(StepIndex, DateTimeOffset.Now, isResponse, payload)
+                {
+                    TimedOutServiceId = timedOutServiceId
+                });
         }
     }
 

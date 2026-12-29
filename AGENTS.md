@@ -25,7 +25,7 @@ dotnet build DiagnosticFlashTool.slnx -c Debug
 dotnet run --project src/DiagnosticFlashTool.App
 ```
 
-主程序的 Debug 产物为 `src/DiagnosticFlashTool.App/bin/Debug/net10.0-windows/DiagnosticFlashTool.exe`。独立版使用 App 的 `FlashProjects` 构建配置。[刷写项目独立版](docs/发布与验收说明.md#4-刷写项目独立版)
+主程序的 Debug 产物为 `src/DiagnosticFlashTool.App/bin/Debug/net10.0-windows/DiagnosticFlashTool.exe`。独立版使用 App 的 `FlashProjects` 构建配置。[刷写项目独立版](docs/06_项目交付/发布与验收说明.md#4-刷写项目独立版)
 
 ## 代码约定
 
@@ -48,14 +48,13 @@ dotnet run --project src/DiagnosticFlashTool.App
 
 ### 界面修改流程
 
-- 新建或修改任何可见 UI 前，必须完整阅读界面设计规范，核对相关页面和 `Styles/` 资源后选定模板。编辑前在工作进度中说明页面类型、参考页面、复用资源、关键交互与状态，以及确有必要的偏离。局部修复可精简说明，仍需核对相邻布局和样式。[界面设计规范](docs/界面设计规范.md)
+- 新建或修改任何可见 UI 前，必须完整阅读界面设计规范，核对相关页面和 `Styles/` 资源后选定模板。编辑前在工作进度中说明页面类型、参考页面、复用资源、关键交互与状态，以及确有必要的偏离。局部修复可精简说明，仍需核对相邻布局和样式。[界面设计规范](docs/02_设计文档/界面设计规范.md)
 - 新页面从标准骨架和最接近的现有页面开始，复用样式、控件和模板。禁止复制样式定义、硬编码颜色或为单页重复创建已有控件模板。颜色、尺寸、间距和控件状态以当前 XAML 资源字典为准。发现文档与实现不一致时，同步修正文档或记录有意偏离。
 - 同一新视觉或布局模式用于两处及以上时，按依赖选用共享资源目录。通用 WPF 样式和控件位于 `DiagnosticFlashTool.UI/Styles/` 与 `DiagnosticFlashTool.UI/Controls/`，应用业务样式和控件位于 `DiagnosticFlashTool.App/Styles/` 与 `DiagnosticFlashTool.App/Views/Controls/`。长表格和长列表默认用 `ScrollViewer.VerticalScrollBarVisibility="Hidden"` 保留滚轮、触控板和键盘滚动，需要显式滚动提示或滑块定位时按规范说明并验证。
 
 ## 测试与验证
 
-- 会话编排、协议和配置等逻辑的测试位于 [DiagnosticFlashTool.Application.Tests](tests/DiagnosticFlashTool.Application.Tests/)。
-- 通用 WPF 工具的导航与状态测试位于 [DiagnosticFlashTool.App.Tests](tests/DiagnosticFlashTool.App.Tests/)。
+- 当前自动化测试覆盖通用 WPF 工具的[操作日志页](tests/DiagnosticFlashTool.App.Tests/SystemLogTests.cs)和[开发者选项](tests/DiagnosticFlashTool.App.Tests/DeveloperOptionsTests.cs)。
 - 离线功能验证使用 `Mock` 设备。修改 CAN、UDS 或刷写逻辑后，建议用 Mock 跑通典型流程。
 - 涉及可见 UI 时，至少执行一次 Debug 构建，按界面规范在最小窗口中检查常规、空数据、忙碌/禁用和错误等适用状态，确认无裁切、遮挡或文本溢出。无法运行的检查在交付说明中列出。
 
@@ -63,7 +62,7 @@ dotnet run --project src/DiagnosticFlashTool.App
 # 运行解决方案中的全部测试
 dotnet test DiagnosticFlashTool.slnx -c Debug
 # 指定测试项目，并按需用 --filter 缩小范围
-dotnet test tests/DiagnosticFlashTool.App.Tests/DiagnosticFlashTool.App.Tests.csproj -c Debug --filter 'FullyQualifiedName~WorkspaceNavigationTests'
+dotnet test tests/DiagnosticFlashTool.App.Tests/DiagnosticFlashTool.App.Tests.csproj -c Debug --filter 'FullyQualifiedName~SystemLogTests'
 ```
 
 ## 配置与硬件约束
@@ -85,7 +84,7 @@ dotnet test tests/DiagnosticFlashTool.App.Tests/DiagnosticFlashTool.App.Tests.cs
 ## 安全注意事项
 
 - 真实凭据和生产密钥留在仓库之外。提交或共享诊断日志和配置样例时使用脱敏数据。
-- 部署供应商 Seed&Key DLL 或接入实车台架时，核对对应构建的环境与验证步骤。[实车与外部 DLL 验收](docs/软件功能说明.md#113-实车与外部-dll-验收)
+- 部署供应商 Seed&Key DLL 或接入实车台架时，核对对应构建的环境与验证步骤。[实车与外部 DLL 验收](docs/01_需求文档/软件功能说明.md#113-实车与外部-dll-验收)
 
 ## 变更记录
 
@@ -93,7 +92,7 @@ dotnet test tests/DiagnosticFlashTool.App.Tests/DiagnosticFlashTool.App.Tests.cs
 - 分类用 `### 新增` / `### 变更` / `### 修复` / `### 移除` / `### 文档`，只写用得到的。条目前写本地日期 `YYYY-MM-DD`（Asia/Shanghai），句式是「做了什么 + 为什么 + 影响范围」，影响范围列到文件或目录级。
 - 已提交的历史条目只允许改错别字，纠错另起一条。删除或改名要写明原路径和新路径。
 - `.githooks/pre-commit` 拒绝「改了文件但没暂存 `CHANGELOG.md`」的提交，仓库已启用 `git config core.hooksPath .githooks`，换克隆后要重新执行一次。跑不了钩子的环境用 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-changelog.ps1` 自查，输出必须是「通过」；该脚本必须保存为 UTF-8 with BOM，否则 Windows PowerShell 5.1 会把中文按 GBK 解析而报语法错误。钩子被触发时补写条目再提交，不用 `git commit --no-verify`；确需跳过时在提交说明里写明原因。
-- 界面改动的设计层细节仍写在 [界面设计变更记录](docs/界面设计变更记录.md)，CHANGELOG 只记一行结论并链接该文档，不重复叙述。
+- 界面改动的设计层细节仍写在 [界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)，CHANGELOG 只记一行结论并链接该文档，不重复叙述。
 
 ## 提交与 PR
 

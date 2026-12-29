@@ -1,0 +1,110 @@
+<Window x:Class="DiagnosticFlashTool.UiPreview.SettingsReviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:DiagnosticFlashTool.App.Views;assembly=DiagnosticFlashTool"
+        xmlns:vm="clr-namespace:DiagnosticFlashTool.App.ViewModels;assembly=DiagnosticFlashTool"
+        xmlns:controls="clr-namespace:DiagnosticFlashTool.UI.Controls;assembly=DiagnosticFlashTool.UI"
+        Title="系统设置 · 设计评审" MinWidth="1180" MinHeight="760" Width="1280" Height="860"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        FontFamily="{StaticResource Font.UI}" Background="{StaticResource AppBackgroundBrush}">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:ShellNavigationItemViewModel}">
+            <RadioButton Content="{Binding Title}" Tag="{Binding Icon}" Style="{StaticResource ShellNavRadioButtonStyle}"
+                         Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
+                         IsEnabled="{Binding CanNavigate}" IsChecked="{Binding IsSelected, Mode=OneWay}" Checked="Navigation_Checked" />
+        </DataTemplate>
+        <Style x:Key="Annotation" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource InverseTextBrush}" />
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+            <Setter Property="Padding" Value="8,3" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Background="{StaticResource AppBackgroundBrush}">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card.Compact}">
+            <DockPanel>
+                <controls:PageSectionNavigation x:Name="ReviewMode" Style="{StaticResource PageSectionNavigationStyle}"
+                                                SelectedIndex="0" AutomationProperties.Name="评审视图" DockPanel.Dock="Left">
+                    <ListBoxItem x:Name="Prototype" Content="优化后原型" />
+                    <ListBoxItem x:Name="Original" Content="原版问题标注" />
+                </controls:PageSectionNavigation>
+                <TextBlock Text="{Binding Notice}" Style="{StaticResource HintTextStyle}" HorizontalAlignment="Right" />
+            </DockPanel>
+        </Border>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{StaticResource ShellSidebarWidth}" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Background="{StaticResource SidebarBrush}" Padding="{StaticResource ShellSidebarPadding}">
+                <StackPanel>
+                    <ItemsControl Focusable="False" ItemsSource="{Binding Shell.ToolNavigationGroups}"
+                                  ItemTemplate="{StaticResource ShellToolNavigationGroupTemplate}" />
+                    <Border Style="{StaticResource ShellNavDividerStyle}" />
+                    <TextBlock Text="刷写项目" Style="{StaticResource ShellNavGroupTextStyle}" Margin="{StaticResource ShellSidebarPadding}" />
+                    <ItemsControl ItemsSource="{Binding Shell.ProjectNavigationItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Expander IsExpanded="{Binding IsExpanded}" Style="{StaticResource ShellNavigationExpanderStyle}">
+                                    <Expander.Header>
+                                        <TextBlock Text="{Binding Project.ProjectName}" Style="{StaticResource ShellNavGroupTextStyle}" />
+                                    </Expander.Header>
+                                    <Border Style="{StaticResource ShellProjectChildrenStyle}">
+                                        <ItemsControl ItemsSource="{Binding Pages}" />
+                                    </Border>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <views:SystemSettingsView Grid.Column="1" x:Name="Settings"
+                                      Visibility="{Binding IsSelected, ElementName=Prototype, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            <Grid Grid.Column="1" Style="{StaticResource PageRootGridStyle}"
+                  Visibility="{Binding IsSelected, ElementName=Original, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                    <ColumnDefinition Width="224" />
+                </Grid.ColumnDefinitions>
+                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top">
+                    <!-- 坐标对应原版 1180 × 760 DIP 截图的内容区，图片和标注一起缩放。 -->
+                    <Canvas Width="898" Height="662">
+                        <Image Width="898" Height="662" Source="/DiagnosticFlashTool.UiPreview;component/SettingsOriginal.png"
+                               AutomationProperties.Name="改版前的系统设置页，目录已脱敏" />
+                        <TextBlock Canvas.Left="94" Canvas.Top="11" Style="{StaticResource Annotation}" Text="01" />
+                        <TextBlock Canvas.Left="389" Canvas.Top="233" Style="{StaticResource Annotation}" Text="02" />
+                        <TextBlock Canvas.Left="576" Canvas.Top="338" Style="{StaticResource Annotation}" Text="03" />
+                        <TextBlock Canvas.Left="711" Canvas.Top="428" Style="{StaticResource Annotation}" Text="04" />
+                        <TextBlock Canvas.Left="94" Canvas.Top="523" Style="{StaticResource Annotation}" Text="05" />
+                        <TextBlock Canvas.Left="848" Canvas.Top="11" Style="{StaticResource Annotation}" Text="06" />
+                    </Canvas>
+                </Viewbox>
+                <Border Grid.Column="2" Style="{StaticResource Card.Form}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="01   常用选项分散" Style="{StaticResource SectionHeaderTextStyle}" />
+                        <TextBlock Text="角色和后台运行各占一张卡。合并后可并排查看权限和关闭行为。"
+                                   Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="02   适配器信息不足" Style="{StaticResource SectionHeaderTextStyle}" Margin="{StaticResource PageCardTopGap}" />
+                        <TextBlock Text="原版只有设备和通道。新版可检测设备，并按模式显示波特率。"
+                                   Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="03   覆盖和删除容易误触" Style="{StaticResource SectionHeaderTextStyle}" Margin="{StaticResource PageCardTopGap}" />
+                        <TextBlock Text="原版将维护操作放在标题栏。新版单独分组，执行前确认影响范围。"
+                                   Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="04   查看完整路径" Style="{StaticResource SectionHeaderTextStyle}" Margin="{StaticResource PageCardTopGap}" />
+                        <TextBlock Text="悬停在路径框上可查看完整路径。点击“打开位置”旁的箭头可更改目录或文件。"
+                                   Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="05   日志设置难查找" Style="{StaticResource SectionHeaderTextStyle}" Margin="{StaticResource PageCardTopGap}" />
+                        <TextBlock Text="从操作日志页点击“日志设置”，即可直达“日志存储”卡片。"
+                                   Style="{StaticResource SettingAssistTextStyle}" />
+                        <TextBlock Text="06   保存结果不可见" Style="{StaticResource SectionHeaderTextStyle}" Margin="{StaticResource PageCardTopGap}" />
+                        <TextBlock Text="新版保留自动保存，在右上角显示写入结果和失败时的处理建议。"
+                                   Style="{StaticResource SettingAssistTextStyle}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

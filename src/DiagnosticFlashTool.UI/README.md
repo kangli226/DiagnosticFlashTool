@@ -14,7 +14,9 @@ WPF 项目引用 `DiagnosticFlashTool.UI.csproj`，在 `App.xaml` 将 `Applicati
 <ResourceDictionary Source="pack://application:,,,/DiagnosticFlashTool.UI;component/Styles/ComponentStyles.xaml" />
 ```
 
-共享资源提供颜色、画刷、字体和尺寸，以及 `Button.*`、`Input.*`、`DataGrid.*`、`Card.*`、`HeaderedCard.*`、`FormFieldRowStyle` 和 `PageHeader.Standard` 等样式。[资源索引](../../docs/界面设计规范.md#3-资源入口与准入)
+共享资源提供颜色、画刷、字体和尺寸，以及 `Button.*`、`Input.*`、`DataGrid.*`、`Card.*`、`HeaderedCard.*`、`FormFieldRowStyle` 和 `PageHeader.Standard` 等样式。[资源索引](../../docs/02_设计文档/界面设计规范.md#3-资源入口与准入)
+
+扩展控件时按[圆角分级与复用](../../docs/02_设计文档/界面设计规范.md#84-圆角分级与复用)继承共享样式。新模板从 [Brushes.xaml](Styles/Brushes.xaml) 选取对应的圆角资源，进度条沿用 [`SoftProgressBarStyle`](../../docs/02_设计文档/界面设计模板.md#进度条)。
 
 ## 控件
 
