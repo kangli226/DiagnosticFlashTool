@@ -79,8 +79,10 @@ public sealed class ProjectAlgorithmTests : IDisposable
         projects[0]!["Custom"] = 42;
         File.WriteAllText(_paths.ProjectConfigPath, projects.ToJsonString());
         Assert.Equal(3, Page.Rows.Count);
-        Assert.All(Page.Rows, item => Assert.False(item.DeleteCommand.CanExecute(null)));
+        Assert.False(Page.DeleteCommand.CanExecute(null));
         var editor = AddCrc("CRC_A");
+        Assert.False(editor.ShowDelete);
+        Assert.False(Page.DeleteCommand.CanExecute(null));
         editor.Expected = "29B1";
         Page.CheckCommand.Execute(null);
         Assert.Contains("与预期一致", Page.Feedback);
@@ -105,13 +107,21 @@ public sealed class ProjectAlgorithmTests : IDisposable
         Assert.Equal("下载", saved.Remark);
         Assert.Equal("CRC_NEW", saved.AlgorithmName);
 
-        Find("CRC_NEW").DeleteCommand.Execute(null);
+        Find("CRC_NEW").EditCommand.Execute(null);
+        var details = Page.Editor!;
+        Assert.True(details.ShowDelete);
+        Page.DeleteCommand.Execute(null);
         Assert.True(Page.IsDeleting);
+        Assert.False(Page.DeleteCommand.CanExecute(null));
+        Assert.False(Page.SaveCommand.CanExecute(null));
         Page.DismissCommand.Execute(null);
+        Assert.Same(details, Page.Editor);
         Assert.NotNull(Current.CrcAlgorithms);
-        Find("CRC_NEW").DeleteCommand.Execute(null);
+        Page.DeleteCommand.Execute(null);
         Page.ConfirmDeleteCommand.Execute(null);
-        Assert.False(Page.IsDeleting, Page.Feedback);
+        Assert.False(Page.IsDeleting, Page.DeleteError);
+        Assert.False(Page.ShowEditor);
+        Assert.False(Page.ConfirmDeleteCommand.CanExecute(null));
         Assert.Null(Workspace.ProjectRepository.LoadAll()[0].CrcAlgorithms);
         Assert.DoesNotContain("CRC_NEW", Flow.FlowCrcAlgorithmOptions);
         var after = JsonNode.Parse(File.ReadAllText(_paths.ProjectConfigPath))!;
@@ -121,23 +131,88 @@ public sealed class ProjectAlgorithmTests : IDisposable
     }
 
     [Fact]
-    public void Copy_CreatesIndependentConfigurationAndDoesNotOverwriteSameName()
+    public void Details_FollowCurrentProjectAndAllowDeletionOnlyForExistingProjectAlgorithms()
     {
-        Page.CopyCommand.Execute(null);
-        Assert.Equal("项目 B", Page.CopyProject!.ProjectName);
-        Page.ConfirmCopyCommand.Execute(null);
-        Assert.Equal("CRC_B", Page.Editor!.Name);
-        Page.Editor.InitialValue = "0000";
-        Page.SaveCommand.Execute(null);
-        Page.CopyCommand.Execute(null);
-        Page.ConfirmCopyCommand.Execute(null);
-        Assert.Equal("CRC_B_2", Page.Editor!.Name);
-        Page.SaveCommand.Execute(null);
-        Assert.Equal(2, Current.CrcAlgorithms!.Count);
+        var builtIn = Page.Rows.First();
+        builtIn.EditCommand.Execute(null);
+        Assert.False(Page.Editor!.Editable);
+        Assert.False(Page.Editor.ShowDelete);
+        Assert.False(Page.DeleteCommand.CanExecute(null));
+        Assert.False(Page.SaveCommand.CanExecute(null));
+        Page.CloseEditorCommand.Execute(null);
+
+        var first = Current;
         Workspace.SelectedProject = Workspace.Projects[1];
-        Assert.Equal("FFFF", Assert.Single(Current.CrcAlgorithms!).InitialValue);
-        Assert.DoesNotContain("CRC_B_2", Flow.FlowCrcAlgorithmOptions);
-        Assert.DoesNotContain(Page.Rows, item => item.Name == "CRC_B_2");
+        Assert.False(builtIn.EditCommand.CanExecute(null));
+        var local = Find("CRC_B");
+        local.EditCommand.Execute(null);
+        Assert.Same(local, Page.Editor!.Original);
+        Assert.True(Page.DeleteCommand.CanExecute(null));
+        Page.DeleteCommand.Execute(null);
+        Workspace.SelectedProject = first;
+        Assert.False(Page.ShowEditor);
+        Assert.False(Page.IsDeleting);
+        Assert.False(Page.ConfirmDeleteCommand.CanExecute(null));
+        Assert.DoesNotContain(Page.Rows, item => item.Name == "CRC_B");
+        Assert.Equal("CRC_B", Assert.Single(Workspace.Projects[1].CrcAlgorithms!).AlgorithmName);
+    }
+
+    [Fact]
+    public void Details_SwitchBetweenRowsWithoutReplacingDraftOrPendingDeletion()
+    {
+        Workspace.SelectedProject = Workspace.Projects[1];
+        var builtIn = Find("CRC32");
+        var local = Find("CRC_B");
+        builtIn.EditCommand.Execute(null);
+        local.EditCommand.Execute(null);
+        Assert.Same(local, Page.Editor!.Original);
+        Assert.True(Page.DeleteCommand.CanExecute(null));
+        Page.DeleteCommand.Execute(null);
+        Assert.False(builtIn.EditCommand.CanExecute(null));
+        Page.DismissCommand.Execute(null);
+        builtIn.EditCommand.Execute(null);
+        Assert.Same(builtIn, Page.Editor!.Original);
+        Assert.False(Page.DeleteCommand.CanExecute(null));
+
+        local.EditCommand.Execute(null);
+        Page.Editor!.Remark = "保留修改";
+        builtIn.EditCommand.Execute(null);
+        Assert.Same(local, Page.Editor.Original);
+        Assert.Equal("保留修改", Page.Editor.Remark);
+        Assert.Contains("保存或取消", Page.ListHint);
+        _choice = UnsavedChangesChoice.Discard;
+        Page.CloseEditorCommand.Execute(null);
+        Page.AddCommand.Execute(null);
+        Assert.False(builtIn.EditCommand.CanExecute(null));
+        Assert.Null(Page.Editor!.Original);
+        Page.CloseEditorCommand.Execute(null);
+        Assert.True(builtIn.EditCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Delete_UsesOriginalItemAfterRenamingAndFilteringAndKeepsDraftOnCancel()
+    {
+        AddCrc("FIRST");
+        Page.SaveCommand.Execute(null);
+        AddCrc("SECOND");
+        Page.SaveCommand.Execute(null);
+
+        Find("FIRST").EditCommand.Execute(null);
+        Page.Editor!.Name = "SECOND";
+        Page.CheckCommand.Execute(null);
+        var feedback = Page.Feedback;
+        Page.SearchText = "SECOND";
+        Assert.Equal("SECOND", Assert.Single(Page.Rows).Name);
+        Page.DeleteCommand.Execute(null);
+        Assert.Equal("FIRST", Page.Editor.Original!.Name);
+        Page.DismissCommand.Execute(null);
+        Assert.Equal("SECOND", Page.Editor.Name);
+        Assert.Equal(feedback, Page.Feedback);
+        Assert.True(Workspace.HasPendingChanges);
+        Page.DeleteCommand.Execute(null);
+        Page.ConfirmDeleteCommand.Execute(null);
+        Assert.False(Workspace.HasPendingChanges);
+        Assert.Equal("SECOND", Assert.Single(Current.CrcAlgorithms!).AlgorithmName);
     }
 
     [Fact]
@@ -192,9 +267,10 @@ public sealed class ProjectAlgorithmTests : IDisposable
         Assert.Equal(ShellPage.AlgorithmConfig, _main.SelectedShellPage);
         var used = Find("LOCAL");
         Assert.Contains("草稿", used.Impact);
-        Assert.False(used.DeleteCommand.CanExecute(null));
         used.EditCommand.Execute(null);
         Assert.False(Page.Editor!.CanRename);
+        Assert.True(Page.Editor.ShowDelete);
+        Assert.False(Page.DeleteCommand.CanExecute(null));
         Page.Editor.Remark = "更新备注";
         Page.SaveCommand.Execute(null);
         _main.OpenActiveProjectFlowConfigCommand.Execute(null);
@@ -214,20 +290,25 @@ public sealed class ProjectAlgorithmTests : IDisposable
     {
         AddCrc("LOCAL");
         Page.SaveCommand.Execute(null);
-        Find("LOCAL").DeleteCommand.Execute(null);
+        Find("LOCAL").EditCommand.Execute(null);
+        Page.DeleteCommand.Execute(null);
         var boot = Workspace.BootRepository.Load("shared.json");
         boot.Flow[1].CrcAlgorithm = "local";
         Workspace.BootRepository.Save("shared.json", boot);
         Page.ConfirmDeleteCommand.Execute(null);
         Assert.True(Page.IsDeleting);
-        Assert.Contains("引用", Page.Feedback);
+        Assert.Contains("引用", Page.DeleteError);
         File.Delete(BootPath);
         Page.ConfirmDeleteCommand.Execute(null);
         Assert.NotNull(Workspace.ProjectRepository.LoadAll()[0].CrcAlgorithms);
         Page.DismissCommand.Execute(null);
+        Assert.True(Page.ShowEditor);
+        Page.CloseEditorCommand.Execute(null);
         Workspace.ReloadSelectedFlow();
         Assert.False(Find("LOCAL").CanDelete);
         Assert.Equal("未确认", Find("LOCAL").References);
+        Find("LOCAL").EditCommand.Execute(null);
+        Assert.False(Page.DeleteCommand.CanExecute(null));
     }
 
     [Fact]
@@ -279,10 +360,15 @@ public sealed class ProjectAlgorithmTests : IDisposable
         Assert.False(Page.ShowEditor);
         Workspace.IsBusy = true;
         Assert.False(Page.AddCommand.CanExecute(null));
-        Assert.False(Find("pending").DeleteCommand.CanExecute(null));
+        Assert.False(Find("pending").EditCommand.CanExecute(null));
+        Workspace.IsBusy = false;
+        Find("pending").EditCommand.Execute(null);
+        Assert.True(Page.DeleteCommand.CanExecute(null));
+        Workspace.IsBusy = true;
+        Assert.False(Page.DeleteCommand.CanExecute(null));
         Workspace.IsBusy = false;
         Workspace.SelectedUserRole = "普通用户";
-        Assert.False(Page.CopyCommand.CanExecute(null));
+        Assert.False(Page.DeleteCommand.CanExecute(null));
         Assert.False(Page.SaveCommand.CanExecute(null));
         Assert.False(Page.AddCommand.CanExecute(null));
     }
@@ -300,7 +386,8 @@ public sealed class ProjectAlgorithmTests : IDisposable
         Flow.ConfirmNewFlowProjectCommand.Execute(null);
         Assert.True(Workspace.IsProjectFlowDraft);
         _main.OpenAlgorithmConfigCommand.Execute(null);
-        Assert.Contains("草稿", Page.BootLabel);
+        Assert.Equal("新项目", Current.ProjectName);
+        Assert.True(Workspace.IsProjectFlowDraft);
         AddCrc("DRAFT");
         Page.SaveCommand.Execute(null);
         Assert.False(Page.ShowEditor, Page.Feedback);
@@ -372,7 +459,8 @@ public sealed class ProjectAlgorithmTests : IDisposable
             Assert.DoesNotContain(issues, issue => issue.Kind == FlashFlowIssueKind.Error);
             Assert.True(registries.Security.IsRegistered("Second"));
             Assert.True(registries.Security.IsRegistered("Legacy"));
-            Find("Legacy").DeleteCommand.Execute(null);
+            Find("Legacy").EditCommand.Execute(null);
+            Page.DeleteCommand.Execute(null);
             Page.ConfirmDeleteCommand.Execute(null);
             await WaitForChecks();
             Assert.Equal("Second", Current.SeedKeyDll!.AlgorithmName);

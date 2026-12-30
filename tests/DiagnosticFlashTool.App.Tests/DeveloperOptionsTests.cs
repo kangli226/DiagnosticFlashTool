@@ -126,6 +126,9 @@ public sealed class DeveloperOptionsTests : IDisposable
 
         Assert.Equal(DiagnosticStatusKind.Success, _main.ProjectFirmwareFlash.Session.DownloadStatusKind);
         Assert.Equal(100, Session.Progress);
+        Assert.Same(Session.ProjectFlowSteps[^1], Session.LastProjectFlashStep);
+        Assert.All(Session.ProjectFlowSteps, step => Assert.Equal(DiagnosticStatusKind.Success, step.StatusKind));
+        Assert.Equal("1 / 1", Session.ProjectFlashPackageProgressText);
         Assert.Equal(2, Uds.Nodes.Count);
         Assert.All(Uds.Nodes, node =>
         {

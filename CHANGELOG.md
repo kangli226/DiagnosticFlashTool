@@ -12,6 +12,10 @@
 
 ### 文档
 
+- 2026-12-30 同步[刷写配置页](docs/07_开发维护与历史/界面设计变更记录.md#18110-精简刷写配置页)的实测截图和保存逻辑说明，方便核对固件选择入口与保存范围。影响 `docs/05_用户文档/images/flash-config.png`、`docs/07_开发维护与历史/界面设计变更记录.md` 和 `docs/07_开发维护与历史/类与方法功能清单.md`。
+
+- 2026-12-29 增加[刷写配置页设计稿](docs/02_设计文档/diagrams/刷写配置页设计稿.png)，供替换项目下的只读流程页前核对字段与布局。仅涉及 `docs/02_设计文档/diagrams/刷写配置页设计稿.png`。
+
 - 2026-12-29 说明项目算法的配置、引用与校验规则，便于维护既有项目和新建配置。影响 `docs/01_需求文档/`、`docs/02_设计文档/`、`docs/03_配置与协议/`、`docs/05_用户文档/`、`docs/07_开发维护与历史/界面设计变更记录.md`。
 
 - 2026-12-24 补充[圆角分级与复用规则](docs/02_设计文档/界面设计规范.md#84-圆角分级与复用)和进度条示例，让后续页面与控件沿用统一的共享样式。影响 `docs/02_设计文档/界面设计规范.md`、`docs/02_设计文档/界面设计模板.md` 和 `src/DiagnosticFlashTool.UI/README.md`。
@@ -53,6 +57,10 @@
 - 2026-12-09：建立根目录变更日志，并把「改动必须与记录同次提交」定为仓库规则：新增 `.githooks/pre-commit` 与 `tools/check-changelog.ps1`，校验暂存内容里是否包含 `CHANGELOG.md`（脚本保存为 UTF-8 with BOM，Windows PowerShell 5.1 需 `-ExecutionPolicy Bypass` 运行），并已在本机启用 `git config core.hooksPath .githooks`；[AGENTS.md](AGENTS.md) 增加「变更记录」一节，[README.md](README.md) 的历史记录补充入口。
 
 ### 移除
+
+- 2026-12-30 [精简刷写配置页](docs/07_开发维护与历史/界面设计变更记录.md#18110-精简刷写配置页)，移除顶部流程校验提示和文件配置卡片，避免重复展示和选择固件。影响 `src/DiagnosticFlashTool.App/Views/`、`src/DiagnosticFlashTool.App/ViewModels/`、`src/DiagnosticFlashTool.Infrastructure/Configuration/`、`tests/DiagnosticFlashTool.App.Tests/ProjectFlashConfigTests.cs` 和 `docs/`。
+
+- 2026-12-29 移除流程配置页的「算法管理」和「更换模板」按钮，精简项目与节点工具栏并同步操作提示。影响 `src/DiagnosticFlashTool.App/Views/FlowConfigView.xaml`、`src/DiagnosticFlashTool.App/ViewModels/FlowStepEditorRow.cs`、`src/DiagnosticFlashTool.Core/Flashing/BuiltInFlowTemplateValidator.cs` 和 `docs/`。[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md#18105-精简流程配置工具栏)
 
 - 2026-12-25 移除操作日志页底部的“日志存储”卡片，为记录列表腾出空间，保留系统设置中的日志功能。影响 `src/DiagnosticFlashTool.App/Views/SystemLogView.xaml` 及其代码隐藏和 `docs/`。[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md#1898-操作日志单卡片布局)
 
@@ -97,6 +105,14 @@
 - 2026-12-11：将页头行高度资源声明为 `GridLength`，匹配 `RowDefinition.Height` 的属性类型，避免算法配置页初始化时触发 `XamlParseException`；影响 `src/DiagnosticFlashTool.App/Styles/Layout/Dimensions.xaml` 与 `Styles/Controls/PageHeaderStyles.xaml`；[界面设计变更记录](docs/界面设计变更记录.md#1823-页头行尺寸资源类型修正)。
 
 ### 变更
+
+- 2026-12-30 将项目下的只读流程页换成[刷写配置](docs/07_开发维护与历史/界面设计变更记录.md#18109-项目刷写配置页)，方便核对和保存项目通信及时间参数。将 `src/DiagnosticFlashTool.App/Views/ProjectFlashFlowView.xaml`、对应 `.xaml.cs` 和 `src/DiagnosticFlashTool.App/ViewModels/ProjectFlashFlowViewModel.cs` 替换为 `src/DiagnosticFlashTool.App/Views/ProjectFlashConfigView.xaml`、对应 `.xaml.cs` 和 `src/DiagnosticFlashTool.App/ViewModels/ProjectFlashConfigViewModel.cs`。影响 `src/DiagnosticFlashTool.App/`、`src/DiagnosticFlashTool.Core/Configuration/`、`src/DiagnosticFlashTool.Infrastructure/Configuration/`、`tests/DiagnosticFlashTool.App.Tests/`、`tools/ui-preview/`、`README.md` 和 `docs/`。
+
+- 2026-12-29 [统一项目配置与流程配置布局](docs/07_开发维护与历史/界面设计变更记录.md#18108-统一项目配置与流程配置布局)，方便在窄窗口筛选异常项目、区分固件缺失与无效并定位校验问题。影响 `src/DiagnosticFlashTool.App/MainWindow.xaml`、`src/DiagnosticFlashTool.App/Views/`、`src/DiagnosticFlashTool.App/ViewModels/`、`src/DiagnosticFlashTool.Core/Configuration/ProjectConfigEntry.cs`、`tests/DiagnosticFlashTool.App.Tests/`、`docs/02_设计文档/`、`docs/05_用户文档/` 和 `docs/07_开发维护与历史/`。
+
+- 2026-12-29 在固件刷写总览[按执行顺序展示完整流程](docs/07_开发维护与历史/界面设计变更记录.md#18107-固件刷写总览展示完整流程)，方便拖动滑块核对各步状态，移除「查看刷写流程」按钮及专用命令，删除 `src/DiagnosticFlashTool.App/ViewModels/ProjectFlashStage.cs`。影响 `src/DiagnosticFlashTool.App/Views/ProjectFirmwareFlashView.xaml*`、`src/DiagnosticFlashTool.App/ViewModels/`、`tests/DiagnosticFlashTool.App.Tests/`、`docs/01_需求文档/`、`docs/05_用户文档/` 和 `docs/07_开发维护与历史/`。
+
+- 2026-12-29 简化[算法管理列表与详情操作](docs/07_开发维护与历史/界面设计变更记录.md#18106-算法管理列表与详情操作)，集中新增和删除入口，腾出列表空间并减少误删。影响 `src/DiagnosticFlashTool.App/Views/AlgorithmConfigView.xaml*`、`src/DiagnosticFlashTool.App/ViewModels/`、`tests/DiagnosticFlashTool.App.Tests/ProjectAlgorithmTests.cs`、`docs/01_需求文档/`、`docs/02_设计文档/`、`docs/03_配置与协议/` 和 `docs/05_用户文档/`。
 
 - 2026-12-28 简化通信记录标题栏，方便切换视图并核对暂停状态和导出范围。影响 `src/DiagnosticFlashTool.App/Views/DeveloperOptionsView.xaml`、`src/DiagnosticFlashTool.App/ViewModels/`、`tests/DiagnosticFlashTool.App.Tests/DeveloperOptionsTests.cs`、`docs/02_设计文档/界面设计规范.md`、`docs/05_用户文档/` 和[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md#18102-通信记录标题栏与导出范围)。
 

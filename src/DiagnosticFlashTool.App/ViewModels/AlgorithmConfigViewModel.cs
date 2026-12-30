@@ -22,16 +22,15 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
         Workspace = workspace;
         _flow = flow;
         _confirmLeave = confirmLeave;
-        AddCommand = workspace.CreateCommand(() => OpenEditor(new(null, null, SelectedGroup == AlgorithmConfigRow.Crc)),
+        AddCommand = workspace.CreateCommand(() => OpenEditor(new(null, SelectedGroup == AlgorithmConfigRow.Crc)),
             () => CanModify && ListAvailable);
-        CopyCommand = workspace.CreateCommand(OpenCopy, () => CanModify && ListAvailable && CopyProjects.Count > 0);
-        ConfirmCopyCommand = workspace.CreateCommand(CopySelected, () => CanModify && IsCopying && CopySource is not null);
-        ConfirmDeleteCommand = workspace.CreateCommand(ConfirmDelete, () => CanModify && Deleting?.CanDelete == true);
-        DismissCommand = workspace.CreateCommand(CloseDialog, () => DialogOpen);
-        CloseEditorCommand = workspace.CreateCommand(CancelEdit, () => ShowEditor && !DialogOpen);
-        SaveCommand = workspace.CreateCommand(() => Save(), () => CanModify && Editor?.Editable == true);
-        BrowseCommand = workspace.CreateCommand(Browse, () => CanModify && Editor?.ShowDll == true);
-        CheckCommand = workspace.CreateCommand(CheckEditor, () => Ready && Editor?.CanCheck == true);
+        DeleteCommand = workspace.CreateCommand(() => SetDeleteDialog(true), () => CanDelete && !IsDeleting);
+        ConfirmDeleteCommand = workspace.CreateCommand(ConfirmDelete, () => CanDelete && IsDeleting);
+        DismissCommand = workspace.CreateCommand(() => SetDeleteDialog(false), () => IsDeleting);
+        CloseEditorCommand = workspace.CreateCommand(CancelEdit, () => ShowEditor && !IsDeleting);
+        SaveCommand = workspace.CreateCommand(() => Save(), () => CanModify && !IsDeleting && Editor?.Editable == true);
+        BrowseCommand = workspace.CreateCommand(Browse, () => CanModify && !IsDeleting && Editor?.ShowDll == true);
+        CheckCommand = workspace.CreateCommand(CheckEditor, () => Ready && !IsDeleting && Editor?.CanCheck == true);
         _automaticCheck = workspace.CreateAsyncCommand(CheckCatalogAsync, () => !_checking);
         RecheckCommand = workspace.CreateAsyncCommand(async token =>
         {
@@ -71,8 +70,7 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
     public ObservableCollection<AlgorithmItemViewModel> Rows { get; } = [];
     public string[] Sources { get; } = ["全部来源", "内置", "外部 DLL", "自定义"];
     public RelayCommand AddCommand { get; }
-    public RelayCommand CopyCommand { get; }
-    public RelayCommand ConfirmCopyCommand { get; }
+    public RelayCommand DeleteCommand { get; }
     public RelayCommand ConfirmDeleteCommand { get; }
     public RelayCommand DismissCommand { get; }
     public RelayCommand CloseEditorCommand { get; }
@@ -83,13 +81,13 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
     public RelayCommand ToggleScriptsCommand { get; }
     public AsyncRelayCommand RecheckCommand { get; }
     public bool Ready => _active && Workspace.CanManageProjects && !_checking;
-    private bool ListAvailable => Ready && !ShowEditor && !DialogOpen;
+    private bool ListAvailable => Ready && !ShowEditor;
     private bool CanModify => Ready && Workspace.HasSelectedProject && !ShowScripts;
-    public string BootLabel => Workspace.IsProjectFlowDraft ? "项目草稿，保存流程后写入文件" : Workspace.FlowConfigFileDisplay;
+    private bool EditingDraft => Editor is { Original: null } or { Editable: true, IsDirty: true };
+    private bool CanDelete => CanModify && Editor?.Original is { CanDelete: true } original && _catalog.Contains(original);
     public bool ShowEditor => Editor is not null;
-    public bool IsDeleting => Deleting is not null;
-    public bool DialogOpen => IsCopying || IsDeleting;
-    public bool PageEnabled => !DialogOpen;
+    public bool IsDeleting { get; private set => SetProperty(ref field, value); }
+    public bool PageEnabled => !IsDeleting;
     public bool ShowManager => !ShowScripts;
     public bool ShowScripts
     {
@@ -103,18 +101,19 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
         }
     }
 
-    public bool IsCopying { get; private set => SetProperty(ref field, value); }
-    public AlgorithmItemViewModel? Deleting { get; private set => SetProperty(ref field, value); }
+    public string DeleteError { get; private set => SetProperty(ref field, value); } = "";
     public AlgorithmEditorViewModel? Editor { get; private set => SetProperty(ref field, value); }
     public string Feedback { get; private set => SetProperty(ref field, value); } = "";
     public DiagnosticStatusKind FeedbackKind { get; private set => SetProperty(ref field, value); }
     public string Summary { get; private set => SetProperty(ref field, value); } = "";
     public DiagnosticStatusKind SummaryKind { get; private set => SetProperty(ref field, value); }
-    public string EmptyText => Workspace.HasSelectedProject ? "没有匹配的算法" : "请先选择或新增项目";
+    public string EmptyText => Workspace.HasSelectedProject ? "没有匹配的算法" : "请先在「项目配置」中选择或新增项目";
     public bool IsEmpty => Rows.Count == 0;
-    public string ListHint => !_referencesKnown && Workspace.HasSelectedProject
-        ? "无法确认 BOOT 引用，已禁用改名和删除。"
-        : "内置算法只读。删除项目算法前需解除引用。";
+    public string ListHint => EditingDraft
+        ? "请先保存或取消当前编辑，再切换算法。"
+        : !_referencesKnown && Workspace.HasSelectedProject
+            ? "无法确认 BOOT 引用，已禁用改名和删除。"
+            : "双击算法行或按 Enter 查看详情。内置算法只读。";
 
     public string SelectedGroup
     {
@@ -179,7 +178,6 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
     private void Reset()
     {
         ShowScripts = false;
-        CloseDialog();
         CloseEditor();
         _catalog = [];
         ApplyFilters();
@@ -206,7 +204,6 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
             var result = Inspect(item.Entry, _catalog, Workspace.ProjectConfigPath);
             item.SetResult(result.Error);
         }
-        OnPropertyChanged(nameof(BootLabel));
         ApplyFilters();
         RefreshCommands();
     }
@@ -350,11 +347,12 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
         OnPropertyChanged(nameof(ListHint));
     }
 
-    internal bool CanSelect(AlgorithmItemViewModel row) => ListAvailable && _catalog.Contains(row);
+    internal bool CanSelect(AlgorithmItemViewModel row) =>
+        CanModify && !IsDeleting && !EditingDraft && Editor?.Original != row && _catalog.Contains(row);
 
     internal void Edit(AlgorithmItemViewModel row)
     {
-        OpenEditor(new(row, null, false));
+        OpenEditor(new(row));
         if (row.Category == DiagnosticStatusKind.Error)
         {
             Error(row.Detail);
@@ -365,10 +363,19 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
     {
         Feedback = "";
         Editor = editor;
+        var editingDraft = EditingDraft;
         editor.PropertyChanged += (_, _) =>
         {
             Feedback = "";
-            BrowseCommand.RaiseCanExecuteChanged();
+            if (!editingDraft && EditingDraft)
+            {
+                editingDraft = true;
+                RefreshCommands();
+            }
+            else
+            {
+                BrowseCommand.RaiseCanExecuteChanged();
+            }
         };
         RefreshCommands();
     }
@@ -377,7 +384,7 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
     {
         Editor = null;
         Feedback = "";
-        RefreshCommands();
+        SetDeleteDialog(false);
     }
 
     private void CancelEdit()
@@ -502,10 +509,11 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
         return true;
     }
 
-    internal void RequestDelete(AlgorithmItemViewModel item)
+    private void SetDeleteDialog(bool visible)
     {
-        Feedback = "";
-        Deleting = item;
+        DeleteError = "";
+        IsDeleting = visible;
+        OnPropertyChanged(nameof(PageEnabled));
         RefreshCommands();
     }
 
@@ -513,13 +521,14 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
     {
         try
         {
-            Persist(Deleting, null);
-            CloseDialog();
+            // 列表选择和表单中的名称都可能已变化，删除始终针对打开详情时的原配置。
+            Persist(Editor!.Original, null);
+            CloseEditor();
             Reload();
         }
         catch (Exception ex) when (IsFileError(ex))
         {
-            Error("删除失败，" + DescribeProjectError(ex));
+            DeleteError = "删除失败，" + DescribeProjectError(ex);
         }
     }
 
@@ -588,73 +597,6 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
         Workspace.Log.AppendLog(message, project.ProjectName, message);
     }
 
-    public IReadOnlyList<ProjectConfigEntry> CopyProjects => Workspace.Projects.Where(project =>
-        project != Workspace.SelectedProject && project != Workspace.DraftProject &&
-        (project.GetSeedKeyDlls().Any() || project.CrcAlgorithms?.Count > 0)).ToList();
-
-    public ProjectConfigEntry? CopyProject
-    {
-        get;
-        set
-        {
-            if (SetProperty(ref field, value))
-            {
-                CopySources = value is null ? [] : ProjectAlgorithm.List(value).Where(entry => !entry.IsBuiltIn)
-                    .Select(entry => new AlgorithmCopySource(entry)).ToList();
-                OnPropertyChanged(nameof(CopySources));
-                CopySource = CopySources.FirstOrDefault();
-            }
-        }
-    }
-
-    public IReadOnlyList<AlgorithmCopySource> CopySources { get; private set; } = [];
-    public AlgorithmCopySource? CopySource
-    {
-        get;
-        set
-        {
-            if (SetProperty(ref field, value))
-            {
-                ConfirmCopyCommand.RaiseCanExecuteChanged();
-            }
-        }
-    }
-
-    private void OpenCopy()
-    {
-        Feedback = "";
-        OnPropertyChanged(nameof(CopyProjects));
-        CopyProject = CopyProjects.FirstOrDefault();
-        IsCopying = true;
-        RefreshCommands();
-    }
-
-    private void CopySelected()
-    {
-        var entry = CopySource!.Entry;
-        CloseDialog();
-        var editor = new AlgorithmEditorViewModel(null, entry, false);
-        if (_catalog.Any(item => item.Entry.SameKey(entry)))
-        {
-            var suffix = 2;
-            do
-            {
-                editor.Name = $"{entry.Name}_{suffix++}";
-            }
-            while (_catalog.Any(item => item.Entry.SameKey(entry with { Name = editor.Name })));
-        }
-        OpenEditor(editor);
-    }
-
-    private void CloseDialog()
-    {
-        Deleting = null;
-        IsCopying = false;
-        CopyProject = null;
-        Feedback = "";
-        RefreshCommands();
-    }
-
     private static bool IsFileError(Exception ex) =>
         ProjectAlgorithm.IsConfigError(ex) || ex is JsonException or InvalidDataException or InvalidOperationException;
 
@@ -667,14 +609,11 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
     private void RefreshCommands()
     {
         OnPropertyChanged(nameof(ShowEditor));
-        OnPropertyChanged(nameof(IsDeleting));
-        OnPropertyChanged(nameof(DialogOpen));
-        OnPropertyChanged(nameof(PageEnabled));
+        OnPropertyChanged(nameof(ListHint));
         OnPropertyChanged(nameof(Ready));
         ClearCommand.RaiseCanExecuteChanged();
         AddCommand.RaiseCanExecuteChanged();
-        CopyCommand.RaiseCanExecuteChanged();
-        ConfirmCopyCommand.RaiseCanExecuteChanged();
+        DeleteCommand.RaiseCanExecuteChanged();
         ConfirmDeleteCommand.RaiseCanExecuteChanged();
         CloseEditorCommand.RaiseCanExecuteChanged();
         DismissCommand.RaiseCanExecuteChanged();
@@ -686,17 +625,9 @@ public sealed class AlgorithmConfigViewModel : ObservableObject, IWorkspaceEdito
         foreach (var item in _catalog)
         {
             item.EditCommand.RaiseCanExecuteChanged();
-            item.DeleteCommand.RaiseCanExecuteChanged();
         }
     }
 
     internal Task CloseAsync() => Task.WhenAll(_automaticCheck.CancelAndWaitAsync(),
         RecheckCommand.CancelAndWaitAsync(), Scripts.CloseAsync());
-}
-
-public sealed class AlgorithmCopySource
-{
-    internal AlgorithmCopySource(ProjectAlgorithm entry) => Entry = entry;
-    internal ProjectAlgorithm Entry { get; }
-    public string Label => $"{Entry.Group} · {Entry.Name}";
 }

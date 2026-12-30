@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -36,6 +37,13 @@ public partial class FlowConfigView : UserControl
     public FlowConfigView()
     {
         InitializeComponent();
+        // 列不继承可视树的数据上下文，显式跟随表格切换项目和草稿。
+        BindingOperations.SetBinding(ParametersColumn, DataGridColumn.VisibilityProperty,
+            new System.Windows.Data.Binding("DataContext.ShowAlgorithmParameters")
+            {
+                Source = FlowDataGrid,
+                Converter = (BooleanToVisibilityConverter)FindResource("BooleanToVisibilityConverter")
+            });
     }
 
     private void FlowStepTemplateDialogOverlay_IsVisibleChanged(

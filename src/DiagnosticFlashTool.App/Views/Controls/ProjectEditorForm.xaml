@@ -6,164 +6,167 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0"
+        <ScrollViewer x:Name="Fields" Grid.Row="0" Margin="{StaticResource PageCardBottomGap}"
                       HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Hidden">
             <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}"
                                        IsEnabled="{Binding Workspace.CanChangeWorkspace}">
-                <HeaderedContentControl Header="项目名称" Style="{StaticResource FormFieldRowStyle}">
-                    <TextBox Text="{Binding ProjectEditor.ProjectName, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource Input.TextBox.Primary}" />
-                </HeaderedContentControl>
-
-                <HeaderedContentControl Header="物理请求" Style="{StaticResource FormFieldRowStyle}">
-                    <TextBox Text="{Binding ProjectEditor.PhysicalRequestId, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource MonoTextBoxStyle}" />
-                </HeaderedContentControl>
-
-                <HeaderedContentControl Header="响应地址" Style="{StaticResource FormFieldRowStyle}">
-                    <TextBox Text="{Binding ProjectEditor.ResponseAddressId, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource MonoTextBoxStyle}" />
-                </HeaderedContentControl>
-
-                <HeaderedContentControl Header="功能请求" Style="{StaticResource FormFieldRowStyle}">
-                    <TextBox Text="{Binding ProjectEditor.FunctionalRequestId, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource MonoTextBoxStyle}" />
-                </HeaderedContentControl>
-
-                <HeaderedContentControl Header="BOOT 配置" Style="{StaticResource FormFieldRowStyle}">
-                    <ComboBox Width="Auto"
-                              HorizontalAlignment="Stretch"
-                              ItemsSource="{Binding Workspace.BootConfigFiles}"
-                              SelectedItem="{Binding ProjectEditor.BootConfigFile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              Style="{StaticResource StandardComboBoxStyle}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Converter={StaticResource FileNameConverter}}"
-                                           ToolTip="{Binding}" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </HeaderedContentControl>
-
-                <HeaderedContentControl Header="波特率" Style="{StaticResource FormFieldRowStyle}">
-                    <ComboBox Width="Auto"
-                              HorizontalAlignment="Stretch"
-                              ItemsSource="{Binding Workspace.BaudRates}"
-                              SelectedItem="{Binding ProjectEditor.BaudRate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              Style="{StaticResource StandardComboBoxStyle}" />
-                </HeaderedContentControl>
-
-                <HeaderedContentControl Header="CAN 协议" Style="{StaticResource FormFieldRowStyle}">
-                    <ComboBox Width="Auto"
-                              HorizontalAlignment="Stretch"
-                              ItemsSource="{Binding Workspace.CanProtocols}"
-                              SelectedItem="{Binding ProjectEditor.CanProtocol, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              Style="{StaticResource StandardComboBoxStyle}" />
-                </HeaderedContentControl>
-
-                <HeaderedContentControl Header="Driver 文件"
-                                        Visibility="{Binding ProjectEditor.IsDriverFileRequired, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                        Style="{StaticResource FormFieldRowStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="6" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0"
-                                 Text="{Binding ProjectEditor.DriverFileDisplay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="{Binding ProjectEditor.DriverFilePath}"
+                <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}">
+                    <TextBlock Text="基本信息" Style="{StaticResource SectionHeaderTextStyle}" FontWeight="SemiBold" />
+                    <HeaderedContentControl Header="项目名称" Style="{StaticResource FormFieldRowStyle}">
+                        <TextBox x:Name="NameInput" Text="{Binding ProjectEditor.ProjectName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource Input.TextBox.Primary}" />
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Header="BOOT 配置" Style="{StaticResource FormFieldRowStyle}">
+                        <ComboBox Width="Auto"
+                                  HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding Workspace.BootConfigFiles}"
+                                  SelectedItem="{Binding ProjectEditor.BootConfigFile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  ToolTip="{Binding EditorBootFilePath}"
+                                  Style="{StaticResource Input.ComboBox.Secondary}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={StaticResource FileNameConverter}}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </HeaderedContentControl>
+                </controls:CardContentPanel>
+                <Border Height="1" Background="{StaticResource DividerBrush}" />
+                <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}">
+                    <TextBlock Text="CAN 通信" Style="{StaticResource SectionHeaderTextStyle}" FontWeight="SemiBold" />
+                    <HeaderedContentControl Header="CAN 协议" Style="{StaticResource FormFieldRowStyle}">
+                        <ComboBox Width="Auto"
+                                  HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding Workspace.CanProtocols}"
+                                  SelectedItem="{Binding ProjectEditor.CanProtocol, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  Style="{StaticResource Input.ComboBox.Secondary}" />
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Header="波特率" Style="{StaticResource FormFieldRowStyle}">
+                        <ComboBox Width="Auto"
+                                  HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding Workspace.BaudRates}"
+                                  SelectedItem="{Binding ProjectEditor.BaudRate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  Style="{StaticResource Input.ComboBox.Secondary}" />
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Header="物理请求" Style="{StaticResource FormFieldRowStyle}">
+                        <TextBox Text="{Binding ProjectEditor.PhysicalRequestId, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource MonoTextBoxStyle}" />
-                        <Button Grid.Column="2"
-                                Command="{Binding BrowseProjectEditorDriverCommand}"
-                                Margin="0"
-                                Style="{StaticResource Button.Normal}"
-                                ToolTip="浏览 Driver 文件">
-                            <StackPanel Style="{StaticResource Button.InlineContent}">
-                                <controls:FluentIcon Kind="FolderOpenOutline"
-                                                     Style="{StaticResource Button.Glyph.Current}" />
-                                <TextBlock Text="浏览" Style="{StaticResource Button.IconLabel}" />
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-                </HeaderedContentControl>
-
-                <HeaderedContentControl Header="App 文件"
-                                        Visibility="{Binding ProjectEditor.IsApplicationFileRequired, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                        Style="{StaticResource FormFieldRowStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="6" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0"
-                                 Text="{Binding ProjectEditor.ApplicationFileDisplay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="{Binding ProjectEditor.ApplicationFilePath}"
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Header="功能请求" Style="{StaticResource FormFieldRowStyle}">
+                        <TextBox Text="{Binding ProjectEditor.FunctionalRequestId, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource MonoTextBoxStyle}" />
-                        <Button Grid.Column="2"
-                                Command="{Binding BrowseProjectEditorApplicationCommand}"
-                                Margin="0"
-                                Style="{StaticResource Button.Normal}"
-                                ToolTip="浏览 App 文件">
-                            <StackPanel Style="{StaticResource Button.InlineContent}">
-                                <controls:FluentIcon Kind="FolderOpenOutline"
-                                                     Style="{StaticResource Button.Glyph.Current}" />
-                                <TextBlock Text="浏览" Style="{StaticResource Button.IconLabel}" />
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-                </HeaderedContentControl>
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Header="响应地址" Style="{StaticResource FormFieldRowStyle}">
+                        <TextBox Text="{Binding ProjectEditor.ResponseAddressId, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource MonoTextBoxStyle}" />
+                    </HeaderedContentControl>
+                </controls:CardContentPanel>
+                <Border Height="1" Background="{StaticResource DividerBrush}"
+                        Visibility="{Binding ProjectEditor.ShowFirmwareFields, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <controls:CardContentPanel Style="{StaticResource Card.FormRowsContent}"
+                                           Visibility="{Binding ProjectEditor.ShowFirmwareFields, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Text="固件文件" Style="{StaticResource SectionHeaderTextStyle}" FontWeight="SemiBold" />
+                    <HeaderedContentControl Header="Driver 文件"
+                                            Visibility="{Binding ProjectEditor.IsDriverFileRequired, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            Style="{StaticResource FormFieldRowStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0"
+                                     Text="{Binding ProjectEditor.DriverFileDisplay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{Binding ProjectEditor.DriverFilePath}"
+                                     Style="{StaticResource MonoTextBoxStyle}" />
+                            <Button Grid.Column="2"
+                                    Height="{StaticResource CardContentRowHeight}"
+                                    Command="{Binding BrowseProjectEditorDriverCommand}"
+                                    Margin="0"
+                                    Style="{StaticResource Button.Normal}"
+                                    ToolTip="浏览 Driver 文件">
+                                <StackPanel Style="{StaticResource Button.InlineContent}">
+                                    <controls:FluentIcon Kind="FolderOpenOutline"
+                                                         Style="{StaticResource Button.Glyph.Current}" />
+                                    <TextBlock Text="浏览" Style="{StaticResource Button.IconLabel}" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Header="App 文件"
+                                            Visibility="{Binding ProjectEditor.IsApplicationFileRequired, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            Style="{StaticResource FormFieldRowStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Style="{StaticResource PageColumnGapStyle}" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0"
+                                     Text="{Binding ProjectEditor.ApplicationFileDisplay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{Binding ProjectEditor.ApplicationFilePath}"
+                                     Style="{StaticResource MonoTextBoxStyle}" />
+                            <Button Grid.Column="2"
+                                    Height="{StaticResource CardContentRowHeight}"
+                                    Command="{Binding BrowseProjectEditorApplicationCommand}"
+                                    Margin="0"
+                                    Style="{StaticResource Button.Normal}"
+                                    ToolTip="浏览 App 文件">
+                                <StackPanel Style="{StaticResource Button.InlineContent}">
+                                    <controls:FluentIcon Kind="FolderOpenOutline"
+                                                         Style="{StaticResource Button.Glyph.Current}" />
+                                    <TextBlock Text="浏览" Style="{StaticResource Button.IconLabel}" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </HeaderedContentControl>
+                </controls:CardContentPanel>
             </controls:CardContentPanel>
         </ScrollViewer>
 
-        <!-- 1px 分隔线把可滚动表单与固定操作行分开，保存/取消/删除始终可见。 -->
-        <Border Grid.Row="1"
-                Margin="0,10,0,0"
-                Padding="0,8,0,0"
-                BorderBrush="{StaticResource DividerBrush}"
-                BorderThickness="0,1,0,0">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+        <Border Grid.Row="1" Height="1" Background="{StaticResource DividerBrush}" Margin="{StaticResource PageCardBottomGap}" />
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0"
-                        Command="{Binding DeleteProjectEditorCommand}"
-                        Visibility="{Binding CanDeleteEditedProject, Converter={StaticResource BooleanToVisibilityConverter}}"
-                        Style="{StaticResource Button.Danger}"
-                        ToolTip="删除当前项目配置">
+            <Button Grid.Column="0"
+                    Command="{Binding DeleteProjectEditorCommand}"
+                    Visibility="{Binding CanDeleteEditedProject, Converter={StaticResource BooleanToVisibilityConverter}}"
+                    Style="{StaticResource Button.Danger}"
+                    ToolTip="删除当前项目配置">
+                <StackPanel Style="{StaticResource Button.InlineContent}">
+                    <controls:FluentIcon Kind="DeleteOutline"
+                                         Style="{StaticResource Button.Glyph.Current}" />
+                    <TextBlock Text="删除项目" Style="{StaticResource Button.IconLabel}" />
+                </StackPanel>
+            </Button>
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+                <Button Command="{Binding CancelProjectEditorCommand}"
+                        Style="{StaticResource Button.Normal}">
+                    <TextBlock Text="取消"
+                               Style="{StaticResource Button.IconLabel}"
+                               Margin="0" />
+                </Button>
+                <Button Command="{Binding SaveProjectEditorCommand}"
+                        Margin="0"
+                        Style="{StaticResource Button.Normal}">
                     <StackPanel Style="{StaticResource Button.InlineContent}">
-                        <controls:FluentIcon Kind="DeleteOutline"
+                        <controls:FluentIcon Kind="ContentSaveOutline"
                                              Style="{StaticResource Button.Glyph.Current}" />
-                        <TextBlock Text="删除项目" Style="{StaticResource Button.IconLabel}" />
+                        <TextBlock Text="保存" Style="{StaticResource Button.IconLabel}" />
                     </StackPanel>
                 </Button>
-
-                <StackPanel Grid.Column="1"
-                            Orientation="Horizontal"
-                            HorizontalAlignment="Right">
-                    <Button Command="{Binding CancelProjectEditorCommand}"
-                            Style="{StaticResource Button.Normal}">
-                        <TextBlock Text="取消"
-                                   Style="{StaticResource Button.IconLabel}"
-                                   Margin="0" />
-                    </Button>
-                    <Button Command="{Binding SaveProjectEditorCommand}"
-                            Margin="0"
-                            Style="{StaticResource Button.Normal}">
-                        <StackPanel Style="{StaticResource Button.InlineContent}">
-                            <controls:FluentIcon Kind="ContentSaveOutline"
-                                                 Style="{StaticResource Button.Glyph.Current}" />
-                            <TextBlock Text="保存" Style="{StaticResource Button.IconLabel}" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Border>
+            </StackPanel>
+        </Grid>
     </Grid>
 </UserControl>

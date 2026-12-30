@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.IO;
 using System.Text.Json;
 using DiagnosticFlashTool.Core.Configuration;
@@ -20,16 +22,18 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         Workspace = workspace;
         _validator = validator;
         ConfirmLeave = confirmLeave;
-        AddFlowStepCommand = Workspace.CreateCommand(() => OpenFlowStepTemplateDialog(isReplacing: false), () => CanEditFlow);
+        AddFlowStepCommand = Workspace.CreateCommand(() => OpenFlowStepTemplateDialog(isReplacing: false), () => CanEditNodes);
         ReplaceFlowStepTemplateCommand = Workspace.CreateCommand(
             () => OpenFlowStepTemplateDialog(isReplacing: true), CanEditSelectedFlowStep);
         ConfirmAddFlowStepCommand = Workspace.CreateCommand(ConfirmSelectedFlowStepTemplate,
-            () => CanEditFlow && IsAddFlowStepDialogVisible && SelectedFlowStepTemplate is not null
+            () => CanEditNodes && IsAddFlowStepDialogVisible && SelectedFlowStepTemplate is not null
                 && (!_isReplacingFlowStepTemplate || SelectedFlowStep is not null));
         CancelAddFlowStepCommand = Workspace.CreateCommand(CloseAddFlowStepDialog, () => IsAddFlowStepDialogVisible);
         DeleteFlowStepCommand = Workspace.CreateCommand(DeleteSelectedFlowStep, CanEditSelectedFlowStep);
-        MoveFlowStepUpCommand = Workspace.CreateCommand(() => MoveSelectedFlowStep(-1), CanEditSelectedFlowStep);
-        MoveFlowStepDownCommand = Workspace.CreateCommand(() => MoveSelectedFlowStep(1), CanEditSelectedFlowStep);
+        MoveFlowStepUpCommand = Workspace.CreateCommand(() => MoveSelectedFlowStep(-1),
+            () => CanEditSelectedFlowStep() && SelectedFlowStep != FlowRows.FirstOrDefault());
+        MoveFlowStepDownCommand = Workspace.CreateCommand(() => MoveSelectedFlowStep(1),
+            () => CanEditSelectedFlowStep() && SelectedFlowStep != FlowRows.LastOrDefault());
 
         InitializeFlowCommands();
         workspace.SelectedFlowLoaded += LoadFlow;
@@ -133,7 +137,7 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         MoveFlowStepDownCommand.RaiseCanExecuteChanged();
     }
 
-    private bool CanEditSelectedFlowStep() => CanEditFlow && SelectedFlowStep is not null;
+    private bool CanEditSelectedFlowStep() => CanEditNodes && SelectedFlowStep is not null;
 
     private void OpenFlowStepTemplateDialog(bool isReplacing)
     {
@@ -224,7 +228,7 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
     internal void MoveFlowStepToIndex(FlowStepEditorRow step, int targetIndex)
     {
         // 拖放直接调用此方法，与工具栏使用同一个编辑权限判断。
-        if (!CanEditFlow)
+        if (!CanEditNodes)
         {
             return;
         }
@@ -351,9 +355,15 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
             ? $"{FlowValidationErrorCount} 项错误"
             : FlowValidationWarningCount > 0 ? $"{FlowValidationWarningCount} 项提示" : "校验通过";
 
-    public string FlowValidationSummaryText => _hasFlowValidationResult
-        ? $"共 {FlowRows.Count} 个流程节点"
-        : "点击「校验」检查当前流程配置";
+    public bool ShowAlgorithmParameters => FlowRows.Any(row =>
+        row.IsSecurityAlgorithmStep || !string.IsNullOrWhiteSpace(row.AlgorithmParamsText));
+
+    public string EmptyFlowTitle => !Workspace.HasSelectedProject ? "未选择项目"
+        : _loadedFlowConfig is null ? "未能加载 BOOT 配置" : "当前流程没有节点";
+    public string EmptyFlowHint => !Workspace.HasSelectedProject ? "请选择项目或点击“新建配置”。"
+        : _loadedFlowConfig is null ? "请检查项目的 BOOT 配置后重新加载。" : "点击“添加节点”从模板添加流程节点。";
+
+    public bool CanEditNodes => CanEditFlow && _loadedFlowConfig is not null;
     private bool CanEditFlow => Workspace.IsSystemAdministrator && Workspace.IsUdsWorkspace && Workspace.CanChangeWorkspace;
 
     private RelayCommand FlowEditorCommand(Action execute, Func<bool>? canExecute = null) =>
@@ -382,6 +392,9 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         SelectedFlowStep = null;
         _flowBaselineFingerprint = null;
         _loadedFlowConfig = result.Config;
+        OnPropertyChanged(nameof(EmptyFlowTitle));
+        OnPropertyChanged(nameof(EmptyFlowHint));
+        RaiseCommandStates();
 
         if (result.Config is { } config)
         {
@@ -400,7 +413,7 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
             var message = error is FileNotFoundException
                 ? "找不到 BOOT 配置文件，请检查项目的配置路径。"
                 : "无法读取 BOOT 配置，请检查 JSON 格式和文件访问权限。";
-            ApplyFlowValidationResult([message], []);
+            ApplyFlowValidationResult([new(FlashFlowIssueKind.Error, 0, message)]);
             Log.AppendLog($"Flow load failed: {error.Message}");
         }
         else
@@ -411,6 +424,7 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
 
     private void RaiseCommandStates()
     {
+        OnPropertyChanged(nameof(CanEditNodes));
         LoadFlowCommand.RaiseCanExecuteChanged();
         SaveFlowCommand.RaiseCanExecuteChanged();
         ValidateFlowCommand.RaiseCanExecuteChanged();
@@ -433,7 +447,7 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
 
         if (!ValidateFlowConfig())
         {
-            Workspace.SetStatus("Flow validation failed", DiagnosticStatusKind.Error);
+            Workspace.SetStatus("流程校验失败，请检查校验结果", DiagnosticStatusKind.Error);
             return false;
         }
 
@@ -737,47 +751,104 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         Workspace.RaiseCommandStates();
     }
 
+    private readonly HashSet<FlowStepEditorRow> _observedRows = [];
+
+    private void OnFlowRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+        {
+            foreach (var row in _observedRows)
+            {
+                row.PropertyChanged -= OnFlowRowChanged;
+            }
+            _observedRows.Clear();
+        }
+        if (e.OldItems is not null)
+        {
+            foreach (FlowStepEditorRow row in e.OldItems)
+            {
+                row.PropertyChanged -= OnFlowRowChanged;
+                _observedRows.Remove(row);
+            }
+        }
+        if (e.NewItems is not null)
+        {
+            foreach (FlowStepEditorRow row in e.NewItems)
+            {
+                row.PropertyChanged += OnFlowRowChanged;
+                _observedRows.Add(row);
+            }
+        }
+
+        InvalidateValidation();
+        OnPropertyChanged(nameof(ShowAlgorithmParameters));
+        SaveFlowCommand.RaiseCanExecuteChanged();
+        RaiseSelectedStepCommandStates();
+    }
+
+    private void OnFlowRowChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FlowStepEditorRow.IsExecuting))
+        {
+            return;
+        }
+
+        if (e.PropertyName is nameof(FlowStepEditorRow.IsSecurityAlgorithmStep) or nameof(FlowStepEditorRow.AlgorithmParamsText))
+        {
+            OnPropertyChanged(nameof(ShowAlgorithmParameters));
+        }
+        InvalidateValidation();
+    }
+
+    private void InvalidateValidation()
+    {
+        // 输入期间只撤下旧结果。校验和保存命令再检查完整草稿。
+        if (_hasFlowValidationResult)
+        {
+            _hasFlowValidationResult = false;
+            FlowValidationLines.Clear();
+            RaiseFlowValidationChanged();
+        }
+    }
+
     private bool ValidateFlowConfig()
     {
-        var issues = new List<string>();
-        var warnings = new List<string>();
+        List<FlashFlowIssue> issues = [];
         var rows = FlowRows;
         if (rows.Count == 0)
         {
-            issues.Add("流程中未配置节点。");
+            issues.Add(new(FlashFlowIssueKind.Error, 0, "流程中未配置节点。"));
         }
 
         issues.AddRange(rows.GroupBy(row => row.Id)
             .Where(group => group.Count() > 1)
-            .Select(group => $"流程节点 ID 重复：{group.Key}"));
+            .Select(group => new FlashFlowIssue(FlashFlowIssueKind.Error, 0, $"流程节点 ID 重复：{group.Key}")));
 
         foreach (var row in rows)
         {
             if (string.IsNullOrWhiteSpace(row.Name))
             {
-                issues.Add($"节点 {row.Id}：名称不能为空。");
+                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "名称不能为空。"));
             }
 
             var isDownload = FlashStepTypes.IsDownload(row.StepType);
             if (!isDownload && string.IsNullOrWhiteSpace(row.Service))
             {
-                issues.Add($"节点 {row.Id}：服务不能为空。");
+                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "服务不能为空。"));
             }
 
             if (!string.IsNullOrWhiteSpace(row.Service) && !HexUtil.TryParseByte(row.Service, out _))
             {
-                issues.Add($"节点 {row.Id}：服务必须是单字节十六进制值。");
+                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "服务必须是单字节十六进制值。"));
             }
 
             if (!string.IsNullOrWhiteSpace(row.SubService) && !HexUtil.TryParseByte(row.SubService, out _))
             {
-                issues.Add($"节点 {row.Id}：子服务必须是单字节十六进制值。");
+                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "子服务必须是单字节十六进制值。"));
             }
         }
 
-        // Flow-level semantics, shared with the flash executor, so the editor cannot
-        // accept a flow that the executor would refuse - or worse, would only partly
-        // execute while still reporting success.
+        // 与刷写执行沿用同一套流程校验规则，保留节点编号用于定位问题。
         if (rows.Count > 0)
         {
             var draft = new BootConfig
@@ -786,24 +857,11 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
                 Flow = rows.OrderBy(row => row.Id).Select(row => row.ToConfig()).ToList()
             };
 
-            foreach (var issue in _validator.ValidateAppFlow(draft, Workspace.SelectedProject, out _))
-            {
-                if (issue.Kind == FlashFlowIssueKind.Error)
-                {
-                    issues.Add(issue.ToString());
-                }
-                else
-                {
-                    warnings.Add(issue.ToString());
-                }
-            }
+            issues.AddRange(_validator.ValidateAppFlow(draft, Workspace.SelectedProject, out _));
         }
 
-        ApplyFlowValidationResult(issues, warnings);
-
-        // Warnings must not block saving: a declaration the executor does not honour yet
-        // is reported, but it does not stop the operator from editing the flow.
-        return issues.Count == 0;
+        ApplyFlowValidationResult(issues);
+        return FlowValidationErrorCount == 0;
     }
 
     private void SetFlowValidationNotice(string message)
@@ -814,18 +872,19 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         RaiseFlowValidationChanged();
     }
 
-    private void ApplyFlowValidationResult(IReadOnlyList<string> errors, IReadOnlyList<string> warnings)
+    private void ApplyFlowValidationResult(IEnumerable<FlashFlowIssue> issues)
     {
         _hasFlowValidationResult = true;
         FlowValidationLines.Clear();
-        foreach (var error in errors)
+        var rows = FlowRows.ToLookup(row => row.Id);
+        foreach (var issue in issues.OrderByDescending(issue => issue.Kind == FlashFlowIssueKind.Error)
+                     .ThenBy(issue => issue.StepId))
         {
-            FlowValidationLines.Add(new FlowValidationLine(FlowValidationSeverity.Error, error));
-        }
-
-        foreach (var warning in warnings)
-        {
-            FlowValidationLines.Add(new FlowValidationLine(FlowValidationSeverity.Warning, warning));
+            var severity = issue.Kind == FlashFlowIssueKind.Error ? FlowValidationSeverity.Error : FlowValidationSeverity.Warning;
+            // ID 重复时无法唯一定位，避免误指向第一个同号节点。
+            var matches = rows[issue.StepId];
+            var name = matches.Count() == 1 ? matches.First().Name : null;
+            FlowValidationLines.Add(new FlowValidationLine(severity, issue.Message, issue.StepId, name));
         }
 
         RaiseFlowValidationChanged();
@@ -837,7 +896,6 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         OnPropertyChanged(nameof(FlowValidationWarningCount));
         OnPropertyChanged(nameof(FlowValidationStateKind));
         OnPropertyChanged(nameof(FlowValidationStatusText));
-        OnPropertyChanged(nameof(FlowValidationSummaryText));
     }
 
     internal void SetCurrentExecutingStepId(int? stepId)
@@ -896,16 +954,15 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
             () => !string.IsNullOrWhiteSpace(Workspace.SelectedBootConfig)
                 && !Workspace.IsProjectFlowDraft);
         SaveFlowCommand = FlowEditorCommand(
-            SaveFlowConfig, () => !string.IsNullOrWhiteSpace(Workspace.SelectedBootConfig) && FlowRows.Count > 0);
-        // 添加首个节点或删除最后一个节点时，保存入口需要立即更新。
-        FlowRows.CollectionChanged += (_, _) => SaveFlowCommand.RaiseCanExecuteChanged();
+            SaveFlowConfig, () => CanEditNodes && !string.IsNullOrWhiteSpace(Workspace.SelectedBootConfig) && FlowRows.Count > 0);
+        FlowRows.CollectionChanged += OnFlowRowsChanged;
         ValidateFlowCommand = FlowEditorCommand(() =>
         {
             var passed = ValidateFlowConfig();
             Log.AppendLog(passed
                 ? $"流程校验通过，共 {FlowRows.Count} 个节点。"
                 : "流程校验失败，请在流程配置页查看详细结果。");
-        });
+        }, () => CanEditNodes);
         NewFlowCommand = FlowEditorCommand(OpenNewFlowProjectDialog);
         ConfirmNewFlowProjectCommand = FlowEditorCommand(
             ConfirmNewFlowProject,

@@ -118,10 +118,13 @@ public sealed class ProjectEditorViewModel : ObservableObject
         private set => SetProperty(ref _isApplicationFileRequired, value);
     }
 
+    public bool ShowFirmwareFields => IsDriverFileRequired || IsApplicationFileRequired;
+
     public void SetFirmwareRequirements(bool requiresDriverFile, bool requiresApplicationFile)
     {
         IsDriverFileRequired = requiresDriverFile;
         IsApplicationFileRequired = requiresApplicationFile;
+        OnPropertyChanged(nameof(ShowFirmwareFields));
     }
 
     public void Load(ProjectConfigEntry project)

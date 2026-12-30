@@ -8,14 +8,10 @@ namespace DiagnosticFlashTool.App.ViewModels;
 
 public sealed class AlgorithmEditorViewModel : ObservableObject
 {
-    private readonly AlgorithmItemViewModel? _original;
-    private readonly bool _copy;
-
-    internal AlgorithmEditorViewModel(AlgorithmItemViewModel? original, ProjectAlgorithm? copy, bool defaultCrc)
+    internal AlgorithmEditorViewModel(AlgorithmItemViewModel? original, bool defaultCrc = false)
     {
-        _original = original;
-        _copy = copy is not null;
-        var item = copy ?? original?.Entry;
+        Original = original;
+        var item = original?.Entry;
         Name = item?.Name ?? "";
         TypeIndex = (item?.IsCrc ?? defaultCrc) ? 1 : 0;
         if (item?.Dll is { } dll)
@@ -47,7 +43,6 @@ public sealed class AlgorithmEditorViewModel : ObservableObject
             Remark = crc.Remark ?? "";
         }
 
-        IsDirty = _copy;
         PropertyChanged += (_, args) =>
         {
             if (args.PropertyName is not (nameof(Sample) or nameof(Expected)))
@@ -58,12 +53,13 @@ public sealed class AlgorithmEditorViewModel : ObservableObject
     }
 
     internal bool IsDirty { get; private set; }
-    internal AlgorithmItemViewModel? Original => _original;
-    public string Title => IsBuiltIn ? "查看内置算法" : _copy ? "复制算法" : _original is null ? "新增算法" : "编辑算法";
-    public bool CanChangeType => _original is null && !_copy;
-    public bool IsBuiltIn => _original?.Entry.IsBuiltIn == true;
+    public AlgorithmItemViewModel? Original { get; }
+    public string Title => IsBuiltIn ? "查看内置算法" : Original is null ? "新增算法" : "编辑算法";
+    public bool CanChangeType => Original is null;
+    public bool IsBuiltIn => Original?.Entry.IsBuiltIn == true;
     public bool Editable => !IsBuiltIn;
-    public bool CanRename => Editable && (_original is null || _original.CanDelete);
+    public bool CanRename => Original is null || Original.CanDelete;
+    public bool ShowDelete => Original?.Editable == true;
     public bool IsCrc => TypeIndex == 1;
     public bool ShowDll => Editable && !IsCrc;
     public bool ShowCrc => Editable && IsCrc;
@@ -79,10 +75,10 @@ public sealed class AlgorithmEditorViewModel : ObservableObject
         }
         : IsCrc ? "下载节点按固件内容计算 CRC，后续校验节点引用结果。"
         : "只检查配置和 DLL 文件头，不执行供应商代码。";
-    public string Impact => _original is null ? "" : _original.Impact;
-    public bool ShowImpact => _original is { HasReferences: true } || _original is { Editable: true, CanDelete: false };
-    public string AdvancedTitle => _original is { Platform.Length: > 0 } && DllPath == _original.Entry.Dll?.DllPath
-        ? $"高级配置   ·   {_original.Platform}" : "高级配置";
+    public string Impact => Original?.Impact ?? "";
+    public bool ShowImpact => Original is { HasReferences: true } or { Editable: true, CanDelete: false };
+    public string AdvancedTitle => Original is { Platform.Length: > 0 } && DllPath == Original.Entry.Dll?.DllPath
+        ? $"高级配置   ·   {Original.Platform}" : "高级配置";
     public string CloseLabel => IsBuiltIn ? "关闭" : "取消";
     public string[] Types { get; } = ["安全算法 · 0x27", "CRC 算法 · 下载校验"];
     public int[] Widths { get; } = [16, 32];
@@ -137,7 +133,7 @@ public sealed class AlgorithmEditorViewModel : ObservableObject
     {
         if (IsBuiltIn)
         {
-            return _original!.Entry;
+            return Original!.Entry;
         }
         var name = Name.Trim();
         if (name.Length == 0 || name.Any(char.IsControl))

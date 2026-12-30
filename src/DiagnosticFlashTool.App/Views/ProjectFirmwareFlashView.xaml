@@ -5,8 +5,8 @@
              xmlns:appControls="clr-namespace:DiagnosticFlashTool.App.Views.Controls"
              xmlns:vm="clr-namespace:DiagnosticFlashTool.App.ViewModels">
     <UserControl.Resources>
-        <Thickness x:Key="DownloadStageSpacing">4,0</Thickness>
-        <Thickness x:Key="DownloadStagePadding">8,5</Thickness>
+        <Thickness x:Key="FlowStepSpacing">4,0</Thickness>
+        <Thickness x:Key="FlowStepPadding">8,5</Thickness>
     </UserControl.Resources>
 
     <Grid Style="{StaticResource PageRootGridStyle}">
@@ -96,7 +96,7 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding Session.StartFlashCommand}"
                             Style="{StaticResource Button.Primary}"
-                            ToolTip="{Binding Session.ProjectFlashStartHint}"
+                            ToolTip="{Binding Session.ProjectFlashDetailToolTip}"
                             ToolTipService.ShowOnDisabled="True">
                         <StackPanel Style="{StaticResource Button.InlineContent}">
                             <controls:FluentIcon Kind="CloudDownloadOutline" Style="{StaticResource Button.Glyph.Current}" />
@@ -127,7 +127,7 @@
                         <ColumnDefinition Width="64" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding Session.ProjectFlashDetailText}"
-                               ToolTip="{Binding Session.ProjectFlashDetailText}"
+                               ToolTip="{Binding Session.ProjectFlashDetailToolTip}"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
                                Style="{StaticResource HintTextStyle}" />
@@ -174,63 +174,75 @@
                 </ProgressBar>
 
                 <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0"
-                        Visibility="{Binding Workspace.HasSelectedProject, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        Visibility="{Binding HasItems, ElementName=FlowSteps, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right"
-                                Command="{Binding OpenProjectFlashFlowCommand}"
-                                Style="{StaticResource Button.Normal}">
-                            <StackPanel Style="{StaticResource Button.InlineContent}">
-                                <controls:FluentIcon Kind="ArrowRight" Style="{StaticResource Button.Glyph.Current}" />
-                                <TextBlock Text="查看刷写流程" Style="{StaticResource Button.IconLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <TextBlock Text="下载阶段"
-                                   Visibility="{Binding HasItems, ElementName=DownloadStages, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                   Style="{StaticResource SectionHeaderTextStyle}" />
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource HintTextStyle}"
+                                   Text="{Binding Session.ProjectFlowSteps.Count, StringFormat=共 {0} 步}" />
+                        <TextBlock Text="刷写流程" Style="{StaticResource SectionHeaderTextStyle}" />
                     </DockPanel>
                 </Border>
 
-                <ItemsControl x:Name="DownloadStages"
-                              ItemsSource="{Binding Session.ProjectFlashStages}"
-                              AutomationProperties.Name="下载阶段"
-                              Visibility="{Binding HasItems, RelativeSource={RelativeSource Self}, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Columns="6" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type vm:ProjectFlashStage}">
-                            <Border Margin="{StaticResource DownloadStageSpacing}"
-                                    Padding="{StaticResource DownloadStagePadding}"
-                                    BorderThickness="1"
-                                    Tag="{Binding StatusKind}"
-                                    Style="{StaticResource StatusCardBorderStyle}">
-                                <StackPanel>
-                                    <TextBlock Text="{Binding ServiceText}"
-                                               ToolTip="{Binding ServiceText}"
-                                               TextAlignment="Center"
-                                               Style="{StaticResource MonoAssistTextStyle}" />
-                                    <TextBlock Text="{Binding Title}"
-                                               ToolTip="{Binding Title}"
-                                               TextAlignment="Center"
-                                               TextTrimming="CharacterEllipsis"
-                                               Style="{StaticResource SectionHeaderTextStyle}" />
-                                    <TextBlock Text="{Binding StatusText}"
-                                               Tag="{Binding StatusKind}"
-                                               FontSize="{StaticResource FontSize.Assist}"
-                                               TextAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource StatusValueTextStyle}">
-                                                <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <ScrollViewer x:Name="FlowScroller" AutomationProperties.Name="刷写流程"
+                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                              PanningMode="HorizontalOnly" PreviewMouseWheel="FlowScroller_PreviewMouseWheel"
+                              Visibility="{Binding HasItems, ElementName=FlowSteps, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <ItemsControl x:Name="FlowSteps"
+                                  ItemsSource="{Binding Session.ProjectFlowSteps, NotifyOnTargetUpdated=True}"
+                                  AutomationProperties.ItemStatus="{Binding Session.LastProjectFlashStep.StatusText, NotifyOnTargetUpdated=True, FallbackValue=''}"
+                                  Loaded="ScrollToFlashStep" TargetUpdated="ScrollToFlashStep">
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Setter Property="Margin" Value="{StaticResource PageCardBottomGap}" />
+                                <Style.Triggers>
+                                    <!-- Fluent 滚动条覆盖内容，展开时也要避开卡片的状态文字。 -->
+                                    <DataTrigger Binding="{Binding ScrollableWidth, ElementName=FlowScroller}" Value="0">
+                                        <Setter Property="Margin" Value="0" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:ProjectFlowStep}">
+                                <Border Margin="{StaticResource FlowStepSpacing}"
+                                        Padding="{StaticResource FlowStepPadding}"
+                                        BorderThickness="1"
+                                        Tag="{Binding StatusKind}"
+                                        Style="{StaticResource StatusCardBorderStyle}">
+                                    <StackPanel Width="146">
+                                        <TextBlock Text="{Binding ServiceText}"
+                                                   ToolTip="{Binding ServiceText}"
+                                                   TextAlignment="Center"
+                                                   Style="{StaticResource MonoAssistTextStyle}" />
+                                        <TextBlock ToolTip="{Binding Description}"
+                                                   TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                   Style="{StaticResource SectionHeaderTextStyle}">
+                                            <TextBlock.Text>
+                                                <MultiBinding StringFormat="{}{0:00} · {1}">
+                                                    <Binding Path="Sequence" />
+                                                    <Binding Path="Description" />
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding StatusText}"
+                                                   Tag="{Binding StatusKind}" ToolTip="{Binding ResultDetail}"
+                                                   FontSize="{StaticResource FontSize.Assist}" TextAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource StatusValueTextStyle}">
+                                                    <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
             </controls:CardContentPanel>
         </controls:HeaderedCard>
 

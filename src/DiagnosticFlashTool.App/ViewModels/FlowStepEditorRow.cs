@@ -147,7 +147,7 @@ public sealed class FlowStepEditorRow : ObservableObject
             && (!string.IsNullOrWhiteSpace(SecurityAlgorithm) || !string.IsNullOrWhiteSpace(AlgorithmParamsText)));
 
     public string AlgorithmDisplayText => HasUnsupportedAlgorithm
-        ? $"不兼容：{FirstConfiguredAlgorithm()}（请更换模板）"
+        ? $"不兼容：{FirstConfiguredAlgorithm()}（请按模板重新添加节点）"
         : !string.IsNullOrWhiteSpace(CrcAlgorithm)
             ? CrcAlgorithm
             : "不适用";

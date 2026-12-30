@@ -39,7 +39,7 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         InitializeProjectFlashCommands();
         workspace.SavedFlowChanged += UpdateProjectFlowPreview;
         workspace.ProjectAlgorithmsChanged += () => UpdateProjectFlashConfiguration(_savedFlow);
-        workspace.ProjectSelectionCommitted += LoadFirmwarePaths;
+        workspace.FirmwarePathsChanged += LoadFirmwarePaths;
         workspace.PropertyChanged += OnWorkspaceChanged;
         workspace.CommandsChanged += RaiseCommandStates;
         StartFlashCommand.CanExecuteChanged += OnFlashCommandStateChanged;
@@ -68,10 +68,6 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
     {
         switch (args.PropertyName)
         {
-            case nameof(Workspace.SelectedProject):
-                OnPropertyChanged(nameof(ProjectFlashHeaderText));
-                OnPropertyChanged(nameof(ProjectFlashBusText));
-                break;
             case nameof(Workspace.IsConnected):
                 OnPropertyChanged(nameof(ConnectionActionText));
                 RaiseDeviceStatusProperties();
@@ -79,9 +75,6 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
             case nameof(Workspace.StatusKind):
             case nameof(Workspace.StatusText):
                 RaiseDeviceStatusProperties();
-                return;
-            case nameof(Workspace.SelectedBootConfig):
-                OnPropertyChanged(nameof(ProjectFlashHeaderText));
                 return;
             case nameof(Workspace.WorkspaceDescription):
                 OnPropertyChanged(nameof(FlashPageProjectIdText));
@@ -280,7 +273,7 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         finally
         {
             Workspace.SavedFlowChanged -= UpdateProjectFlowPreview;
-            Workspace.ProjectSelectionCommitted -= LoadFirmwarePaths;
+            Workspace.FirmwarePathsChanged -= LoadFirmwarePaths;
             Workspace.PropertyChanged -= OnWorkspaceChanged;
             Workspace.CommandsChanged -= RaiseCommandStates;
             StartFlashCommand.CanExecuteChanged -= OnFlashCommandStateChanged;
@@ -372,20 +365,14 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         ? ProjectFlowNotice
         : "当前流程无需选择固件文件。";
 
-    public string ProjectFlashHeaderText => Workspace.SelectedProject is { } project
-        ? $"项目 {project.ProjectName} · BOOT {Workspace.FlowConfigFileDisplay}"
-        : string.Empty;
-
-    public string ProjectFlashBusText => Workspace.SelectedProject is not { } project ? string.Empty
-        : _projectTransport is null ? $"{project.CanProtocol} · {project.BaudRate}"
-        : $"{project.CanProtocol} · {project.BaudRate} · {(_projectTransport.ExtendedFrame ? "扩展帧" : "标准帧")}";
-
     public string? ProjectFlashConfigurationError { get; private set; }
     public bool HasProjectFlashConfigurationError => ProjectFlashConfigurationError is not null;
 
     public string ProjectFlashDetailText => DownloadStatusKind != DiagnosticStatusKind.Neutral
         ? _projectFlashTaskMessage
         : ProjectFlashStartHint;
+
+    public string ProjectFlashDetailToolTip => ProjectFlashConfigurationError ?? ProjectFlashDetailText;
 
     public string ProjectFlashStartHint
     {
@@ -401,7 +388,7 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
             }
             if (HasProjectFlashConfigurationError)
             {
-                return "配置校验未通过，请查看刷写流程。";
+                return "配置校验未通过，悬停查看详情。";
             }
             if (ProjectFirmwareFiles.FirstOrDefault(file => file.StatusKind != DiagnosticStatusKind.Success) is { } file)
             {
@@ -480,6 +467,15 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
                 errors.Add(ex.Message);
             }
 
+            try
+            {
+                project.CreateFlashTiming().Validate();
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                errors.Add($"时间参数无效，{ex.Message}");
+            }
+
             if (WorkspaceViewModel.IsFlashProjectsBuild)
             {
                 try
@@ -502,11 +498,10 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
             }
         }
 
-        OnPropertyChanged(nameof(ProjectFlashBusText));
         OnPropertyChanged(nameof(ProjectFlashConfigurationError));
         OnPropertyChanged(nameof(HasProjectFlashConfigurationError));
         OnPropertyChanged(nameof(ProjectFlashFirmwareEmptyText));
-        UpdateProjectFlashOverview();
+        UpdateProjectFlashPackageProgress();
         _ = RefreshProjectFirmwareAsync();
     }
 
@@ -650,6 +645,7 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
     {
         OnPropertyChanged(nameof(ProjectFlashStartHint));
         OnPropertyChanged(nameof(ProjectFlashDetailText));
+        OnPropertyChanged(nameof(ProjectFlashDetailToolTip));
         OnPropertyChanged(nameof(ProjectFlashQueueStatusKind));
         OnPropertyChanged(nameof(ProjectFlashQueueStatusText));
     }
@@ -662,7 +658,9 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         {
             step.SetStatus(DiagnosticStatusKind.Neutral);
         }
-        ResetProjectFlashOverview();
+        LastProjectFlashStep = null;
+        Log.ProjectFlashLogEntries.Clear();
+        UpdateProjectFlashPackageProgress();
     }
 
     private void ReportProjectFlashProgress(FlashProgress item)
@@ -675,11 +673,12 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
             var step = ProjectFlowSteps[index];
             var kind = item.IsStepComplete ? DiagnosticStatusKind.Success : DiagnosticStatusKind.Running;
             var statusChanged = step.StatusKind != kind;
-            step.SetStatus(kind);
+            step.SetStatus(kind, downloadPhase: item.DownloadPhase);
+            LastProjectFlashStep = step;
             _runningProjectStep = item.IsStepComplete ? null : step;
-            if (TrackProjectFlashStage(step, item.DownloadPhase) || statusChanged)
+            if (statusChanged)
             {
-                UpdateProjectFlashOverview();
+                UpdateProjectFlashPackageProgress();
             }
             var detail = item.DownloadPhase.HasValue ? item.Message : step.Description;
             message = $"第 {step.Sequence} / {ProjectFlowSteps.Count} 步{(item.IsStepComplete ? "已完成" : "")} · {detail}";
@@ -710,7 +709,7 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
             step.SetStatus(kind, message);
             message = $"第 {step.Sequence} 步 {step.Description} · {message}";
             _runningProjectStep = null;
-            UpdateProjectFlashOverview();
+            UpdateProjectFlashPackageProgress();
         }
         ExecutingStepChanged?.Invoke(null);
         SetProjectFlashTaskMessage(message, kind);
@@ -838,7 +837,7 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
             try
             {
                 result = await _session.FlashAsync(
-                    new FlashExecutionRequest(bootConfig, firmwareSet)
+                    new FlashExecutionRequest(bootConfig, firmwareSet, project.CreateFlashTiming().Validate())
                     {
                         CommunicationProgress = captureCommunication ? notifications : null,
                         LogProgress = new Progress<string>(line =>
@@ -1073,12 +1072,15 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         StartFlashCommand = Workspace.CreateAsyncCommand(StartFlashAsync, CanStartFlash);
         CancelFlashCommand = Workspace.CreateCommand(() => StartFlashCommand.Cancel(), () => StartFlashCommand.IsRunning);
     }
-    internal ProjectFlowStep? LastProjectFlashStep { get; private set; }
-    private ProjectFlowStep? _projectDownloadStep;
-    private FirmwareDownloadPhase? _projectDownloadPhase;
-    private IReadOnlyList<ProjectFlashStage> _projectFlashStages = [];
+
+    private ProjectFlowStep? _lastProjectFlashStep;
+    public ProjectFlowStep? LastProjectFlashStep
+    {
+        get => _lastProjectFlashStep;
+        private set => SetProperty(ref _lastProjectFlashStep, value);
+    }
+
     private string _projectFlashPackageProgressText = "0 / 0";
-    public IReadOnlyList<ProjectFlashStage> ProjectFlashStages => _projectFlashStages;
     public string ProjectFlashPackageProgressText => _projectFlashPackageProgressText;
 
     public DiagnosticStatusKind ProjectFlashQueueStatusKind => DownloadStatusKind switch
@@ -1106,29 +1108,7 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         }
     };
 
-    private void ResetProjectFlashOverview()
-    {
-        LastProjectFlashStep = null;
-        _projectDownloadStep = null;
-        _projectDownloadPhase = null;
-        Log.ProjectFlashLogEntries.Clear();
-        UpdateProjectFlashOverview();
-    }
-
-    private bool TrackProjectFlashStage(ProjectFlowStep step, FirmwareDownloadPhase? phase)
-    {
-        LastProjectFlashStep = step;
-        if (step.Kind == FlashStepKind.Uds || (_projectDownloadStep == step && _projectDownloadPhase == phase))
-        {
-            return false;
-        }
-
-        _projectDownloadStep = step;
-        _projectDownloadPhase = phase;
-        return true;
-    }
-
-    private void UpdateProjectFlashOverview()
+    private void UpdateProjectFlashPackageProgress()
     {
         var downloadSteps = ProjectFlowSteps.Where(step => step.Kind != FlashStepKind.Uds).ToArray();
         var crcSteps = ProjectFlowSteps.Where(step => step.CrcVariables.Count > 0).ToArray();
@@ -1143,76 +1123,5 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         });
         SetProperty(ref _projectFlashPackageProgressText, $"{completed} / {packages.Length}",
             nameof(ProjectFlashPackageProgressText));
-
-        IReadOnlyList<ProjectFlashStage> stages = [];
-        if (ProjectFlowSteps.Count > 0)
-        {
-            var sessionSteps = ProjectFlowSteps.Where(step => step.ServiceId is 0x10 or 0x27).ToArray();
-            var (sessionService, sessionTitle) = (
-                sessionSteps.Any(step => step.ServiceId == 0x10), sessionSteps.Any(step => step.ServiceId == 0x27)) switch
-            {
-                (true, false) => ("0x10", "会话控制"),
-                (false, true) => ("0x27", "安全访问"),
-                _ => ("0x10 / 0x27", "会话与安全解锁")
-            };
-            var eraseSteps = ProjectFlowSteps.Where(step => step.IsMemoryErase).ToArray();
-            var crcService = string.Join(" / ", crcSteps.Select(step => step.RoutineId is { } routine
-                ? $"0x31 ({routine:X4})" : step.ServiceId is { } service ? $"0x{service:X2}" : "—").Distinct());
-            var crcAlgorithms = downloadSteps.Select(step => step.CrcAlgorithm?.Trim())
-                .Where(algorithm => !string.IsNullOrEmpty(algorithm)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-            var crcTitle = crcSteps.Length > 0 && crcAlgorithms.Length == 1 ? $"{crcAlgorithms[0]} 校验" : "CRC 校验";
-            var download = _projectDownloadStep ?? downloadSteps.FirstOrDefault();
-
-            stages =
-            [
-                CreateNodeStage(sessionService, sessionTitle, sessionSteps),
-                CreateNodeStage("0x31 (FF00)", "擦除目标内存", eraseSteps),
-                CreateTransferStage("0x34", "请求下载协商", download, FirmwareDownloadPhase.RequestDownload),
-                CreateTransferStage("0x36", "分块数据传输", download, FirmwareDownloadPhase.TransferData),
-                CreateTransferStage("0x37", "退出数据传输", download, FirmwareDownloadPhase.RequestTransferExit),
-                CreateNodeStage(crcSteps.Length > 0 ? crcService : "—", crcTitle, crcSteps)
-            ];
-        }
-
-        if (!_projectFlashStages.SequenceEqual(stages))
-        {
-            _projectFlashStages = stages;
-            OnPropertyChanged(nameof(ProjectFlashStages));
-        }
-    }
-
-    private static ProjectFlashStage CreateNodeStage(
-        string service, string title, IReadOnlyList<ProjectFlowStep> steps)
-    {
-        if (steps.Count == 0)
-        {
-            return new(service, title, DiagnosticStatusKind.Neutral, "未配置");
-        }
-
-        var kind = steps.Any(step => step.StatusKind == DiagnosticStatusKind.Error) ? DiagnosticStatusKind.Error
-            : steps.Any(step => step.StatusKind == DiagnosticStatusKind.Warning) ? DiagnosticStatusKind.Warning
-            : steps.Any(step => step.IsExecuting) ? DiagnosticStatusKind.Running
-            : steps.All(step => step.StatusKind == DiagnosticStatusKind.Success) ? DiagnosticStatusKind.Success
-            : DiagnosticStatusKind.Neutral;
-        var statusText = kind == DiagnosticStatusKind.Neutral
-                         && steps.Any(step => step.StatusKind == DiagnosticStatusKind.Success)
-            ? "部分完成" : ProjectFlowStep.GetStatusText(kind);
-        return new(service, title, kind, statusText);
-    }
-
-    private ProjectFlashStage CreateTransferStage(
-        string service, string title, ProjectFlowStep? download, FirmwareDownloadPhase phase)
-    {
-        if (download is null)
-        {
-            return new(service, title, DiagnosticStatusKind.Neutral, "未配置");
-        }
-
-        // 多个地址块各自协商和退出，三个传输状态跟随当前地址块重新推进。
-        var kind = download.StatusKind == DiagnosticStatusKind.Success
-                   || _projectDownloadPhase is { } active && phase < active
-            ? DiagnosticStatusKind.Success
-            : phase == _projectDownloadPhase ? download.StatusKind : DiagnosticStatusKind.Neutral;
-        return new(service, title, kind, ProjectFlowStep.GetStatusText(kind));
     }
 }

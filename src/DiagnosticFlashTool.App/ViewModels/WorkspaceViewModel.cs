@@ -39,6 +39,10 @@ public sealed class WorkspaceViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(HasProjects));
             OnPropertyChanged(nameof(HasNoProjects));
+            if (!_replacingProjects)
+            {
+                ProjectListChanged?.Invoke();
+            }
         };
     }
 
@@ -51,8 +55,10 @@ public sealed class WorkspaceViewModel : ObservableObject
     internal ShellNavigationState Navigation { get; private set; } = new(ShellPage.ProjectFirmwareFlash, true, null);
     internal event Action<ShellNavigationState>? NavigationChanged;
     internal event Action? ProjectSelectionCommitted;
+    internal event Action? FirmwarePathsChanged;
     internal event Action? ConfigurationReplacing;
     internal event Action? ConfigurationChanged;
+    internal event Action? ProjectListChanged;
     internal event Action? ProjectAlgorithmsChanged;
     internal void NotifyProjectAlgorithmsChanged() => ProjectAlgorithmsChanged?.Invoke();
     internal event Action<BootConfigReadResult>? SelectedFlowLoaded;
@@ -197,6 +203,7 @@ public sealed class WorkspaceViewModel : ObservableObject
         return new AppConfigurationPaths();
     }
 
+    private bool _replacingProjects;
     public ObservableCollection<ProjectConfigEntry> Projects { get; } = [];
     public ObservableCollection<string> BootConfigFiles { get; } = [];
     public ObservableCollection<string> DeviceTypes { get; } = ["Mock", "ZLGCAN"];
@@ -211,7 +218,8 @@ public sealed class WorkspaceViewModel : ObservableObject
         get => Navigation.Project;
         set
         {
-            if (ReferenceEquals(SelectedProject, value))
+            // 集合替换时各页的选择框会短暂回写空值，最终选择由提交操作统一发布。
+            if (_replacingProjects || ReferenceEquals(SelectedProject, value))
             {
                 return;
             }
@@ -234,7 +242,23 @@ public sealed class WorkspaceViewModel : ObservableObject
     internal void CommitProjectSelection(ProjectConfigEntry? project) =>
         CommitNavigation(Navigation with { Project = project });
 
-    internal void CommitNavigation(ShellNavigationState navigation, BootConfigReadResult? bootConfig = null, bool reload = false)
+    internal void ReplaceProject(int index, ProjectConfigEntry project, bool keepSessionFirmware = false)
+    {
+        _replacingProjects = true;
+        try
+        {
+            Projects[index] = project;
+        }
+        finally
+        {
+            _replacingProjects = false;
+        }
+        ProjectListChanged?.Invoke();
+        CommitNavigation(Navigation with { Project = project }, keepSessionFirmware: keepSessionFirmware);
+    }
+
+    internal void CommitNavigation(ShellNavigationState navigation, BootConfigReadResult? bootConfig = null,
+        bool reload = false, bool keepSessionFirmware = false)
     {
         var previous = Navigation;
         var projectChanged = !ReferenceEquals(previous.Project, navigation.Project) || reload;
@@ -255,6 +279,11 @@ public sealed class WorkspaceViewModel : ObservableObject
                 && (!IsFlashProjectsBuild || !IsConnected))
             {
                 SelectedBaudRate = project.BaudRate;
+            }
+            // 仅保存通信和安全参数时，保留操作员为本次刷写临时选择的固件。
+            if (!keepSessionFirmware)
+            {
+                FirmwarePathsChanged?.Invoke();
             }
             ProjectSelectionCommitted?.Invoke();
             ReloadSelectedFlow(bootConfig);
@@ -614,11 +643,9 @@ public sealed class WorkspaceViewModel : ObservableObject
     public string FlowConfigDirectoryDisplay => ApplyPathStatus(
         FlowConfigDirectory,
         FlowConfigDirectoryStatusKind);
-    public string FlowConfigFilePath => string.IsNullOrWhiteSpace(SelectedBootConfig)
-        ? string.Empty
-        : Path.IsPathRooted(SelectedBootConfig)
-            ? SelectedBootConfig
-            : Path.Combine(FlowConfigDirectory, SelectedBootConfig);
+    public string FlowConfigFilePath => GetFlowConfigFilePath(SelectedBootConfig);
+    internal string GetFlowConfigFilePath(string? file) => string.IsNullOrWhiteSpace(file)
+        ? string.Empty : Path.Combine(FlowConfigDirectory, file);
     public string ProjectConfigPath => Paths.ProjectConfigPath;
     public DiagnosticStatusKind FlowConfigDirectoryStatusKind => Directory.Exists(FlowConfigDirectory)
         ? DiagnosticStatusKind.Neutral
@@ -1020,10 +1047,20 @@ public sealed class WorkspaceViewModel : ObservableObject
         ConfigurationReplacing?.Invoke();
         SetConfigurationError(null);
 
-        Projects.Clear();
-        foreach (var project in configuration.Projects)
+        // 批量重载只在项目全部就绪后筛选一次。切换角色也会触发 ConfigurationReplacing。
+        _replacingProjects = true;
+        try
         {
-            Projects.Add(project);
+            Projects.Clear();
+            foreach (var project in configuration.Projects)
+            {
+                Projects.Add(project);
+            }
+        }
+        finally
+        {
+            _replacingProjects = false;
+            ProjectListChanged?.Invoke();
         }
 
         BootConfigFiles.Clear();
@@ -1379,6 +1416,7 @@ public sealed class WorkspaceViewModel : ObservableObject
         ReadProjectFileStatuses(Projects.Where(project => !ReferenceEquals(project, draft)),
             BootRepository, CancellationToken.None);
         draft?.RefreshFirmwareFileStatuses(DraftBootConfig, FirmwareLoader);
+        ProjectListChanged?.Invoke();
     }
 
     private Dictionary<string, BootConfigReadResult> ReadProjectFileStatuses(IEnumerable<ProjectConfigEntry> projects,

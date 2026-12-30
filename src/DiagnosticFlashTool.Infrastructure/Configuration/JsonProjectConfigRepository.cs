@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DiagnosticFlashTool.Core.Can;
 using DiagnosticFlashTool.Core.Configuration;
 
 namespace DiagnosticFlashTool.Infrastructure.Configuration;
@@ -54,6 +55,68 @@ public sealed class JsonProjectConfigRepository
     public void SaveAlgorithms(ProjectConfigEntry project, IReadOnlyList<ProjectSeedKeyDllConfig> dlls,
         IReadOnlyList<ProjectCrcConfig> crcs)
     {
+        var first = dlls.FirstOrDefault();
+        var additional = dlls.Count > 1 ? dlls.Skip(1).ToList() : null;
+        var crcList = crcs.Count > 0 ? crcs.ToList() : null;
+        UpdateProject(project, (target, _) =>
+        {
+            Set(target, "SeedKeyDll", first);
+            Set(target, "AdditionalSeedKeyDlls", additional);
+            Set(target, "CrcAlgorithms", crcList);
+        });
+
+        project.SeedKeyDll = first;
+        project.AdditionalSeedKeyDlls = additional;
+        project.CrcAlgorithms = crcList;
+    }
+
+    /// <summary>只提交当前项目中已编辑的刷写字段，保留额外算法、供应商扩展和其他项目。</summary>
+    public void SaveFlashConfiguration(ProjectConfigEntry original, ProjectConfigEntry edited)
+    {
+        UpdateProject(original, (target, current) =>
+        {
+            // 工作区加载时会把旧写法 CAN FD 规范化，比较前使用同一规则。
+            current.CanProtocol = CanProtocolExtensions.Parse(current.CanProtocol).ToConfigValue();
+            var before = JsonSerializer.SerializeToNode(original, JsonOptions)!.AsObject();
+            if (!JsonNode.DeepEquals(before, JsonSerializer.SerializeToNode(current, JsonOptions)))
+            {
+                throw new InvalidDataException("刷写配置已变化，请重新加载项目后再试。");
+            }
+
+            var after = JsonSerializer.SerializeToNode(edited, JsonOptions)!.AsObject();
+            foreach (var key in new[] { "CanProtocol", "BaudRate", "PhysicalRequestId", "FunctionalRequestId",
+                "ResponseAddressId", "DriverSignaturePath",
+                "ApplicationSignaturePath", "P2ClientMs", "P2StarClientMs", "TesterPresentIntervalMs" })
+            {
+                if (!JsonNode.DeepEquals(before[key], after[key]))
+                {
+                    if (after[key] is { } value)
+                    {
+                        target[key] = value.DeepClone();
+                    }
+                    else
+                    {
+                        target.Remove(key);
+                    }
+                }
+            }
+
+            if (edited.SeedKeyDll is { } dll && dll.DllPath != original.SeedKeyDll?.DllPath)
+            {
+                if (target["SeedKeyDll"] is JsonObject existing)
+                {
+                    existing["DllPath"] = dll.DllPath;
+                }
+                else
+                {
+                    Set(target, "SeedKeyDll", dll);
+                }
+            }
+        });
+    }
+
+    private void UpdateProject(ProjectConfigEntry project, Action<JsonObject, ProjectConfigEntry> update)
+    {
         var path = _paths.ProjectConfigPath;
         var projects = JsonNode.Parse(File.ReadAllText(path), new JsonNodeOptions { PropertyNameCaseInsensitive = true },
             new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }) as JsonArray
@@ -68,13 +131,7 @@ public sealed class JsonProjectConfigRepository
             throw new InvalidDataException("项目或算法配置已变化，请重新加载项目后再试。");
         }
 
-        var first = dlls.FirstOrDefault();
-        var additional = dlls.Count > 1 ? dlls.Skip(1).ToList() : null;
-        var crcList = crcs.Count > 0 ? crcs.ToList() : null;
-        var target = matches[0];
-        Set("SeedKeyDll", first);
-        Set("AdditionalSeedKeyDlls", additional);
-        Set("CrcAlgorithms", crcList);
+        update(matches[0], current);
 
         // 同目录替换，避免磁盘写入中断时截断原有项目列表。
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -87,21 +144,17 @@ public sealed class JsonProjectConfigRepository
         {
             File.Delete(temporary);
         }
+    }
 
-        project.SeedKeyDll = first;
-        project.AdditionalSeedKeyDlls = additional;
-        project.CrcAlgorithms = crcList;
-
-        void Set<T>(string key, T? value)
+    private static void Set<T>(JsonObject target, string key, T? value)
+    {
+        if (value is null)
         {
-            if (value is null)
-            {
-                target.Remove(key);
-            }
-            else
-            {
-                target[key] = JsonSerializer.SerializeToNode(value, JsonOptions);
-            }
+            target.Remove(key);
+        }
+        else
+        {
+            target[key] = JsonSerializer.SerializeToNode(value, JsonOptions);
         }
     }
 

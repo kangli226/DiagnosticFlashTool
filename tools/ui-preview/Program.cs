@@ -178,7 +178,7 @@ internal static class Program
     private static bool NavigateToPage(MainViewModel viewModel, ProjectConfigEntry project, ShellPage page) => page switch
     {
         ShellPage.ProjectFirmwareFlash => viewModel.NavigateToProjectPage(project, (int)ShellPage.ProjectFirmwareFlash),
-        ShellPage.ProjectFlashFlow => viewModel.NavigateToProjectPage(project, (int)ShellPage.ProjectFlashFlow),
+        ShellPage.ProjectFlashConfig => viewModel.NavigateToProjectPage(project, (int)ShellPage.ProjectFlashConfig),
         _ => viewModel.NavigateToUdsPage((int)page)
     };
 

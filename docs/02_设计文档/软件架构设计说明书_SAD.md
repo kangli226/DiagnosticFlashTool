@@ -55,7 +55,7 @@ Core 为纯 net10.0，设备实现依赖其 `ICanDevice` 抽象。App 和 UI 依
 
 1. `CanDeviceFactory` 创建设备。ZLG 在打开设备前配置原生库搜索路径。检测和正式连接独立。会话服务管理打开、互斥和释放。
 2. 刷写页与开发者选项共享 `FlashSessionViewModel`。开始后重读流程、核对预览、重建项目算法表、重新解析固件，再构建 `FlashExecutionRequest`。项目只读页使用同一执行状态。
-3. `FlashSessionService` 的已加载请求入口核对连接通道，装配 `IsoTpTransport`、`UdsClient` 和 `FlashFlowExecutor`。另一入口接收 `FlashSessionOptions`，由类库校验选项和加载文件。桌面未显式传入保活时序，仅其他调用方提供正周期才启动调度。
+3. `FlashSessionService` 的已加载请求入口核对连接通道，装配 `IsoTpTransport`、`UdsClient` 和 `FlashFlowExecutor`。另一入口接收 `FlashSessionOptions`，由类库校验选项和加载文件。桌面应用传入项目的 P2、P2* 和 S3 Client 配置，仅正周期启动 Tester Present 调度。
 4. 执行器按数组顺序分派普通 UDS 与下载节点。下载器按地址块执行，计入已确认字节。`UdsClient` 将 Pending 和最终响应串行交给观察方。运行变量由下载产生，后续显式校验步骤使用。详见[通信说明](../03_配置与协议/通信协议说明书.md)。
 
 ### 3.4 日志、取消和退出
@@ -72,4 +72,4 @@ Core 为纯 net10.0，设备实现依赖其 `ICanDevice` 抽象。App 和 UI 依
 | 导航、诊断和日志变化 | 忙碌互锁、采集、显示与导出 | TC34–TC45，[需求追踪矩阵](../04_测试文档/需求追踪矩阵.xlsx) |
 | 发布配置变化 | 文件夹结构、随包项目和偏好隔离 | TC48–TC49，[交付清单](../06_项目交付/版本发布说明/交付清单.md) |
 
-当前已知限制包括桌面周期保活、流控调度、文件写入反馈及原始随包 CRC 校验问题。上线前以项目适配记录和实测为准。
+当前已知限制包括流控调度、文件写入反馈及原始随包 CRC 校验问题。上线前以项目适配记录和实测为准。

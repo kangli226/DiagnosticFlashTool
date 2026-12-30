@@ -51,15 +51,14 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             new(ShellPage.AlgorithmConfig, "算法管理", FluentIconKind.FunctionVariant, PageArea.Tools,
                 AdministratorOnly: true, Enter: _ => AlgorithmConfig.Activate(), Leave: AlgorithmConfig.Deactivate),
             new(ShellPage.SystemSettings, "系统设置", FluentIconKind.CogOutline, PageArea.Shared),
-            new(ShellPage.ProjectFlashFlow, "刷写流程", FluentIconKind.FileTreeOutline, PageArea.Project,
-                Enter: ActivateProjectFlashFlow)
+            new(ShellPage.ProjectFlashConfig, "刷写配置", FluentIconKind.FolderCogOutline, PageArea.Project,
+                Enter: ActivateProjectFlashConfig)
         ];
 
         NavigateToSystemLogCommand = CreateNavigationCommand(ShellPage.SystemLog);
         Settings = new SystemSettingsViewModel(Workspace, _session.ProbeCanDeviceCoreAsync);
         NavigateToLogSettingsCommand = CreateSettingsCommand(SettingsSection.Log);
         OpenActiveProjectConfigCommand = CreateNavigationCommand(ShellPage.ProjectConfig, () => Workspace.HasSelectedProject);
-        OpenProjectFlashFlowCommand = CreateNavigationCommand(ShellPage.ProjectFlashFlow);
         OpenProjectFirmwareFlashCommand = CreateNavigationCommand(ShellPage.ProjectFirmwareFlash);
         OpenActiveProjectFlowConfigCommand = CreateNavigationCommand(ShellPage.FlowConfig, () => Workspace.HasSelectedProject);
         NavigateToCanAdapterSettingsCommand = CreateSettingsCommand(SettingsSection.CanAdapter,
@@ -69,9 +68,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         OpenAlgorithmConfigCommand = CreateNavigationCommand(ShellPage.AlgorithmConfig, () => Workspace.HasSelectedProject);
         SystemLog.NavigateToLogSettingsCommand = NavigateToLogSettingsCommand;
         ProjectFirmwareFlash = new ProjectFirmwareFlashViewModel(_session, NavigateToCanAdapterSettingsCommand,
-            OpenProjectFlashFlowCommand, NavigateToSystemLogCommand);
-        ProjectFlashFlow = new ProjectFlashFlowViewModel(_session, OpenActiveProjectConfigCommand,
-            OpenActiveProjectFlowConfigCommand, OpenProjectFirmwareFlashCommand);
+            NavigateToSystemLogCommand);
+        ProjectFlashConfig = new ProjectFlashConfigViewModel(Workspace, OpenProjectFirmwareFlashCommand, confirmLeave);
+        Workspace.RegisterEditor(ProjectFlashConfig);
 
         ProjectNavigationView = new ListCollectionView(ProjectNavigationItems);
         foreach (var page in _pages.Where(page => page.Area != PageArea.Project))
@@ -98,7 +97,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public ProjectConfigViewModel ProjectConfig { get; }
     public DeveloperOptionsViewModel DeveloperOptions { get; }
     public ProjectFirmwareFlashViewModel ProjectFirmwareFlash { get; }
-    public ProjectFlashFlowViewModel ProjectFlashFlow { get; }
+    public ProjectFlashConfigViewModel ProjectFlashConfig { get; }
     public AlgorithmConfigViewModel AlgorithmConfig { get; }
     public SystemSettingsViewModel Settings { get; }
     public SystemLogViewModel SystemLog => Workspace.Log;
@@ -197,7 +196,6 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public ObservableCollection<ShellNavigationGroupViewModel> ToolNavigationGroups { get; } = [];
     public int VisibleToolCount => UdsNavigationItems.Count(page => page.IsVisible);
     public RelayCommand OpenActiveProjectConfigCommand { get; }
-    public RelayCommand OpenProjectFlashFlowCommand { get; }
     public RelayCommand OpenProjectFirmwareFlashCommand { get; }
     public RelayCommand OpenActiveProjectFlowConfigCommand { get; }
     public RelayCommand OpenAlgorithmConfigCommand { get; }
@@ -369,7 +367,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         SyncNavigationSelection();
     }
 
-    private void ActivateProjectFlashFlow(bool _) => ProjectFlashFlow.Activate();
+    private void ActivateProjectFlashConfig(bool _) => ProjectFlashConfig.Activate();
 
     private void OnWorkspaceChanged(object? sender, PropertyChangedEventArgs args)
     {
@@ -459,7 +457,6 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         OpenActiveProjectConfigCommand.RaiseCanExecuteChanged();
         OpenActiveProjectFlowConfigCommand.RaiseCanExecuteChanged();
         OpenAlgorithmConfigCommand.RaiseCanExecuteChanged();
-        OpenProjectFlashFlowCommand.RaiseCanExecuteChanged();
         OpenProjectFirmwareFlashCommand.RaiseCanExecuteChanged();
 
         foreach (var page in ProjectNavigationItems.SelectMany(group => group.Pages).Concat(UdsNavigationItems))

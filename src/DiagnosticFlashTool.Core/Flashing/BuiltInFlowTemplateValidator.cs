@@ -29,7 +29,7 @@ public static class BuiltInFlowTemplateValidator
         {
             issues.Add(Error(
                 step,
-                $"节点内容与模板“{template.Title}”不一致，请使用“更换模板”恢复模板固定字段。"));
+                $"节点内容与模板“{template.Title}”不一致，请按该模板重新添加节点并删除原节点。"));
         }
 
         if (!string.IsNullOrWhiteSpace(step.AddressingMode)
@@ -78,7 +78,7 @@ public static class BuiltInFlowTemplateValidator
             var declared = BuiltInFlowStepTemplateCatalog.FindById(step.TemplateId);
             if (declared is null)
             {
-                issues.Add(Error(step, $"未知的节点模板 ID“{step.TemplateId}”，请更换为内置模板。"));
+                issues.Add(Error(step, $"未知的节点模板 ID“{step.TemplateId}”，请按内置模板重新添加节点并删除原节点。"));
             }
 
             return declared;

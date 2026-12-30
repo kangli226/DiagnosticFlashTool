@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Text.Json.Serialization;
+using DiagnosticFlashTool.Core.Diagnostics;
 using DiagnosticFlashTool.Core.Firmware;
 using DiagnosticFlashTool.Core.Flashing;
 
@@ -45,6 +46,49 @@ public sealed class ProjectConfigEntry : INotifyPropertyChanged
     [JsonPropertyName("FlashFilePath")]
     public string FlashFilePath { get; set; } = string.Empty;
 
+    /// <summary>UDS 首次响应等待上限，单位为毫秒。省略时沿用执行器默认值。</summary>
+    [JsonPropertyName("P2ClientMs")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? P2ClientMs { get; set; }
+
+    /// <summary>收到 NRC 0x78 后的响应等待上限，单位为毫秒。省略时沿用执行器默认值。</summary>
+    [JsonPropertyName("P2StarClientMs")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? P2StarClientMs { get; set; }
+
+    /// <summary>Tester Present 周期，单位为毫秒。省略或为零时不启用周期保活。</summary>
+    [JsonPropertyName("TesterPresentIntervalMs")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? TesterPresentIntervalMs { get; set; }
+
+    [JsonPropertyName("DriverSignaturePath")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DriverSignaturePath { get; set; }
+
+    [JsonPropertyName("ApplicationSignaturePath")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ApplicationSignaturePath { get; set; }
+
+    // 桌面工具原先未启动周期保活，旧项目和只修改文件的项目都保持此行为。
+    private static readonly UdsTimingOptions DefaultTiming = new() { TesterPresentIntervalMs = 0 };
+
+    public UdsTimingOptions CreateFlashTiming() => new()
+    {
+        P2ClientMs = P2ClientMs ?? DefaultTiming.P2ClientMs,
+        P2StarClientMs = P2StarClientMs ?? DefaultTiming.P2StarClientMs,
+        TesterPresentIntervalMs = TesterPresentIntervalMs ?? DefaultTiming.TesterPresentIntervalMs
+    };
+
+    /// <summary>复制项目及最近的文件检查结果，编辑时不共享列表和界面订阅。</summary>
+    public ProjectConfigEntry CreateEditableCopy()
+    {
+        var copy = (ProjectConfigEntry)MemberwiseClone();
+        copy.PropertyChanged = null;
+        copy.AdditionalSeedKeyDlls = AdditionalSeedKeyDlls?.ToList();
+        copy.CrcAlgorithms = CrcAlgorithms?.ToList();
+        return copy;
+    }
+
     [JsonPropertyName("SeedKeyDll")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ProjectSeedKeyDllConfig? SeedKeyDll { get; set; }
@@ -83,6 +127,9 @@ public sealed class ProjectConfigEntry : INotifyPropertyChanged
     public bool IsDriverFileError => _driverFileStatus.IsError;
 
     [JsonIgnore]
+    public bool IsDriverFileMissing => _driverFileStatus.State == FirmwareFileState.Missing;
+
+    [JsonIgnore]
     public string DriverFileStatusIcon => _driverFileStatus.Icon;
 
     [JsonIgnore]
@@ -99,6 +146,9 @@ public sealed class ProjectConfigEntry : INotifyPropertyChanged
 
     [JsonIgnore]
     public bool IsApplicationFileError => _applicationFileStatus.IsError;
+
+    [JsonIgnore]
+    public bool IsApplicationFileMissing => _applicationFileStatus.State == FirmwareFileState.Missing;
 
     [JsonIgnore]
     public string ApplicationFileStatusIcon => _applicationFileStatus.Icon;
@@ -144,6 +194,7 @@ public sealed class ProjectConfigEntry : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new(nameof(IsDriverFileRequired)));
         PropertyChanged?.Invoke(this, new(nameof(IsDriverFileAvailable)));
         PropertyChanged?.Invoke(this, new(nameof(IsDriverFileError)));
+        PropertyChanged?.Invoke(this, new(nameof(IsDriverFileMissing)));
         PropertyChanged?.Invoke(this, new(nameof(DriverFileStatusIcon)));
         PropertyChanged?.Invoke(this, new(nameof(DriverFileStatusText)));
 
@@ -151,6 +202,7 @@ public sealed class ProjectConfigEntry : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new(nameof(IsApplicationFileRequired)));
         PropertyChanged?.Invoke(this, new(nameof(IsApplicationFileAvailable)));
         PropertyChanged?.Invoke(this, new(nameof(IsApplicationFileError)));
+        PropertyChanged?.Invoke(this, new(nameof(IsApplicationFileMissing)));
         PropertyChanged?.Invoke(this, new(nameof(ApplicationFileStatusIcon)));
         PropertyChanged?.Invoke(this, new(nameof(ApplicationFileStatusText)));
     }
@@ -177,12 +229,12 @@ public sealed class ProjectConfigEntry : INotifyPropertyChanged
 
         if (string.IsNullOrWhiteSpace(path))
         {
-            return new(FirmwareFileState.MissingOrInvalid, $"BOOT 配置需要 {label} 文件，但项目未选择文件。");
+            return new(FirmwareFileState.Missing, $"BOOT 配置需要 {label} 文件，但项目未选择文件。");
         }
 
         if (!File.Exists(path))
         {
-            return new(FirmwareFileState.MissingOrInvalid, $"{label} 文件不存在：{path}");
+            return new(FirmwareFileState.Missing, $"{label} 文件不存在：{path}");
         }
 
         try
@@ -190,11 +242,11 @@ public sealed class ProjectConfigEntry : INotifyPropertyChanged
             var image = firmwareLoader.Load(path, kind);
             return image.Length > 0
                 ? new(FirmwareFileState.Available, $"{label} 文件可用：{path}")
-                : new(FirmwareFileState.MissingOrInvalid, $"{label} 文件无有效数据：{path}");
+                : new(FirmwareFileState.Invalid, $"{label} 文件无有效数据：{path}");
         }
         catch (Exception ex)
         {
-            return new(FirmwareFileState.MissingOrInvalid, $"{label} 文件无效：{path}（{ex.Message}）");
+            return new(FirmwareFileState.Invalid, $"{label} 文件无效：{path}（{ex.Message}）");
         }
     }
 
@@ -203,14 +255,15 @@ public sealed class ProjectConfigEntry : INotifyPropertyChanged
         RequirementUnknown,
         NotRequired,
         Available,
-        MissingOrInvalid
+        Missing,
+        Invalid
     }
 
     private readonly record struct FirmwareFileStatus(FirmwareFileState State, string Text)
     {
-        public bool IsRequired => State is FirmwareFileState.Available or FirmwareFileState.MissingOrInvalid;
+        public bool IsRequired => State is FirmwareFileState.Available or FirmwareFileState.Missing or FirmwareFileState.Invalid;
         public bool IsAvailable => State == FirmwareFileState.Available;
-        public bool IsError => State is FirmwareFileState.RequirementUnknown or FirmwareFileState.MissingOrInvalid;
+        public bool IsError => State is FirmwareFileState.RequirementUnknown or FirmwareFileState.Missing or FirmwareFileState.Invalid;
 
         public string Icon => State switch
         {

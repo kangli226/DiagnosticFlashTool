@@ -20,7 +20,7 @@ dotnet run --project src/DiagnosticFlashTool.App -c Debug --no-build
 首次演练请使用隔离的测试配置。可按[用户操作手册](docs/05_用户文档/用户操作手册.md)准备 Bench_A 和四字节样本。当前仓库随包的 4 份 BOOT 均缺少显式 CRC 校验步骤，不能直接用于成功演练。[随包项目适配记录](docs/06_项目交付/随包项目适配记录.md)
 
 1. 在「系统设置 → CAN 适配器」中选择 `Mock`，点击「检测设备」确认模拟设备和通道。
-2. 在「刷写项目」中打开测试项目的「固件刷写」页，确认关联的 BOOT 流程，为各下载步骤选齐所需固件。
+2. 在「刷写项目」中打开测试项目的「固件刷写」页，在总览核对完整流程，为各下载步骤选齐所需固件。项目下的「刷写配置」可查看安全文件、协议、时间和 CAN ID，通用版管理员可保存修改。
 3. 连接设备并点击「开始刷写」，查看进度和结果。操作记录可在「工具与设置 → 操作日志」中查看。
 
 需要新增项目或编辑流程时，在「系统设置 → 常规与权限」中切换到系统管理员角色，再打开「项目配置」或「流程配置」。[Mock 功能验收](docs/01_需求文档/软件功能说明.md#112-mock-功能验收)
@@ -64,7 +64,7 @@ dotnet publish src/DiagnosticFlashTool.App/DiagnosticFlashTool.App.csproj -c Rel
 
 交付 `artifacts/publish/DiagnosticFlashTool/` 的完整目录，目标机需要 x64 .NET 10 Desktop Runtime。使用 ZLG 设备时，安装对应驱动并保留发布目录中的 `resources/native/`。[目标机验收](docs/06_项目交付/发布与验收说明.md#3-目标机验收)
 
-给操作人员交付时，可将选定项目发布为 `DiagnosticFlashTool.FlashProjects.exe`。独立版复用主程序的固件刷写、只读流程、操作日志和适配器设置，启动时读取随包提供的项目及 BOOT 配置。[刷写项目独立版](docs/06_项目交付/发布与验收说明.md#4-刷写项目独立版)
+给操作人员交付时，可将选定项目发布为 `DiagnosticFlashTool.FlashProjects.exe`。独立版复用主程序的固件刷写、只读的刷写配置、操作日志和适配器设置，启动时读取随包提供的项目及 BOOT 配置。[刷写项目独立版](docs/06_项目交付/发布与验收说明.md#4-刷写项目独立版)
 
 ## 文档
 

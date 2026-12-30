@@ -11,7 +11,7 @@ public enum ShellPage
     FlowConfig,
     AlgorithmConfig,
     SystemSettings,
-    ProjectFlashFlow
+    ProjectFlashConfig
 }
 
 internal sealed record ShellNavigationState(ShellPage Page, bool IsProjectWorkspace, ProjectConfigEntry? Project);

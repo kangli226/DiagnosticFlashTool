@@ -15,8 +15,6 @@ public sealed class AlgorithmItemViewModel : ObservableObject
             : "当前流程未引用此算法。";
         CanDelete = Editable && references is { Length: 0 };
         EditCommand = page.Workspace.CreateCommand(() => page.Edit(this), () => page.CanSelect(this));
-        DeleteCommand = page.Workspace.CreateCommand(() => page.RequestDelete(this),
-            () => page.CanSelect(this) && CanDelete);
     }
 
     internal ProjectAlgorithm Entry { get; }
@@ -33,12 +31,10 @@ public sealed class AlgorithmItemViewModel : ObservableObject
     public string References { get; }
     public string Impact { get; }
     public bool Editable => !Entry.IsBuiltIn;
-    public string EditAction => Editable ? "编辑" : "查看";
     public bool CanDelete { get; }
     public string DeleteHint => CanDelete ? "删除当前项目的配置" :
         HasReferences ? "请先在流程配置中解除引用并保存。" : "暂时无法确认流程引用。";
     public RelayCommand EditCommand { get; }
-    public RelayCommand DeleteCommand { get; }
 
     internal void SetResult(string? error, string platform = "")
     {
