@@ -41,26 +41,32 @@ flowchart LR
 
 Core 为纯 net10.0，设备实现依赖其 `ICanDevice` 抽象。App 和 UI 依赖 Windows WPF。应用显式装配可复用组件，便于隔离测试。设备或协议变化优先沿各自接口定位，避免把原生依赖带进 Core。
 
+从仓库根执行 `powershell -NoProfile -ExecutionPolicy Bypass -File tools/check-project-references.ps1`，核对解决方案源码项目的直接引用方向、可空、隐式 using 和 SDK 分析器。默认检查 Debug，可用 `-Configuration Release` 或 `-Configuration FlashProjects` 检查条件引用。
+
 ## 3. 四条主要运行路径
 
 ### 3.1 启动和项目切换
 
-[MainViewModel](../../src/DiagnosticFlashTool.App/ViewModels/MainViewModel.cs) 手动创建工作区、校验器、会话服务与页面模型。`WorkspaceViewModel` 维护当前项目、已保存流程、路径、编辑状态与日志。启动定位本机偏好，通用版补齐缺失配置，独立版直接使用交付目录。项目切换先处理编辑，再同步项目、导航、流程与文件状态。详见[启动文件读取流程](启动文件读取流程.md)。
+[MainViewModel](../../src/DiagnosticFlashTool.App/ViewModels/MainViewModel.cs) 手动装配工作区、校验器、会话和页面。`ConfigurationSnapshotLoader` 读取项目、BOOT、文件状态和算法清单，`WorkspaceViewModel` 负责应用快照、恢复选择和通知页面。`CanAdapterSettings` 管理适配器、通道和波特率选项。`ProjectNavigationList` 同步侧栏项目分组和筛选，`ShellStatusBar` 计算设备、项目和执行状态文本。项目切换先处理未保存编辑，再同步导航和流程。详见[启动文件读取流程](启动文件读取流程.md)。
 
 ### 3.2 配置与保存
 
-项目编辑修改表单副本。流程编辑可以持有未落盘的草稿。`BootFlowValidator` 合并内置模板规则、项目算法注册及执行校验。保存既有 BOOT 只替换 flow，项目文件按完整数组保存。设置仓储先写临时文件再替换。切换数据根时，目标设置写入后才更新固定入口，入口写入失败会尝试还原目标设置。多文件操作没有统一事务保证，维护前应备份。
+项目编辑修改表单副本，流程编辑可暂存草稿。`BootFlowValidator.ValidateInput` 检查节点输入，`ValidateAppFlow` 复用模板与执行校验。保存已有 BOOT 时只更新 `flow`，保留原键拼写和其他字段。若有多个大小写等价的流程键，拒绝保存。
+
+[JsonConfigFile](../../src/DiagnosticFlashTool.Infrastructure/Configuration/JsonConfigFile.cs) 为 BOOT、整张项目表和局部项目更新在同目录写完临时文件，再替换已有文件或移为新文件。切换数据根时先保存目标设置，入口写入失败会尝试还原。多个文件之间没有统一事务保证，维护前应备份。
 
 ### 3.3 设备与执行
 
-1. `CanDeviceFactory` 创建设备。ZLG 在打开设备前配置原生库搜索路径。检测和正式连接独立。会话服务管理打开、互斥和释放。
-2. 刷写页与开发者选项共享 `FlashSessionViewModel`。开始后重读流程、核对预览、重建项目算法表、重新解析固件，再构建 `FlashExecutionRequest`。项目只读页使用同一执行状态。
+1. `CanDeviceFactory` 创建设备。ZLG 在打开设备前配置原生库搜索路径。检测和正式连接独立。会话服务管理打开、互斥和释放。 断开后按会话实际连接状态更新界面，区分等锁取消和释放失败。
+2. 固件刷写页与开发者选项共享 `FlashSessionViewModel`。预览和启动均调用 `ProjectFirmwareValidator` 校验固件。执行前重读流程、核对预览、重建项目算法表并重新解析固件，再构建 `FlashExecutionRequest`。
 3. `FlashSessionService` 的已加载请求入口核对连接通道，装配 `IsoTpTransport`、`UdsClient` 和 `FlashFlowExecutor`。另一入口接收 `FlashSessionOptions`，由类库校验选项和加载文件。桌面应用传入项目的 P2、P2* 和 S3 Client 配置，仅正周期启动 Tester Present 调度。
 4. 执行器按数组顺序分派普通 UDS 与下载节点。下载器按地址块执行，计入已确认字节。`UdsClient` 将 Pending 和最终响应串行交给观察方。运行变量由下载产生，后续显式校验步骤使用。详见[通信说明](../03_配置与协议/通信协议说明书.md)。
 
 ### 3.4 日志、取消和退出
 
-刷写进度和诊断通知入队后由界面线程更新。管理员可查看逐节点通信。CAN 原始报文、UDS 记录和操作日志分别保留数据，筛选和导出规则见[数据字典](../03_配置与协议/数据字典与配置文件说明书.md)。手动停止由共享命令发出取消请求，执行器按已开启的传输与会话状态尽力收尾。真正退出时释放会话和设备，托盘隐藏保留进程。
+刷写进度和诊断通知由界面线程更新。CAN 原始报文、UDS 记录和操作日志的筛选与导出规则见[数据字典](../03_配置与协议/数据字典与配置文件说明书.md)。日志优先采用事件传入的级别。文件写入或过期清理失败时更新设置页的路径警告，避免递归写入，内存日志继续工作。
+
+`AsyncRelayCommand` 为每次执行分配取消令牌并阻止重入。主动取消手动发送不产生失败日志。停止刷写后执行器按传输和会话状态尽力收尾。真正退出时等待运行中的命令结束并释放会话，隐藏到托盘保留进程。
 
 ## 4. 故障隔离与验证
 
@@ -72,4 +78,4 @@ Core 为纯 net10.0，设备实现依赖其 `ICanDevice` 抽象。App 和 UI 依
 | 导航、诊断和日志变化 | 忙碌互锁、采集、显示与导出 | TC34–TC45，[需求追踪矩阵](../04_测试文档/需求追踪矩阵.xlsx) |
 | 发布配置变化 | 文件夹结构、随包项目和偏好隔离 | TC48–TC49，[交付清单](../06_项目交付/版本发布说明/交付清单.md) |
 
-当前已知限制包括流控调度、文件写入反馈及原始随包 CRC 校验问题。上线前以项目适配记录和实测为准。
+当前已知限制包括流控调度、单凭文件名无法区分完全仿照轮转命名的过期备份，以及原始随包 CRC 校验问题。上线前以项目适配记录和实测为准。

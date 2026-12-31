@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using DiagnosticFlashTool.App.Utilities;
@@ -130,9 +131,10 @@ public sealed class SystemLogViewModel : ObservableObject
         AppendLog(message, Workspace.SelectedProject?.ProjectName);
     }
 
-    internal void AppendLog(string message, string? projectName, string? displayMessage = null, bool flashTask = false)
+    internal void AppendLog(string message, string? projectName, string? displayMessage = null, bool flashTask = false,
+        DiagnosticStatusKind? kind = null)
     {
-        var entry = new SystemLogEntry(DateTime.Now, WorkspaceViewModel.ClassifyStatusText(message), message)
+        var entry = new SystemLogEntry(DateTime.Now, kind ?? WorkspaceViewModel.ClassifyStatusText(message), message)
         {
             ProjectName = projectName,
             DisplayMessage = displayMessage ?? message
@@ -380,24 +382,24 @@ public sealed class SystemLogViewModel : ObservableObject
             return;
         }
 
+        var path = Workspace.LogFilePathFullPath;
+        var written = false;
+        string? issue = null;
         try
         {
-            var path = Workspace.ResolveRuntimePath(Workspace.LogFilePath);
-            var directory = Path.GetDirectoryName(path);
-            if (string.IsNullOrWhiteSpace(directory))
-            {
-                return;
-            }
-
-            Directory.CreateDirectory(directory);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             RotateLogFileIfNeeded(path);
             File.AppendAllText(path, line + Environment.NewLine);
+            written = true;
             CleanupExpiredLogFiles(path);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            // The in-memory log remains authoritative if file logging is unavailable.
+            // 只更新设置页，避免错误经 AppendLog 再次写入同一个文件。
+            issue = written ? "过期日志清理失败" : "日志写入失败";
         }
+
+        Workspace.ReportLogFileIssue(path, issue);
     }
 
     private void RotateLogFileIfNeeded(string path)
@@ -425,9 +427,11 @@ public sealed class SystemLogViewModel : ObservableObject
         }
 
         var cutoff = DateTime.Now.AddDays(-Workspace.LogRetentionDays);
-        foreach (var file in Directory.EnumerateFiles(directory, GetRotatedLogSearchPattern(path)))
+        var prefix = Path.GetFileNameWithoutExtension(path) + "_";
+        var extension = GetLogFileExtension(path);
+        foreach (var file in Directory.EnumerateFiles(directory, $"{prefix}*{extension}"))
         {
-            if (File.GetLastWriteTime(file) < cutoff)
+            if (File.GetLastWriteTime(file) < cutoff && IsRotatedLog(Path.GetFileName(file), prefix, extension))
             {
                 File.Delete(file);
             }
@@ -439,7 +443,7 @@ public sealed class SystemLogViewModel : ObservableObject
         var directory = Path.GetDirectoryName(path)!;
         var fileName = Path.GetFileNameWithoutExtension(path);
         var extension = GetLogFileExtension(path);
-        var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+        var timestamp = DateTime.Now.ToString(RotationTimestampFormat, CultureInfo.InvariantCulture);
         var rotatedPath = Path.Combine(directory, $"{fileName}_{timestamp}{extension}");
 
         for (var index = 1; File.Exists(rotatedPath); index++)
@@ -450,9 +454,27 @@ public sealed class SystemLogViewModel : ObservableObject
         return rotatedPath;
     }
 
-    private static string GetRotatedLogSearchPattern(string path)
+    private const string RotationTimestampFormat = "yyyyMMdd_HHmmss";
+
+    private static bool IsRotatedLog(string name, string prefix, string extension)
     {
-        return $"{Path.GetFileNameWithoutExtension(path)}_*{GetLogFileExtension(path)}";
+        // 通配符还会匹配用户的备份，删除前核对完整的轮转文件名。
+        if (!name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+            || !name.EndsWith(extension, StringComparison.OrdinalIgnoreCase)
+            || name.Length < prefix.Length + RotationTimestampFormat.Length + extension.Length)
+        {
+            return false;
+        }
+
+        var stamp = name.AsSpan(prefix.Length, RotationTimestampFormat.Length);
+        if (!DateTime.TryParseExact(stamp, RotationTimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+        {
+            return false;
+        }
+
+        var suffix = name.AsSpan()[(prefix.Length + stamp.Length)..^extension.Length];
+        return suffix.IsEmpty || (suffix.Length > 1 && suffix[0] == '_' && suffix[1] != '0'
+            && int.TryParse(suffix[1..], NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index > 0);
     }
 
     private static string GetLogFileExtension(string path)

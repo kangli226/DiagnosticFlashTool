@@ -1,0 +1,6 @@
+[*.cs]
+# 只约束异步与可空诊断，沿用各项目的排版设置。
+dotnet_diagnostic.CS4014.severity = error
+dotnet_diagnostic.CA2012.severity = warning
+dotnet_diagnostic.CS8602.severity = error
+dotnet_diagnostic.CS8604.severity = error

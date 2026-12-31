@@ -12,6 +12,28 @@
 
 ### 文档
 
+- 2026-12-31 新增 [ViewModels 功能架构与类协作设计图](docs/02_设计文档/diagrams/ViewModels功能架构与类协作设计图.drawio)，便于按功能或文件追踪页面、配置和刷写会话的协作关系，入口见 [设计图集](docs/02_设计文档/设计图集.md#11-viewmodels-功能架构与类协作设计图)。
+
+- 2026-12-31 补充[界面重构前后对比与当前布局图解](docs/07_开发维护与历史/界面设计变更记录.md#18122-界面重构前后对比)，便于对照实际操作反馈和共用样式。影响 `docs/07_开发维护与历史/界面设计变更记录.md` 和 `docs/02_设计文档/diagrams/`。
+
+- 2026-12-31 汇总重构完成范围、剩余风险和两种发布的离线验收结果，便于逐批审阅与回放。影响[代码体检与 UI 盘点](docs/07_开发维护与历史/代码体检与UI盘点-20261230.md#最终回归)及本地 `artifacts/refactor-final/20261231-101312/`。
+
+- 2026-12-31 将配置加载和固件复查链接指向当前实现，并补充流程键冲突、同目录替换及日志故障的处理规则。影响 `docs/02_设计文档/启动文件读取流程.md` 和 `docs/02_设计文档/软件详细设计说明书.md`。
+
+- 2026-12-31 补齐命令取消、日志轮转与故障用例的定位链接，并索引本轮配置和 Mock 回归入口，便于复跑。影响 `docs/07_开发维护与历史/类与方法功能清单.md`。
+
+- 2026-12-31 同步流程编辑、固件校验、异步发送、日志及项目和 BOOT 仓储的入口与源码行号，避免沿用已迁出的方法。影响 `docs/07_开发维护与历史/类与方法功能清单.md`。
+
+- 2026-12-31 按实际装配关系更新异步命令、导航、状态栏、配置快照和设备选项的方法归属，便于从清单定位实现。影响 `docs/07_开发维护与历史/类与方法功能清单.md`。
+
+- 2026-12-31 说明配置写回、会话取消和日志故障的实际行为，并补充依赖检查命令，便于按接口与页面核验。影响 `docs/02_设计文档/软件架构设计说明书_SAD.md` 和 `docs/01_需求文档/软件功能说明.md`。
+
+- 2026-12-31 补齐断开、取消、日志及逐页验收证据，方便按批次核查结果和未覆盖项。影响[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md#18121-逐页回归)和[代码体检与 UI 盘点](docs/07_开发维护与历史/代码体检与UI盘点-20261230.md#逐页验收记录)。
+
+- 2026-12-30 核对两处刷写入口、配置保存和日志清理的实现，整理风险证据与分批测试建议，供选择重构范围。影响[代码体检与 UI 盘点](docs/07_开发维护与历史/代码体检与UI盘点-20261230.md)。
+
+- 2026-12-30 记录重构前的构建、测试与界面基线，并整理 Mock 冒烟清单，便于后续批次复现和比对。影响 `artifacts/refactor-baseline/20261230-1323/`（本地产物，不入库）。
+
 - 2026-12-30 同步[刷写配置页](docs/07_开发维护与历史/界面设计变更记录.md#18110-精简刷写配置页)的实测截图和保存逻辑说明，方便核对固件选择入口与保存范围。影响 `docs/05_用户文档/images/flash-config.png`、`docs/07_开发维护与历史/界面设计变更记录.md` 和 `docs/07_开发维护与历史/类与方法功能清单.md`。
 
 - 2026-12-29 增加[刷写配置页设计稿](docs/02_设计文档/diagrams/刷写配置页设计稿.png)，供替换项目下的只读流程页前核对字段与布局。仅涉及 `docs/02_设计文档/diagrams/刷写配置页设计稿.png`。
@@ -42,6 +64,18 @@
 
 ### 新增
 
+- 2026-12-31 固定未等待任务、ValueTask 和可空诊断级别，按构建配置核查源码项目的依赖方向，防止反向引用和检查失效。影响 `.editorconfig`、`tools/check-project-references.ps1` 及[验收记录](docs/07_开发维护与历史/代码体检与UI盘点-20261230.md)。
+
+- 2026-12-30 新增文件日志通知测试（REF-014 前置），防止合并通知代码时遗漏开关、路径变更和配置重载的状态更新，或改变命令刷新与设置保存的顺序。影响 `tests/DiagnosticFlashTool.App.Tests/SystemLogTests.cs`。
+
+- 2026-12-30 新增应用数据目录切换测试（REF-016），验证同名项目和 BOOT 流程随目录更新，防止加载失败、入口写入失败或取消时丢失原选择和目标设置。影响 `tests/DiagnosticFlashTool.App.Tests/ConfigurationPageTests.cs`。
+
+- 2026-12-30 新增流程编辑回归测试（REF-015），确保校验和保存按节点 ID 排序、重复 ID 阻止写入，并保护草稿离开确认与新建配置按钮状态。影响 `tests/DiagnosticFlashTool.App.Tests/ConfigurationPageTests.cs`。
+
+- 2026-12-30 新增已有 BOOT 配置的流程保存与重载测试（REF-003），防止覆盖脚本和自定义字段或向精简配置写入默认值。影响 `tests/DiagnosticFlashTool.App.Tests/ConfigurationPageTests.cs`。
+
+- 2026-12-30 新增操作日志轮转与过期清理测试（REF-001），防止大小上限判断、归档内容和按前缀保留日志的规则回归。影响 `tests/DiagnosticFlashTool.App.Tests/SystemLogTests.cs`。
+
 - 2026-12-29 新增[项目级算法管理](docs/07_开发维护与历史/界面设计变更记录.md#18104-项目级算法管理)，让不同项目能独立维护并在流程中使用多项安全访问 DLL 和下载 CRC 配置。影响 `src/DiagnosticFlashTool.App/`、`src/DiagnosticFlashTool.Core/`、`src/DiagnosticFlashTool.Application/`、`src/DiagnosticFlashTool.Infrastructure/` 和 `tests/DiagnosticFlashTool.App.Tests/`。
 
 - 2026-12-22 在 `tests/DiagnosticFlashTool.App.Tests/DeveloperOptionsTests.cs` 增加开发者选项白盒测试，用隔离的 Mock 配置复测共享刷写会话、手工发帧边界、通信记录筛选、暂停、清空与导出。
@@ -57,6 +91,8 @@
 - 2026-12-09：建立根目录变更日志，并把「改动必须与记录同次提交」定为仓库规则：新增 `.githooks/pre-commit` 与 `tools/check-changelog.ps1`，校验暂存内容里是否包含 `CHANGELOG.md`（脚本保存为 UTF-8 with BOM，Windows PowerShell 5.1 需 `-ExecutionPolicy Bypass` 运行），并已在本机启用 `git config core.hooksPath .githooks`；[AGENTS.md](AGENTS.md) 增加「变更记录」一节，[README.md](README.md) 的历史记录补充入口。
 
 ### 移除
+
+- 2026-12-31 删除已无消费者的侧栏计数样式，避免与分类计数样式混用（REF-021）。涉及 `ShellStyles.xaml`，见[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)。
 
 - 2026-12-30 [精简刷写配置页](docs/07_开发维护与历史/界面设计变更记录.md#18110-精简刷写配置页)，移除顶部流程校验提示和文件配置卡片，避免重复展示和选择固件。影响 `src/DiagnosticFlashTool.App/Views/`、`src/DiagnosticFlashTool.App/ViewModels/`、`src/DiagnosticFlashTool.Infrastructure/Configuration/`、`tests/DiagnosticFlashTool.App.Tests/ProjectFlashConfigTests.cs` 和 `docs/`。
 
@@ -75,6 +111,22 @@
 - 2026-12-22 移除系统设置中当前角色下方的权限说明，减少表单占用的高度。影响 `src/DiagnosticFlashTool.App/Views/SystemSettingsView.xaml` 和 `src/DiagnosticFlashTool.App/ViewModels/WorkspaceViewModel.cs`。[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md#1863-移除角色权限说明)
 
 ### 修复
+
+- 2026-12-31 文件日志异常时在设置页提示，避免递归记录或覆盖任务状态（REF-010）。涉及 `WorkspaceViewModel.cs`、`SystemLogViewModel.cs`、`SystemLogTests.cs`，见[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)。
+
+- 2026-12-31 修正混合断开与错误关键词时的日志分级，避免错误筛选漏项（REF-009）。涉及 `WorkspaceViewModel.cs`、`SystemLogViewModel.cs`、`SystemLogTests.cs`，见[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)。
+
+- 2026-12-31 区分手动发送取消与设备报错，避免退出时误报发送失败（REF-008）。涉及 `DeveloperOptionsViewModel.cs`、`DeveloperOptionsTests.cs`，见[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)。
+
+- 2026-12-31 断开失败后按实际会话更新连接状态，避免误显示已连接（REF-007）。涉及 `CanDeviceFactory.cs`、`FlashSessionViewModel.cs`、`DeveloperOptionsTests.cs`，见[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)。
+
+- 2026-12-31 项目整表和局部写回复用同目录替换，防止保存中断破坏已有项目，并验证失败时保留编辑与流程草稿（REF-006）。影响 `src/DiagnosticFlashTool.Infrastructure/Configuration/JsonProjectConfigRepository.cs`、`tests/DiagnosticFlashTool.App.Tests/ConfigurationPageTests.cs` 和[体检报告](docs/07_开发维护与历史/代码体检与UI盘点-20261230.md)。
+
+- 2026-12-31 为 BOOT 保存增加同目录临时文件与替换保护，防止写入失败截断原配置（REF-005）。影响 `src/DiagnosticFlashTool.Infrastructure/Configuration/JsonBootConfigRepository.cs`、`src/DiagnosticFlashTool.Infrastructure/Configuration/JsonConfigFile.cs`、`tests/DiagnosticFlashTool.App.Tests/ConfigurationPageTests.cs` 和[体检报告](docs/07_开发维护与历史/代码体检与UI盘点-20261230.md)。
+
+- 2026-12-31 按原拼写保存 BOOT 的唯一流程字段，拒绝覆盖有重复流程键的配置以避免重载歧义（REF-004）。影响 `src/DiagnosticFlashTool.Infrastructure/Configuration/JsonBootConfigRepository.cs`、`tests/DiagnosticFlashTool.App.Tests/ConfigurationPageTests.cs` 和[体检报告](docs/07_开发维护与历史/代码体检与UI盘点-20261230.md)。
+
+- 2026-12-31 限制过期文件清理范围，避免误删同前缀的手工备份（REF-002）。影响 `src/DiagnosticFlashTool.App/ViewModels/SystemLogViewModel.cs`、`tests/DiagnosticFlashTool.App.Tests/SystemLogTests.cs` 和[体检报告](docs/07_开发维护与历史/代码体检与UI盘点-20261230.md)。
 
 - 2026-12-28 让「连接设备」直接复用主按钮样式，消除工具栏单独设置的字号和最小宽度差异。影响 `src/DiagnosticFlashTool.App/Views/Controls/CanConnectionButton.xaml`、`CanConnectionButton.xaml.cs`、`src/DiagnosticFlashTool.App/Views/DeveloperOptionsView.xaml` 和[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md#18103-连接设备复用主按钮样式)。
 
@@ -105,6 +157,40 @@
 - 2026-12-11：将页头行高度资源声明为 `GridLength`，匹配 `RowDefinition.Height` 的属性类型，避免算法配置页初始化时触发 `XamlParseException`；影响 `src/DiagnosticFlashTool.App/Styles/Layout/Dimensions.xaml` 与 `Styles/Controls/PageHeaderStyles.xaml`；[界面设计变更记录](docs/界面设计变更记录.md#1823-页头行尺寸资源类型修正)。
 
 ### 变更
+
+- 2026-12-31 将左侧导航封装为 `ShellSidebar`，让侧栏交互可独立维护。涉及 `src/DiagnosticFlashTool.App/MainWindow.xaml*`、`Views/Controls/ShellSidebar.xaml*`、[界面设计规范](docs/02_设计文档/界面设计规范.md#14-shell-与工作区)、[类与方法功能清单](docs/07_开发维护与历史/类与方法功能清单.md#shellsidebar)和[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md#18123-主窗口左侧导航控件)。
+
+- 2026-12-31 将 WPF 异步命令的执行逻辑移入返回 Task 的方法，防止取消等待或通知异常丢失。影响 `src/DiagnosticFlashTool.App/ViewModels/AsyncRelayCommand.cs`、`tests/DiagnosticFlashTool.App.Tests/AsyncRelayCommandTests.cs` 及[验收记录](docs/07_开发维护与历史/代码体检与UI盘点-20261230.md)。
+
+- 2026-12-31 统一流程弹窗图标和操作宽度，避免同类弹窗重复设置尺寸（REF-019、REF-020）。涉及 `FlowConfigView.xaml`、`CardStyles.xaml`、`Dimensions.xaml`，见[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)。
+
+- 2026-12-31 提取窗口控制宽度，避免同组标题栏按钮尺寸不一致（REF-020）。涉及 `MainWindow.xaml`、`Dimensions.xaml`，见[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)。
+
+- 2026-12-31 将深色框架按钮禁用色归入颜色资源，消除样式中的颜色常量（REF-020）。涉及 `Colors.xaml`、`ButtonStyles.xaml`，见[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)。
+
+- 2026-12-31 扩展界面检查，阻止页面硬编码颜色，按需报告重复宽度、模板和待核实资源，避免自动误删（REF-020）。影响 `tools/check-ui-dimensions.ps1` 和[体检报告](docs/07_开发维护与历史/代码体检与UI盘点-20261230.md)。
+
+- 2026-12-31 合并主要和普通按钮的危险及禁用触发器，统一状态优先级（REF-018）。涉及 `ButtonStyles.xaml`，见[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)。
+
+- 2026-12-31 状态卡和徽标共用状态画刷规则，避免两处配色偏离（REF-017）。涉及 `StatusStyles.xaml`，见[界面设计变更记录](docs/07_开发维护与历史/界面设计变更记录.md)。
+
+- 2026-12-31 将流程节点输入检查从 `FlowConfigViewModel.cs` 移至现有 `BootFlowValidator.cs`，使校验与编辑器状态分离并补充错误定位测试（REF-036）。影响 `src/DiagnosticFlashTool.App/ViewModels/` 下的上述文件、`tests/DiagnosticFlashTool.App.Tests/ConfigurationPageTests.cs` 和 `docs/07_开发维护与历史/代码体检与UI盘点-20261230.md`。
+
+- 2026-12-30 将固件文件检查从 `FlashSessionViewModel.cs` 移至 `ProjectFirmwareValidator.cs` 并补充回归测试（REF-034），确保选文件与刷写前复查沿用相同规则。影响 `src/DiagnosticFlashTool.App/ViewModels/` 下的上述文件、`tests/DiagnosticFlashTool.App.Tests/DeveloperOptionsTests.cs` 和 `docs/07_开发维护与历史/代码体检与UI盘点-20261230.md`。
+
+- 2026-12-30 将设备、项目和运行状态的文本计算与刷新条件从 `MainViewModel.cs` 移至 `ShellStatusBar.cs` 并补充回归测试（REF-033），集中维护主窗口状态栏，保留绑定名称与通知顺序。影响 `src/DiagnosticFlashTool.App/ViewModels/` 下的上述文件、`tests/DiagnosticFlashTool.App.Tests/DeveloperOptionsTests.cs` 和 `docs/07_开发维护与历史/代码体检与UI盘点-20261230.md`。
+
+- 2026-12-30 将项目导航的筛选、分组同步和页面选中逻辑从 `MainViewModel.cs` 移至 `ProjectNavigationList.cs` 并补充回归测试（REF-032），集中维护侧栏列表，保留原有绑定和通知顺序。影响 `src/DiagnosticFlashTool.App/ViewModels/` 下的上述文件、`tests/DiagnosticFlashTool.App.Tests/ProjectFlashConfigTests.cs` 和 `docs/07_开发维护与历史/代码体检与UI盘点-20261230.md`。
+
+- 2026-12-30 将 CAN 适配器设置从 `WorkspaceViewModel.cs` 移至 `CanAdapterSettings.cs` 并补充回归测试（REF-031），集中维护通道范围、设备检测状态和波特率选择，保持原有绑定和保存顺序。影响 `src/DiagnosticFlashTool.App/ViewModels/` 下的上述文件、`tests/DiagnosticFlashTool.App.Tests/DeveloperOptionsTests.cs` 和 `docs/07_开发维护与历史/代码体检与UI盘点-20261230.md`。
+
+- 2026-12-30 将项目文件状态批量读取、BOOT 读取结果和配置异常判断从 `WorkspaceViewModel.cs` 移至 `ConfigurationSnapshotLoader.cs`（REF-030），消除快照加载对工作区的反向依赖。影响 `src/DiagnosticFlashTool.App/ViewModels/` 下的上述文件、`FlowConfigViewModel.cs` 和 `docs/07_开发维护与历史/代码体检与UI盘点-20261230.md`。
+
+- 2026-12-30 将算法脚本目录扫描移入配置快照加载类（REF-028），集中初次加载和手动重扫共用的读取逻辑并保持原有取消与排序。影响 `src/DiagnosticFlashTool.App/ViewModels/WorkspaceViewModel.cs`、`src/DiagnosticFlashTool.App/ViewModels/ConfigurationSnapshotLoader.cs` 和 `docs/07_开发维护与历史/代码体检与UI盘点-20261230.md`。
+
+- 2026-12-30 将配置快照读取从 `WorkspaceViewModel.cs` 移至 `ConfigurationSnapshotLoader.cs`（REF-011），分开配置读取与界面更新，保留项目选择和路径切换顺序。影响 `src/DiagnosticFlashTool.App/ViewModels/` 下的上述文件、`MainViewModel.cs` 和 `tests/DiagnosticFlashTool.App.Tests/AlgorithmConfigTests.cs`。
+
+- 2026-12-30 合并流程节点排序与转换、新建流程输入处理和文件日志状态通知的重复代码（REF-012、REF-013、REF-014），避免保存、校验、草稿判断和界面状态在后续修改中出现偏差。影响 `src/DiagnosticFlashTool.App/ViewModels/FlowConfigViewModel.cs` 和 `src/DiagnosticFlashTool.App/ViewModels/WorkspaceViewModel.cs`。
 
 - 2026-12-30 将项目下的只读流程页换成[刷写配置](docs/07_开发维护与历史/界面设计变更记录.md#18109-项目刷写配置页)，方便核对和保存项目通信及时间参数。将 `src/DiagnosticFlashTool.App/Views/ProjectFlashFlowView.xaml`、对应 `.xaml.cs` 和 `src/DiagnosticFlashTool.App/ViewModels/ProjectFlashFlowViewModel.cs` 替换为 `src/DiagnosticFlashTool.App/Views/ProjectFlashConfigView.xaml`、对应 `.xaml.cs` 和 `src/DiagnosticFlashTool.App/ViewModels/ProjectFlashConfigViewModel.cs`。影响 `src/DiagnosticFlashTool.App/`、`src/DiagnosticFlashTool.Core/Configuration/`、`src/DiagnosticFlashTool.Infrastructure/Configuration/`、`tests/DiagnosticFlashTool.App.Tests/`、`tools/ui-preview/`、`README.md` 和 `docs/`。
 

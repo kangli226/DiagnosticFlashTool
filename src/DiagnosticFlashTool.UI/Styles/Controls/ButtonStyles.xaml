@@ -105,14 +105,9 @@
         </Style.Triggers>
     </Style>
 
-    <!-- 一级：实心主色。只用于主流程入口（连接设备、开始刷写、发送帧、发送诊断请求）。 -->
-    <Style x:Key="Button.Primary" TargetType="Button" BasedOn="{StaticResource Button.Base}">
-        <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.PrimaryStateResources}" />
+    <Style x:Key="Button.Action" TargetType="Button" BasedOn="{StaticResource Button.Base}">
         <Setter Property="Padding" Value="10,0" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource InverseTextBrush}" />
         <Style.Triggers>
             <!-- 连接类命令用 Tag 表达已连接，此时切换为危险语义的断开操作。 -->
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
@@ -129,6 +124,14 @@
         </Style.Triggers>
     </Style>
 
+    <!-- 一级：实心主色。只用于主流程入口（连接设备、开始刷写、发送帧、发送诊断请求）。 -->
+    <Style x:Key="Button.Primary" TargetType="Button" BasedOn="{StaticResource Button.Action}">
+        <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.PrimaryStateResources}" />
+        <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource InverseTextBrush}" />
+    </Style>
+
     <Style x:Key="Button.ToolbarPrimary" TargetType="Button" BasedOn="{StaticResource Button.Primary}">
         <Setter Property="Height" Value="{StaticResource ControlHeight.Toolbar}" />
         <Setter Property="MinWidth" Value="{StaticResource ControlWidth.ToolbarPrimaryMin}" />
@@ -136,28 +139,11 @@
     </Style>
 
     <!-- 二级（默认）：浅蓝底纹 + 1px 描边，悬停加深底色与描边，用于除主流程入口外的常规功能。 -->
-    <Style x:Key="Button.Normal" TargetType="Button" BasedOn="{StaticResource Button.Base}">
+    <Style x:Key="Button.Normal" TargetType="Button" BasedOn="{StaticResource Button.Action}">
         <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.NormalStateResources}" />
-        <Setter Property="Height" Value="{StaticResource ControlHeight.Button}" />
-        <Setter Property="Padding" Value="10,0" />
-        <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
-        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Background" Value="{StaticResource SecondaryButtonBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource SecondaryButtonBorderBrush}" />
         <Setter Property="Foreground" Value="{StaticResource SecondaryButtonTextBrush}" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
-                <Setter Property="controls:FluentButtonAssist.StateResources" Value="{StaticResource Button.DangerStateResources}" />
-                <Setter Property="Background" Value="{StaticResource ButtonDangerBackgroundBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource ButtonDangerBorderBrush}" />
-                <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
-            </DataTrigger>
-            <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Background" Value="{StaticResource NeutralSoftBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
-                <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}" />
-            </Trigger>
-        </Style.Triggers>
     </Style>
 
     <Style TargetType="Button" BasedOn="{StaticResource Button.Normal}" />
@@ -272,7 +258,7 @@
         <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource Color.Chrome.Text}" />
         <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
         <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent" />
-        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#6B747D" />
+        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="{StaticResource Color.Chrome.TextDisabled}" />
     </ResourceDictionary>
 
     <Style x:Key="Button.OnChrome" TargetType="Button" BasedOn="{StaticResource Button.Normal}">

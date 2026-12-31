@@ -74,6 +74,15 @@
         <Setter Property="CornerRadius" Value="{StaticResource CornerRadius.Card}" />
     </Style>
 
+    <Style x:Key="DialogTitleIconStyle" TargetType="{x:Type controls:FluentIcon}">
+        <Setter Property="Width" Value="{StaticResource ControlSize.DialogTitleIcon}" />
+        <Setter Property="Height" Value="{StaticResource ControlSize.DialogTitleIcon}" />
+        <Setter Property="FontSize" Value="{StaticResource ControlSize.DialogTitleGlyph}" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <Style x:Key="DialogOverlayStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource OverlayBrush}" />
         <Setter Property="Visibility" Value="Collapsed" />

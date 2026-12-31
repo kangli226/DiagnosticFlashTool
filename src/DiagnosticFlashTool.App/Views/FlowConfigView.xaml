@@ -382,12 +382,7 @@
                         </Grid.ColumnDefinitions>
                         <controls:FluentIcon Grid.Column="0"
                                              Kind="FolderPlusOutline"
-                                             Width="24"
-                                             Height="24"
-                                             FontSize="22"
-                                             Foreground="{StaticResource PrimaryBrush}"
-                                             HorizontalAlignment="Left"
-                                             VerticalAlignment="Center" />
+                                             Style="{StaticResource DialogTitleIconStyle}" />
                         <TextBlock Grid.Column="1"
                                    Text="新建配置"
                                    Style="{StaticResource DialogTitleTextStyle}" />
@@ -517,7 +512,7 @@
                                 Orientation="Horizontal"
                                 HorizontalAlignment="Right">
                         <Button Command="{Binding CancelNewFlowProjectCommand}"
-                                Width="88"
+                                Width="{StaticResource ControlWidth.DialogCancel}"
                                 Margin="0,0,12,0"
                                 Style="{StaticResource Button.Normal}">
                             <StackPanel Style="{StaticResource Button.InlineContent}">
@@ -527,7 +522,7 @@
                             </StackPanel>
                         </Button>
                         <Button Command="{Binding ConfirmNewFlowProjectCommand}"
-                                Width="104"
+                                Width="{StaticResource ControlWidth.DialogConfirm}"
                                 Margin="0"
                                 Style="{StaticResource Button.Normal}">
                             <StackPanel Style="{StaticResource Button.InlineContent}">
@@ -578,12 +573,7 @@
                         </Grid.ColumnDefinitions>
                         <controls:FluentIcon Grid.Column="0"
                                              Kind="Plus"
-                                             Width="24"
-                                             Height="24"
-                                             FontSize="22"
-                                             Foreground="{StaticResource PrimaryBrush}"
-                                             HorizontalAlignment="Left"
-                                             VerticalAlignment="Center" />
+                                             Style="{StaticResource DialogTitleIconStyle}" />
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{Binding FlowStepTemplateDialogTitle}"
                                        Style="{StaticResource DialogTitleTextStyle}" />
@@ -639,13 +629,13 @@
                                 Orientation="Horizontal"
                                 HorizontalAlignment="Right">
                         <Button Command="{Binding CancelAddFlowStepCommand}"
-                                Width="88"
+                                Width="{StaticResource ControlWidth.DialogCancel}"
                                 Margin="0,0,12,0"
                                 Style="{StaticResource Button.Normal}">
                             <TextBlock Text="取消" Style="{StaticResource Button.IconLabel}" Margin="0" />
                         </Button>
                         <Button Command="{Binding ConfirmAddFlowStepCommand}"
-                                Width="104"
+                                Width="{StaticResource ControlWidth.DialogConfirm}"
                                 Margin="0"
                                 Style="{StaticResource Button.Normal}">
                             <StackPanel Style="{StaticResource Button.InlineContent}">

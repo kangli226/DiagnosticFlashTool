@@ -85,20 +85,21 @@ public sealed class JsonBootConfigRepository
     /// <remarks>
     /// 已有文件只替换 <c>flow</c> 数组，保留 <c>scripts</c> 和其他字段。新文件写入完整配置。
     /// </remarks>
+    /// <exception cref="InvalidDataException">已有配置不是对象，或包含多个大小写等价的 flow 字段。</exception>
     public void Save(string fileName, BootConfig config)
     {
         var path = GetBootFilePath(fileName);
         if (File.Exists(path))
         {
-            var existingConfig = ReadBootJsonObject(path);
-            existingConfig["flow"] = JsonSerializer.SerializeToNode(config.Flow, JsonOptions);
-            File.WriteAllText(path, existingConfig.ToJsonString(JsonOptions));
+            var existingConfig = ReadBootJsonObject(path, out var flowKey);
+            existingConfig[flowKey] = JsonSerializer.SerializeToNode(config.Flow, JsonOptions);
+            JsonConfigFile.Write(path, existingConfig.ToJsonString(JsonOptions), replaceExisting: true);
             return;
         }
 
         var json = JsonSerializer.Serialize(config, JsonOptions);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, json);
+        JsonConfigFile.Write(path, json, replaceExisting: false);
     }
 
     private string GetBootFilePath(string fileName)
@@ -108,7 +109,7 @@ public sealed class JsonBootConfigRepository
             : Path.Combine(_paths.BootConfigDirectory, fileName);
     }
 
-    private static JsonObject ReadBootJsonObject(string path)
+    private static JsonObject ReadBootJsonObject(string path, out string flowKey)
     {
         var json = File.ReadAllText(path);
         var documentOptions = new JsonDocumentOptions
@@ -116,7 +117,30 @@ public sealed class JsonBootConfigRepository
             CommentHandling = JsonOptions.ReadCommentHandling,
             AllowTrailingCommas = JsonOptions.AllowTrailingCommas
         };
-        return JsonNode.Parse(json, documentOptions: documentOptions) as JsonObject
-            ?? throw new InvalidDataException($"Invalid BOOT config: {path}");
+        var root = JsonElement.Parse(json, documentOptions);
+        if (root.ValueKind != JsonValueKind.Object)
+        {
+            throw new InvalidDataException($"Invalid BOOT config: {path}");
+        }
+
+        // 在转成字典前检查原始属性，避免重复键丢失或误改供应商的扩展字段。
+        string? originalKey = null;
+        foreach (var property in root.EnumerateObject())
+        {
+            if (!property.Name.Equals("flow", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (originalKey is not null)
+            {
+                throw new InvalidDataException("BOOT 配置有多个 flow 字段，请只保留一个后重试。");
+            }
+
+            originalKey = property.Name;
+        }
+
+        flowKey = originalKey ?? "flow";
+        return JsonObject.Create(root)!;
     }
 }

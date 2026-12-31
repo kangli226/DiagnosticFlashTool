@@ -8,10 +8,12 @@ namespace DiagnosticFlashTool.Infrastructure.Can;
 /// </remarks>
 public sealed class CanDeviceFactory
 {
+    internal Func<ICanDevice> CreateMock { get; init; } = static () => new MockCanDevice();
+
     public ICanDevice Create(string deviceType)
     {
         return string.Equals(deviceType, "Mock", StringComparison.OrdinalIgnoreCase)
-            ? new MockCanDevice()
+            ? CreateMock()
             : new ZlgCanDevice();
     }
 

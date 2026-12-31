@@ -133,17 +133,7 @@ public sealed class JsonProjectConfigRepository
 
         update(matches[0], current);
 
-        // 同目录替换，避免磁盘写入中断时截断原有项目列表。
-        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.WriteAllText(temporary, projects.ToJsonString(JsonOptions));
-            File.Replace(temporary, path, null);
-        }
-        finally
-        {
-            File.Delete(temporary);
-        }
+        JsonConfigFile.Write(path, projects.ToJsonString(JsonOptions), replaceExisting: true);
     }
 
     private static void Set<T>(JsonObject target, string key, T? value)
@@ -163,6 +153,6 @@ public sealed class JsonProjectConfigRepository
         var projectFilePath = _paths.ProjectConfigPath;
         var json = JsonSerializer.Serialize(projects, JsonOptions);
         Directory.CreateDirectory(Path.GetDirectoryName(projectFilePath)!);
-        File.WriteAllText(projectFilePath, json);
+        JsonConfigFile.Write(projectFilePath, json, replaceExisting: File.Exists(projectFilePath));
     }
 }

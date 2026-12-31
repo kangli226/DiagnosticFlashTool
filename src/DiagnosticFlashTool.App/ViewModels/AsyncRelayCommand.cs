@@ -30,13 +30,16 @@ public sealed class AsyncRelayCommand : ICommand
 
     public bool CanExecute(object? parameter) => !_isRunning && (_canExecute?.Invoke() ?? true);
 
-    public async void Execute(object? parameter)
+    public void Execute(object? parameter)
     {
-        if (!CanExecute(parameter))
+        if (CanExecute(parameter))
         {
-            return;
+            _ = ExecuteAsync();
         }
+    }
 
+    private async Task ExecuteAsync()
+    {
         using var cts = new CancellationTokenSource();
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _completion = completion.Task;
@@ -64,6 +67,11 @@ public sealed class AsyncRelayCommand : ICommand
             try
             {
                 RaiseCanExecuteChanged();
+            }
+            catch (Exception ex)
+            {
+                // ICommand 调用方无法等待任务，收尾通知的异常也要交给命令错误入口。
+                CommandErrorHandler.Report(ex, _reportError);
             }
             finally
             {

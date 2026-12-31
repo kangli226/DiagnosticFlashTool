@@ -290,6 +290,10 @@ public sealed class DeveloperOptionsViewModel : ObservableObject
             Workspace.SetStatus("报文已发送", DiagnosticStatusKind.Success);
             Log.AppendLog($"Manual TX: {frame}");
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             Workspace.SetStatus($"发送报文失败：{ex.Message}", DiagnosticStatusKind.Error);

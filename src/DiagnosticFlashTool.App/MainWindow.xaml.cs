@@ -3,7 +3,6 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using DiagnosticFlashTool.App.ViewModels;
@@ -180,15 +179,6 @@ public partial class MainWindow : Window
         if (_notifyIcon is not null)
         {
             _notifyIcon.Visible = false;
-        }
-    }
-
-    private void ShellNavigationPage_Checked(object sender, RoutedEventArgs e)
-    {
-        if (sender is RadioButton { DataContext: ShellNavigationItemViewModel { IsSelected: false } page })
-        {
-            // Checked 同时覆盖鼠标、方向键和辅助功能触发；业务选择由同一个命令处理。
-            page.NavigateCommand.Execute(null);
         }
     }
 

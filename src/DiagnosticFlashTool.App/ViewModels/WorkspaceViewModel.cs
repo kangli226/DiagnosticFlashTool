@@ -1,8 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
-using System.Text.Json;
 using DiagnosticFlashTool.App.Utilities;
-using DiagnosticFlashTool.Core.Algorithms;
 using DiagnosticFlashTool.Core.Can;
 using DiagnosticFlashTool.Core.Configuration;
 using DiagnosticFlashTool.Core.Firmware;
@@ -20,15 +18,16 @@ public sealed class WorkspaceViewModel : ObservableObject
     internal static bool IsFlashProjectsBuild => false;
 #endif
 
-    internal WorkspaceViewModel()
+    internal WorkspaceViewModel(ConfigurationSnapshotLoader configurationLoader)
     {
+        _configurationLoader = configurationLoader;
         Paths = CreateDefaultPaths();
         if (IsFlashProjectsBuild)
         {
             // 交付配置跟随程序版本，用户设置只记录本机操作选项。
             Paths.ProjectConfigPathOverride = Paths.BuiltInProjectConfigPath;
             Paths.BootConfigDirectoryOverride = Paths.BuiltInBootConfigDirectory;
-            _selectedBaudRateMode = ProjectBaudRateModeText;
+            _adapter.SelectedBaudRateMode = CanAdapterSettings.ProjectBaudRateModeText;
         }
         _settingsRepository = new JsonAppSettingsRepository(Paths);
         ProjectRepository = new JsonProjectConfigRepository(Paths);
@@ -157,11 +156,10 @@ public sealed class WorkspaceViewModel : ObservableObject
     private const int MaximumLogMaxFileSizeMb = 1024;
     internal const uint MaxStandardCanId = 0x7FF;
     internal const uint MaxExtendedCanId = 0x1FFFFFFF;
-    internal const string AutoBaudRateModeText = "自动搜索";
-    private const string FixedBaudRateModeText = "指定波特率";
-    private const string ProjectBaudRateModeText = "跟随项目";
+    internal const string AutoBaudRateModeText = CanAdapterSettings.AutoBaudRateModeText;
 
     internal readonly AppConfigurationPaths Paths;
+    private readonly ConfigurationSnapshotLoader _configurationLoader;
     private readonly JsonAppSettingsRepository _settingsRepository;
     internal readonly JsonProjectConfigRepository ProjectRepository;
     internal readonly JsonBootConfigRepository BootRepository;
@@ -169,14 +167,9 @@ public sealed class WorkspaceViewModel : ObservableObject
     internal BootConfig? DraftBootConfig;
     internal ProjectConfigEntry? DraftProject;
     private string? _selectedBootConfig;
-    private string _selectedDeviceType = "Mock";
-    private string _selectedBaudRate = "500K";
-    private string _selectedBaudRateMode = AutoBaudRateModeText;
-    private string _selectedCanFdDataBaudRate = "2M";
-    private bool _useBitRateSwitch = true;
-    private CanDeviceInfo? _detectedCanDeviceInfo;
-    private string _selectedCanChannel = "0";
+    private readonly CanAdapterSettings _adapter = new();
     private string _logFilePath = DefaultLogFilePath;
+    private string? _logFileIssue;
     private bool _keepRunningInTray;
     private bool _logFileEnabled = true;
     private bool _logAutoScrollEnabled = true;
@@ -206,11 +199,11 @@ public sealed class WorkspaceViewModel : ObservableObject
     private bool _replacingProjects;
     public ObservableCollection<ProjectConfigEntry> Projects { get; } = [];
     public ObservableCollection<string> BootConfigFiles { get; } = [];
-    public ObservableCollection<string> DeviceTypes { get; } = ["Mock", "ZLGCAN"];
-    public ObservableCollection<string> BaudRates { get; } = ["250K", "500K", "1000K"];
-    public ObservableCollection<string> BaudRateModes { get; } = [AutoBaudRateModeText, FixedBaudRateModeText, ProjectBaudRateModeText];
+    public ObservableCollection<string> DeviceTypes => _adapter.DeviceTypes;
+    public ObservableCollection<string> BaudRates => _adapter.BaudRates;
+    public ObservableCollection<string> BaudRateModes => _adapter.BaudRateModes;
     public ObservableCollection<string> CanProtocols { get; } = ["CAN", "CANFD"];
-    public ObservableCollection<string> CanChannels { get; } = ["0", "1"];
+    public ObservableCollection<string> CanChannels => _adapter.CanChannels;
     public ObservableCollection<AlgorithmConfigRow> AlgorithmRows { get; } = [];
 
     public ProjectConfigEntry? SelectedProject
@@ -327,7 +320,7 @@ public sealed class WorkspaceViewModel : ObservableObject
                     : cached ?? new(BootRepository.Load(SelectedBootConfig), null);
             }
         }
-        catch (Exception ex) when (IsConfigurationException(ex))
+        catch (Exception ex) when (ConfigurationSnapshotLoader.IsConfigurationException(ex))
         {
             result = new(null, ex);
         }
@@ -358,13 +351,13 @@ public sealed class WorkspaceViewModel : ObservableObject
 
     public string SelectedDeviceType
     {
-        get => _selectedDeviceType;
+        get => _adapter.SelectedDeviceType;
         set
         {
-            if (SetProperty(ref _selectedDeviceType, value))
+            if (SetProperty(ref _adapter.SelectedDeviceType, value))
             {
                 DetectedCanDeviceInfo = null;
-                ResetCanChannels(2);
+                SelectedCanChannel = _adapter.ResetCanChannels(2);
                 SaveAppSettings();
             }
         }
@@ -372,10 +365,10 @@ public sealed class WorkspaceViewModel : ObservableObject
 
     public string SelectedBaudRate
     {
-        get => _selectedBaudRate;
+        get => _adapter.SelectedBaudRate;
         set
         {
-            if (!string.IsNullOrWhiteSpace(value) && SetProperty(ref _selectedBaudRate, value))
+            if (!string.IsNullOrWhiteSpace(value) && SetProperty(ref _adapter.SelectedBaudRate, value))
             {
                 OnPropertyChanged(nameof(SettingsBaudRates));
                 SaveAppSettings();
@@ -385,14 +378,14 @@ public sealed class WorkspaceViewModel : ObservableObject
 
     public string SelectedBaudRateMode
     {
-        get => _selectedBaudRateMode;
+        get => _adapter.SelectedBaudRateMode;
         set
         {
             var normalized = BaudRateModes.Contains(value) ? value : AutoBaudRateModeText;
-            if (SetProperty(ref _selectedBaudRateMode, normalized))
+            if (SetProperty(ref _adapter.SelectedBaudRateMode, normalized))
             {
                 OnPropertyChanged(nameof(IsFixedBaudRate));
-                if (normalized == ProjectBaudRateModeText && ActiveFlashConfiguration is not null)
+                if (normalized == CanAdapterSettings.ProjectBaudRateModeText && ActiveFlashConfiguration is not null)
                 {
                     SelectedBaudRate = ActiveFlashConfiguration.BaudRate;
                 }
@@ -402,20 +395,17 @@ public sealed class WorkspaceViewModel : ObservableObject
         }
     }
 
-    public bool IsFixedBaudRate => SelectedBaudRateMode == FixedBaudRateModeText;
-
-    // 保留旧配置或项目带入的非预置值，不向自动搜索的候选列表追加本机选项。
-    public IEnumerable<string> SettingsBaudRates => BaudRates.Contains(SelectedBaudRate)
-        ? BaudRates : BaudRates.Append(SelectedBaudRate);
+    public bool IsFixedBaudRate => _adapter.IsFixedBaudRate;
+    public IEnumerable<string> SettingsBaudRates => _adapter.SettingsBaudRates;
 
     public bool IsCanFdRequested => CanProtocolExtensions.Parse(ActiveFlashConfiguration?.CanProtocol) == CanProtocol.CanFd;
 
     public string SelectedCanFdDataBaudRate
     {
-        get => _selectedCanFdDataBaudRate;
+        get => _adapter.SelectedCanFdDataBaudRate;
         set
         {
-            if (SetProperty(ref _selectedCanFdDataBaudRate, value))
+            if (SetProperty(ref _adapter.SelectedCanFdDataBaudRate, value))
             {
                 SaveAppSettings();
             }
@@ -424,10 +414,10 @@ public sealed class WorkspaceViewModel : ObservableObject
 
     public bool UseBitRateSwitch
     {
-        get => _useBitRateSwitch;
+        get => _adapter.UseBitRateSwitch;
         set
         {
-            if (SetProperty(ref _useBitRateSwitch, value))
+            if (SetProperty(ref _adapter.UseBitRateSwitch, value))
             {
                 SaveAppSettings();
             }
@@ -436,10 +426,10 @@ public sealed class WorkspaceViewModel : ObservableObject
 
     public CanDeviceInfo? DetectedCanDeviceInfo
     {
-        get => _detectedCanDeviceInfo;
+        get => _adapter.DetectedCanDeviceInfo;
         internal set
         {
-            if (SetProperty(ref _detectedCanDeviceInfo, value))
+            if (SetProperty(ref _adapter.DetectedCanDeviceInfo, value))
             {
                 OnPropertyChanged(nameof(DetectedDeviceText));
                 OnPropertyChanged(nameof(CanFdCapabilityText));
@@ -447,22 +437,15 @@ public sealed class WorkspaceViewModel : ObservableObject
         }
     }
 
-    public string DetectedDeviceText => DetectedCanDeviceInfo is null
-        ? "未识别"
-        : string.IsNullOrWhiteSpace(DetectedCanDeviceInfo.SerialNumber)
-            ? $"{DetectedCanDeviceInfo.Model} / {DetectedCanDeviceInfo.ChannelCount} 通道"
-            : $"{DetectedCanDeviceInfo.Model} / S/N {DetectedCanDeviceInfo.SerialNumber} / {DetectedCanDeviceInfo.ChannelCount} 通道";
-
-    public string CanFdCapabilityText => DetectedCanDeviceInfo is null
-        ? "检测设备后显示能力"
-        : DetectedCanDeviceInfo.SupportsCanFd ? "支持 CAN FD" : "仅支持经典 CAN";
+    public string DetectedDeviceText => _adapter.DetectedDeviceText;
+    public string CanFdCapabilityText => _adapter.CanFdCapabilityText;
 
     public string SelectedCanChannel
     {
-        get => _selectedCanChannel;
+        get => _adapter.SelectedCanChannel;
         set
         {
-            if (SetProperty(ref _selectedCanChannel, value))
+            if (SetProperty(ref _adapter.SelectedCanChannel, value))
             {
                 SaveAppSettings();
             }
@@ -494,9 +477,8 @@ public sealed class WorkspaceViewModel : ObservableObject
         {
             if (SetProperty(ref _logFileEnabled, value))
             {
-                OnPropertyChanged(nameof(LogFileStatusText));
-                OnPropertyChanged(nameof(LogFileStatusKind));
-                OnPropertyChanged(nameof(LogFilePathDisplay));
+                _logFileIssue = null;
+                NotifyLogFileStatusChanged();
                 RaiseCommandStates();
                 SaveAppSettings();
             }
@@ -510,25 +492,42 @@ public sealed class WorkspaceViewModel : ObservableObject
         {
             if (SetProperty(ref _logFilePath, value))
             {
+                _logFileIssue = null;
                 OnPropertyChanged(nameof(LogFileStatusPathText));
-                OnPropertyChanged(nameof(LogFileStatusText));
-                OnPropertyChanged(nameof(LogFileStatusKind));
-                OnPropertyChanged(nameof(LogFilePathDisplay));
+                NotifyLogFileStatusChanged();
                 OnPropertyChanged(nameof(LogFilePathFullPath));
                 SaveAppSettings();
             }
         }
     }
 
+    internal void ReportLogFileIssue(string path, string? issue)
+    {
+        RunOnUi(() =>
+        {
+            if (LogFileEnabled && path == LogFilePathFullPath && _logFileIssue != issue)
+            {
+                _logFileIssue = issue;
+                NotifyLogFileStatusChanged();
+            }
+        });
+    }
+
+    private void NotifyLogFileStatusChanged()
+    {
+        OnPropertyChanged(nameof(LogFileStatusText));
+        OnPropertyChanged(nameof(LogFileStatusKind));
+        OnPropertyChanged(nameof(LogFilePathDisplay));
+    }
+
     public string LogFileStatusText => !LogFileEnabled
         ? "文件日志：未开启"
-        : LogFileStatusKind == DiagnosticStatusKind.Warning
-            ? "文件日志：路径不存在"
-            : "文件日志：已开启";
+        : _logFileIssue is not null ? $"文件日志：{_logFileIssue}"
+        : LogFileStatusKind == DiagnosticStatusKind.Warning ? "文件日志：路径不存在" : "文件日志：已开启";
 
     public DiagnosticStatusKind LogFileStatusKind => !LogFileEnabled
         ? DiagnosticStatusKind.Neutral
-        : IsLogFileLocationAvailable(ResolveRuntimePath(LogFilePath))
+        : _logFileIssue is null && IsLogFileLocationAvailable(ResolveRuntimePath(LogFilePath))
             ? DiagnosticStatusKind.Success
             : DiagnosticStatusKind.Warning;
 
@@ -536,9 +535,9 @@ public sealed class WorkspaceViewModel : ObservableObject
 
     public string LogFilePathFullPath => ResolveRuntimePath(LogFilePath);
 
-    public string LogFilePathDisplay => ApplyPathStatus(
-        FilePathDisplayFormatter.GetFileName(LogFilePathFullPath),
-        LogFileStatusKind);
+    public string LogFilePathDisplay => _logFileIssue is null
+        ? ApplyPathStatus(LogFileStatusPathText, LogFileStatusKind)
+        : $"{_logFileIssue} · {LogFileStatusPathText}";
 
     public bool LogAutoScrollEnabled
     {
@@ -664,11 +663,6 @@ public sealed class WorkspaceViewModel : ObservableObject
         FilePathDisplayFormatter.GetFileName(ProjectConfigPath),
         ProjectConfigPathStatusKind);
 
-    private static string NormalizeDeviceType(string? deviceType) =>
-        string.Equals(deviceType?.Trim(), "ZLG USBCAN-2A (4)", StringComparison.OrdinalIgnoreCase)
-            ? "ZLGCAN"
-            : string.IsNullOrWhiteSpace(deviceType) ? "Mock" : deviceType.Trim();
-
     internal void SetStatus(string text, DiagnosticStatusKind kind)
     {
         StatusText = text;
@@ -684,7 +678,7 @@ public sealed class WorkspaceViewModel : ObservableObject
         RunOnUi(() =>
         {
             SetStatus("操作失败", DiagnosticStatusKind.Error);
-            Log.AppendLog($"命令执行失败 - {summary}");
+            Log.AppendLog($"命令执行失败 - {summary}", SelectedProject?.ProjectName, kind: DiagnosticStatusKind.Error);
         });
 
         // The in-memory entry stays readable; the full stack goes to the file log only.
@@ -693,7 +687,7 @@ public sealed class WorkspaceViewModel : ObservableObject
 
     internal static DiagnosticStatusKind ClassifyStatusText(string text)
     {
-        if (string.IsNullOrWhiteSpace(text) || ContainsAny(text, "ready", "idle", "disconnected", "未开始", "断开"))
+        if (string.IsNullOrWhiteSpace(text))
         {
             return DiagnosticStatusKind.Neutral;
         }
@@ -706,6 +700,12 @@ public sealed class WorkspaceViewModel : ObservableObject
         if (ContainsAny(text, "cancel", "canceled", "cancelled", "skip", "warning", "取消", "跳过", "告警", "警告"))
         {
             return DiagnosticStatusKind.Warning;
+        }
+
+        // disconnected 包含 connected，应在错误、警告之后，成功之前判断。
+        if (ContainsAny(text, "ready", "idle", "disconnected", "未开始", "断开"))
+        {
+            return DiagnosticStatusKind.Neutral;
         }
 
         if (ContainsAny(text, "running", "flashing", "download", "executing", "pending", "step ", "执行中", "下载中", "运行", "检测中", "等待"))
@@ -928,7 +928,7 @@ public sealed class WorkspaceViewModel : ObservableObject
                 SetConfigurationError("已取消加载配置，可重新加载项目列表。");
             }
         }
-        catch (Exception ex) when (IsConfigurationException(ex))
+        catch (Exception ex) when (ConfigurationSnapshotLoader.IsConfigurationException(ex))
         {
             var message = IsFlashProjectsBuild
                 ? "读取交付配置失败，请联系交付人员检查发布包。"
@@ -954,13 +954,13 @@ public sealed class WorkspaceViewModel : ObservableObject
         {
             InitializeApplicationData(paths, cancellationToken);
         }
-        catch (Exception ex) when (IsConfigurationException(ex))
+        catch (Exception ex) when (ConfigurationSnapshotLoader.IsConfigurationException(ex))
         {
             // 目录补齐失败时，仍可读取已有配置或独立版随包提供的项目。
             directoryError = ex;
         }
 
-        return (LoadConfiguration(paths, cancellationToken), directoryError);
+        return (_configurationLoader.LoadConfiguration(paths, FirmwareLoader, cancellationToken), directoryError);
     }
 
     private void RefreshWithConfirmation(string action)
@@ -974,7 +974,7 @@ public sealed class WorkspaceViewModel : ObservableObject
         {
             Refresh();
         }
-        catch (Exception ex) when (IsConfigurationException(ex))
+        catch (Exception ex) when (ConfigurationSnapshotLoader.IsConfigurationException(ex))
         {
             ReportConfigurationError("重新加载配置失败，请检查配置文件。", ex);
         }
@@ -982,57 +982,16 @@ public sealed class WorkspaceViewModel : ObservableObject
 
     internal void Refresh()
     {
-        var configuration = LoadConfiguration(Paths, CancellationToken.None);
+        var configuration = _configurationLoader.LoadConfiguration(Paths, FirmwareLoader, CancellationToken.None);
         ApplyConfiguration(configuration, FindProjectAfterReload(configuration));
     }
 
     internal async Task RefreshAsync(CancellationToken cancellationToken)
     {
-        var configuration = await Task.Run(() => LoadConfiguration(Paths, cancellationToken), cancellationToken);
+        var configuration = await Task.Run(
+            () => _configurationLoader.LoadConfiguration(Paths, FirmwareLoader, cancellationToken), cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         ApplyConfiguration(configuration, FindProjectAfterReload(configuration));
-    }
-
-    private ConfigurationSnapshot LoadConfiguration(AppConfigurationPaths paths, CancellationToken cancellationToken,
-        bool requireProjectFile = false, bool requireBootDirectory = false)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var projects = new JsonProjectConfigRepository(paths).LoadAll(requireProjectFile);
-        foreach (var project in projects)
-        {
-            if (project is null)
-            {
-                throw new JsonException("项目列表包含空条目。");
-            }
-
-            NormalizeProjectDefaults(project);
-            if (IsFlashProjectsBuild)
-            {
-                // 发布包中的 BOOT 按文件名定位，固件由操作人员选择。
-                project.BootConfigFile = Path.GetFileName(project.BootConfigFile?.Trim()) ?? string.Empty;
-                project.DriveFilePath = string.Empty;
-                project.FlashFilePath = string.Empty;
-            }
-        }
-
-        var bootRepository = new JsonBootConfigRepository(paths);
-        var bootFiles = bootRepository.ListConfigFileNames(requireBootDirectory);
-        var projectBootConfigs = ReadProjectFileStatuses(projects, bootRepository, cancellationToken);
-        if (requireBootDirectory)
-        {
-            foreach (var (file, result) in projectBootConfigs)
-            {
-                // 缺失的引用由项目页面提示。绝对路径不随 BOOT 目录变更。
-                if (!Path.IsPathRooted(file) && result.Error is { } error
-                    && error is not FileNotFoundException)
-                {
-                    throw new InvalidDataException($"无法读取 BOOT 配置 {file}：{error.Message}", error);
-                }
-            }
-        }
-
-        var algorithms = ReadAlgorithms(paths.ScriptDirectory, cancellationToken);
-        return new ConfigurationSnapshot(projects, bootFiles, algorithms, projectBootConfigs);
     }
 
     private ProjectConfigEntry? FindProjectAfterReload(ConfigurationSnapshot configuration) =>
@@ -1099,9 +1058,7 @@ public sealed class WorkspaceViewModel : ObservableObject
         OnPropertyChanged(nameof(ProjectConfigPathDisplay));
         OnPropertyChanged(nameof(FlowConfigDirectoryStatusKind));
         OnPropertyChanged(nameof(ProjectConfigPathStatusKind));
-        OnPropertyChanged(nameof(LogFileStatusText));
-        OnPropertyChanged(nameof(LogFileStatusKind));
-        OnPropertyChanged(nameof(LogFilePathDisplay));
+        NotifyLogFileStatusChanged();
         OnPropertyChanged(nameof(LogFilePathFullPath));
     }
 
@@ -1199,7 +1156,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             }
             return false;
         }
-        catch (Exception ex) when (IsConfigurationException(ex) || ex is AggregateException)
+        catch (Exception ex) when (ConfigurationSnapshotLoader.IsConfigurationException(ex) || ex is AggregateException)
         {
             if (!_disposed)
             {
@@ -1221,7 +1178,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             {
                 InitializeApplicationData(paths, cancellationToken);
             }
-            return LoadConfiguration(paths, cancellationToken,
+            return _configurationLoader.LoadConfiguration(paths, FirmwareLoader, cancellationToken,
                 requireProjectFile: kind == ConfigurationPathKind.ProjectConfigFile,
                 requireBootDirectory: kind == ConfigurationPathKind.BootConfigDirectory);
         }
@@ -1248,12 +1205,8 @@ public sealed class WorkspaceViewModel : ObservableObject
     {
         SetConfigurationError(message);
         SetStatus(message, DiagnosticStatusKind.Error);
-        Log.AppendLog($"{message} {exception.Message}");
+        Log.AppendLog($"{message} {exception.Message}", SelectedProject?.ProjectName, kind: DiagnosticStatusKind.Error);
     }
-
-    private static bool IsConfigurationException(Exception exception) =>
-        exception is IOException or UnauthorizedAccessException or JsonException
-            or InvalidDataException or ArgumentException or NotSupportedException;
 
     private AppConfigurationPaths CopyConfigurationPaths() => new()
     {
@@ -1306,7 +1259,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             }
             return (settings, migrate);
         }
-        catch (Exception ex) when (IsConfigurationException(ex))
+        catch (Exception ex) when (ConfigurationSnapshotLoader.IsConfigurationException(ex))
         {
             // 本机设置不可读时沿用默认值，仍可加载项目。
             return default;
@@ -1319,10 +1272,9 @@ public sealed class WorkspaceViewModel : ObservableObject
         if (CanConfigureProjects)
         {
             _selectedUserRole = settings.UserRole == AdministratorRoleText ? AdministratorRoleText : StandardRoleText;
-            _selectedBaudRateMode = string.IsNullOrWhiteSpace(settings.BaudRateSelectionMode)
-                ? settings.AutoSearchBaudRate is false ? FixedBaudRateModeText : AutoBaudRateModeText
-                : ToBaudRateModeText(BaudRateSelectionModeExtensions.Parse(settings.BaudRateSelectionMode));
+            _adapter.ApplyBaudRateMode(settings);
         }
+        _logFileIssue = null;
         _logFileEnabled = settings.LogFileEnabled;
         if (!string.IsNullOrWhiteSpace(settings.LogFilePath))
         {
@@ -1331,20 +1283,7 @@ public sealed class WorkspaceViewModel : ObservableObject
         _logRetentionDays = NormalizeLogRetentionDays(settings.LogRetentionDays);
         _logMaxFileSizeMb = NormalizeLogMaxFileSizeMb(settings.LogMaxFileSizeMb);
         _logAutoScrollEnabled = settings.LogAutoScrollEnabled;
-        _selectedDeviceType = NormalizeDeviceType(settings.SelectedDeviceType);
-        if (!string.IsNullOrWhiteSpace(settings.SelectedBaudRate))
-        {
-            _selectedBaudRate = settings.SelectedBaudRate;
-        }
-        if (!string.IsNullOrWhiteSpace(settings.SelectedCanChannel))
-        {
-            _selectedCanChannel = settings.SelectedCanChannel;
-        }
-        if (!string.IsNullOrWhiteSpace(settings.CanFdDataBaudRate))
-        {
-            _selectedCanFdDataBaudRate = settings.CanFdDataBaudRate;
-        }
-        _useBitRateSwitch = settings.UseBitRateSwitch ?? true;
+        _adapter.ApplyDeviceSettings(settings);
 
         // 设置在窗口绑定后加载，通知所有依赖属性而不触发单项设置的保存。
         OnPropertyChanged(string.Empty);
@@ -1389,7 +1328,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             _settingsRepository.Save(CaptureAppSettings(Paths));
             SettingsSaveKind = DiagnosticStatusKind.Success;
         }
-        catch (Exception ex) when (IsConfigurationException(ex))
+        catch (Exception ex) when (ConfigurationSnapshotLoader.IsConfigurationException(ex))
         {
             // 保存失败只在设置页提示，不能中断设备操作或覆盖正在显示的刷写状态。
             SettingsSaveKind = DiagnosticStatusKind.Error;
@@ -1404,7 +1343,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             await Task.Run(() => new JsonAppSettingsRepository(paths).Save(settings), cancellationToken);
             SettingsSaveKind = DiagnosticStatusKind.Success;
         }
-        catch (Exception ex) when (IsConfigurationException(ex))
+        catch (Exception ex) when (ConfigurationSnapshotLoader.IsConfigurationException(ex))
         {
             SettingsSaveKind = DiagnosticStatusKind.Error;
         }
@@ -1413,42 +1352,11 @@ public sealed class WorkspaceViewModel : ObservableObject
     internal void RefreshProjectFileStatuses()
     {
         var draft = DraftBootConfig is not null ? DraftProject : null;
-        ReadProjectFileStatuses(Projects.Where(project => !ReferenceEquals(project, draft)),
-            BootRepository, CancellationToken.None);
+        ConfigurationSnapshotLoader.ReadProjectFileStatuses(
+            Projects.Where(project => !ReferenceEquals(project, draft)),
+            BootRepository, FirmwareLoader, CancellationToken.None);
         draft?.RefreshFirmwareFileStatuses(DraftBootConfig, FirmwareLoader);
         ProjectListChanged?.Invoke();
-    }
-
-    private Dictionary<string, BootConfigReadResult> ReadProjectFileStatuses(IEnumerable<ProjectConfigEntry> projects,
-        JsonBootConfigRepository bootRepository, CancellationToken cancellationToken)
-    {
-        var bootConfigs = new Dictionary<string, BootConfigReadResult>(StringComparer.OrdinalIgnoreCase);
-        foreach (var project in projects)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var reference = project.BootConfigFile?.Trim() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(reference))
-            {
-                project.RefreshFirmwareFileStatuses(null, FirmwareLoader, "项目未配置 BOOT 配置文件。");
-                continue;
-            }
-
-            if (!bootConfigs.TryGetValue(reference, out var result))
-            {
-                try
-                {
-                    result = new BootConfigReadResult(bootRepository.Load(reference), null);
-                }
-                catch (Exception ex) when (IsConfigurationException(ex))
-                {
-                    result = new BootConfigReadResult(null, ex);
-                }
-                bootConfigs.Add(reference, result);
-            }
-
-            project.RefreshFirmwareFileStatuses(result.Config, FirmwareLoader, result.Error?.Message);
-        }
-        return bootConfigs;
     }
 
     internal async Task RescanAlgorithmsAsync(CancellationToken cancellationToken)
@@ -1461,7 +1369,7 @@ public sealed class WorkspaceViewModel : ObservableObject
             {
                 throw new DirectoryNotFoundException(root);
             }
-            return ReadAlgorithms(root, cancellationToken);
+            return ConfigurationSnapshotLoader.ReadAlgorithms(root, cancellationToken);
         }, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         ApplyAlgorithms(algorithms);
@@ -1476,33 +1384,6 @@ public sealed class WorkspaceViewModel : ObservableObject
             AlgorithmRows.Add(row);
         }
         OnPropertyChanged(nameof(AlgorithmCatalogText));
-    }
-
-    private static List<AlgorithmConfigRow> ReadAlgorithms(string root, CancellationToken cancellationToken)
-    {
-        List<AlgorithmConfigRow> rows =
-        [
-            new(AlgorithmConfigRow.Security, Aes128SeedKeyAlgorithm.AlgorithmName, "DiagnosticFlashTool.Core")
-        ];
-        AddScripts(AlgorithmConfigRow.Security, "Security");
-        AddScripts(AlgorithmConfigRow.Crc, "CRC");
-        return rows;
-
-        void AddScripts(string group, string subdirectory)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var directory = Path.Combine(root, subdirectory);
-            if (!Directory.Exists(directory))
-            {
-                return;
-            }
-
-            foreach (var file in Directory.EnumerateFiles(directory, "*.lua").OrderBy(Path.GetFileName))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                rows.Add(new(group, Path.GetFileNameWithoutExtension(file), file, Path.GetRelativePath(root, file)));
-            }
-        }
     }
 
     private static void CopyDirectoryMissing(string sourceDirectory, string destinationDirectory, CancellationToken cancellationToken)
@@ -1531,40 +1412,7 @@ public sealed class WorkspaceViewModel : ObservableObject
         File.Copy(sourcePath, destinationPath);
     }
 
-    private sealed record ConfigurationSnapshot(
-        IReadOnlyList<ProjectConfigEntry> Projects,
-        IReadOnlyList<string> BootFiles,
-        IReadOnlyList<AlgorithmConfigRow> Algorithms,
-        IReadOnlyDictionary<string, BootConfigReadResult> ProjectBootConfigs);
-
-    internal readonly record struct BootConfigReadResult(BootConfig? Config, Exception? Error);
-
-    internal BaudRateSelectionMode GetBaudRateSelectionMode() => SelectedBaudRateMode switch
-    {
-        FixedBaudRateModeText => BaudRateSelectionMode.Fixed,
-        ProjectBaudRateModeText => BaudRateSelectionMode.Project,
-        _ => BaudRateSelectionMode.Auto
-    };
-
-    private static string ToBaudRateModeText(BaudRateSelectionMode mode) => mode switch
-    {
-        BaudRateSelectionMode.Fixed => FixedBaudRateModeText,
-        BaudRateSelectionMode.Project => ProjectBaudRateModeText,
-        _ => AutoBaudRateModeText
-    };
-
-    private void ResetCanChannels(uint channelCount)
-    {
-        var count = Math.Clamp((int)channelCount, 1, 16);
-        var selected = int.TryParse(SelectedCanChannel, out var parsed) ? parsed : 0;
-        CanChannels.Clear();
-        for (var channel = 0; channel < count; channel++)
-        {
-            CanChannels.Add(channel.ToString());
-        }
-
-        SelectedCanChannel = Math.Clamp(selected, 0, count - 1).ToString();
-    }
+    internal BaudRateSelectionMode GetBaudRateSelectionMode() => _adapter.GetBaudRateSelectionMode();
 
     internal void ApplyDetectedDeviceInfo(CanDeviceInfo? info)
     {
@@ -1574,7 +1422,7 @@ public sealed class WorkspaceViewModel : ObservableObject
         }
 
         DetectedCanDeviceInfo = info;
-        ResetCanChannels(info.ChannelCount);
+        SelectedCanChannel = _adapter.ResetCanChannels(info.ChannelCount);
     }
 
     internal static string ValidateProjects(IEnumerable<ProjectConfigEntry> projects)
@@ -1632,11 +1480,6 @@ public sealed class WorkspaceViewModel : ObservableObject
             FlashStepTypes.TryParse(step.StepType, out var kind) && kind == expectedKind);
     }
 
-    private static void NormalizeProjectDefaults(ProjectConfigEntry project)
-    {
-        project.CanProtocol = CanProtocolExtensions.Parse(project.CanProtocol).ToConfigValue();
-    }
-
     internal void SaveNewBootConfigAndProjects(string configFileName, BootConfig config)
     {
         var targetPath = Path.Combine(FlowConfigDirectory, configFileName);
@@ -1658,7 +1501,8 @@ public sealed class WorkspaceViewModel : ObservableObject
             }
             catch (Exception rollbackException)
             {
-                Log.AppendLog($"Project creation rollback failed: {rollbackException.Message}");
+                Log.AppendLog($"Project creation rollback failed: {rollbackException.Message}",
+                    SelectedProject?.ProjectName, kind: DiagnosticStatusKind.Error);
             }
 
             throw;

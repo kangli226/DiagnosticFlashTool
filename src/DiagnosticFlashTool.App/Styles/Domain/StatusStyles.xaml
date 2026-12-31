@@ -27,8 +27,7 @@
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="StatusCardBorderStyle" TargetType="Border">
-        <Setter Property="CornerRadius" Value="{StaticResource CornerRadius.Card}" />
+    <Style x:Key="StatusBorderStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource StatusNeutralSoftBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource StatusNeutralBorderBrush}" />
         <Style.Triggers>
@@ -51,30 +50,14 @@
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="StatusBadgeBorderStyle" TargetType="Border">
+    <Style x:Key="StatusCardBorderStyle" TargetType="Border" BasedOn="{StaticResource StatusBorderStyle}">
+        <Setter Property="CornerRadius" Value="{StaticResource CornerRadius.Card}" />
+    </Style>
+
+    <Style x:Key="StatusBadgeBorderStyle" TargetType="Border" BasedOn="{StaticResource StatusBorderStyle}">
         <Setter Property="Padding" Value="8,2" />
         <Setter Property="CornerRadius" Value="{StaticResource CornerRadius.Compact}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Background" Value="{StaticResource StatusNeutralSoftBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource StatusNeutralBorderBrush}" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Static vm:DiagnosticStatusKind.Success}">
-                <Setter Property="Background" Value="{StaticResource StatusSuccessSoftBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource StatusSuccessBorderBrush}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Static vm:DiagnosticStatusKind.Running}">
-                <Setter Property="Background" Value="{StaticResource StatusRunningSoftBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource StatusRunningBorderBrush}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Static vm:DiagnosticStatusKind.Warning}">
-                <Setter Property="Background" Value="{StaticResource StatusWarningSoftBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource StatusWarningBorderBrush}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Static vm:DiagnosticStatusKind.Error}">
-                <Setter Property="Background" Value="{StaticResource StatusErrorSoftBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource StatusErrorBorderBrush}" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <Style x:Key="StatusBadgeTextStyle" TargetType="TextBlock">

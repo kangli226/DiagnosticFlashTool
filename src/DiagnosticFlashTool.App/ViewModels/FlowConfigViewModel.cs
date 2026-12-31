@@ -5,7 +5,6 @@ using System.IO;
 using System.Text.Json;
 using DiagnosticFlashTool.Core.Configuration;
 using DiagnosticFlashTool.Core.Flashing;
-using DiagnosticFlashTool.Core.Util;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
@@ -284,8 +283,7 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         {
             if (SetProperty(ref _newFlowProjectName, value))
             {
-                NewFlowProjectValidationText = string.Empty;
-                ConfirmNewFlowProjectCommand.RaiseCanExecuteChanged();
+                OnNewFlowProjectInputChanged();
             }
         }
     }
@@ -298,8 +296,7 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
             if (SetProperty(ref _createFlowProjectFromTemplate, value))
             {
                 OnPropertyChanged(nameof(CreateBlankFlowProject));
-                NewFlowProjectValidationText = string.Empty;
-                ConfirmNewFlowProjectCommand.RaiseCanExecuteChanged();
+                OnNewFlowProjectInputChanged();
             }
         }
     }
@@ -323,10 +320,15 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         {
             if (SetProperty(ref _selectedFlowProjectTemplate, value))
             {
-                NewFlowProjectValidationText = string.Empty;
-                ConfirmNewFlowProjectCommand.RaiseCanExecuteChanged();
+                OnNewFlowProjectInputChanged();
             }
         }
+    }
+
+    private void OnNewFlowProjectInputChanged()
+    {
+        NewFlowProjectValidationText = string.Empty;
+        ConfirmNewFlowProjectCommand.RaiseCanExecuteChanged();
     }
 
     public string NewFlowProjectValidationText
@@ -385,7 +387,7 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         Workspace.ReloadSelectedFlow();
     }
 
-    private void LoadFlow(WorkspaceViewModel.BootConfigReadResult result)
+    private void LoadFlow(BootConfigReadResult result)
     {
         CloseAddFlowStepDialog();
         FlowRows.Clear();
@@ -467,7 +469,7 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
                     : previousConfig.Name,
                 Scripts = previousConfig.Scripts,
                 ExtensionData = previousConfig.ExtensionData,
-                Flow = FlowRows.OrderBy(row => row.Id).Select(row => row.ToConfig()).ToList()
+                Flow = CreateOrderedFlowSteps()
             };
 
             if (isDraft)
@@ -513,8 +515,10 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
         _flowBaselineFingerprint = CreateFlowFingerprint();
     }
 
-    private string CreateFlowFingerprint() => JsonSerializer.Serialize(
-        FlowRows.OrderBy(row => row.Id).Select(row => row.ToConfig()).ToList());
+    private List<FlashStepConfig> CreateOrderedFlowSteps() =>
+        FlowRows.OrderBy(row => row.Id).Select(row => row.ToConfig()).ToList();
+
+    private string CreateFlowFingerprint() => JsonSerializer.Serialize(CreateOrderedFlowSteps());
 
     private bool HasUnsavedFlowChanges()
     {
@@ -813,40 +817,8 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
 
     private bool ValidateFlowConfig()
     {
-        List<FlashFlowIssue> issues = [];
         var rows = FlowRows;
-        if (rows.Count == 0)
-        {
-            issues.Add(new(FlashFlowIssueKind.Error, 0, "流程中未配置节点。"));
-        }
-
-        issues.AddRange(rows.GroupBy(row => row.Id)
-            .Where(group => group.Count() > 1)
-            .Select(group => new FlashFlowIssue(FlashFlowIssueKind.Error, 0, $"流程节点 ID 重复：{group.Key}")));
-
-        foreach (var row in rows)
-        {
-            if (string.IsNullOrWhiteSpace(row.Name))
-            {
-                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "名称不能为空。"));
-            }
-
-            var isDownload = FlashStepTypes.IsDownload(row.StepType);
-            if (!isDownload && string.IsNullOrWhiteSpace(row.Service))
-            {
-                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "服务不能为空。"));
-            }
-
-            if (!string.IsNullOrWhiteSpace(row.Service) && !HexUtil.TryParseByte(row.Service, out _))
-            {
-                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "服务必须是单字节十六进制值。"));
-            }
-
-            if (!string.IsNullOrWhiteSpace(row.SubService) && !HexUtil.TryParseByte(row.SubService, out _))
-            {
-                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "子服务必须是单字节十六进制值。"));
-            }
-        }
+        var issues = BootFlowValidator.ValidateInput(rows);
 
         // 与刷写执行沿用同一套流程校验规则，保留节点编号用于定位问题。
         if (rows.Count > 0)
@@ -854,7 +826,7 @@ public sealed class FlowConfigViewModel : ObservableObject, IWorkspaceEditor
             var draft = new BootConfig
             {
                 Name = Workspace.SelectedBootConfig ?? string.Empty,
-                Flow = rows.OrderBy(row => row.Id).Select(row => row.ToConfig()).ToList()
+                Flow = CreateOrderedFlowSteps()
             };
 
             issues.AddRange(_validator.ValidateAppFlow(draft, Workspace.SelectedProject, out _));

@@ -1,11 +1,50 @@
 using DiagnosticFlashTool.Core.Algorithms;
 using DiagnosticFlashTool.Core.Configuration;
 using DiagnosticFlashTool.Core.Flashing;
+using DiagnosticFlashTool.Core.Util;
 
 namespace DiagnosticFlashTool.App.ViewModels;
 
 internal sealed class BootFlowValidator(WorkspaceViewModel workspace)
 {
+    internal static List<FlashFlowIssue> ValidateInput(IReadOnlyList<FlowStepEditorRow> rows)
+    {
+        List<FlashFlowIssue> issues = [];
+        if (rows.Count == 0)
+        {
+            issues.Add(new(FlashFlowIssueKind.Error, 0, "流程中未配置节点。"));
+        }
+
+        issues.AddRange(rows.GroupBy(row => row.Id)
+            .Where(group => group.Count() > 1)
+            .Select(group => new FlashFlowIssue(FlashFlowIssueKind.Error, 0, $"流程节点 ID 重复：{group.Key}")));
+
+        foreach (var row in rows)
+        {
+            if (string.IsNullOrWhiteSpace(row.Name))
+            {
+                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "名称不能为空。"));
+            }
+
+            var isDownload = FlashStepTypes.IsDownload(row.StepType);
+            if (!isDownload && string.IsNullOrWhiteSpace(row.Service))
+            {
+                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "服务不能为空。"));
+            }
+
+            if (!string.IsNullOrWhiteSpace(row.Service) && !HexUtil.TryParseByte(row.Service, out _))
+            {
+                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "服务必须是单字节十六进制值。"));
+            }
+
+            if (!string.IsNullOrWhiteSpace(row.SubService) && !HexUtil.TryParseByte(row.SubService, out _))
+            {
+                issues.Add(new(FlashFlowIssueKind.Error, row.Id, "子服务必须是单字节十六进制值。"));
+            }
+        }
+
+        return issues;
+    }
 
     internal IReadOnlyList<FlashFlowIssue> ValidateAppFlow(
         BootConfig config, ProjectConfigEntry? project,

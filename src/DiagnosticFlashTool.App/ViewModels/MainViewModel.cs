@@ -1,8 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Windows.Data;
-using DiagnosticFlashTool.App.Utilities;
 using DiagnosticFlashTool.App.Views;
 using DiagnosticFlashTool.UI.Controls;
 using DiagnosticFlashTool.Application;
@@ -19,6 +17,8 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
     private readonly PageDefinition[] _pages;
     private readonly FlashSessionViewModel _session;
+    private readonly ProjectNavigationList _projectNavigation;
+    private readonly ShellStatusBar _statusBar;
     private Task? _disposeTask;
     private string _projectNavigationFilter = string.Empty;
 
@@ -28,9 +28,11 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
     internal MainViewModel(Func<string, string, UnsavedChangesChoice> confirmLeave)
     {
-        Workspace = new WorkspaceViewModel();
+        var configurationLoader = new ConfigurationSnapshotLoader(WorkspaceViewModel.IsFlashProjectsBuild);
+        Workspace = new WorkspaceViewModel(configurationLoader);
         var validator = new BootFlowValidator(Workspace);
         _session = new FlashSessionViewModel(Workspace, validator, new FlashSessionService());
+        _statusBar = new ShellStatusBar(_session, OnPropertyChanged);
 
         ProjectConfig = new ProjectConfigViewModel(Workspace, confirmLeave);
         FlowConfig = new FlowConfigViewModel(Workspace, validator, confirmLeave);
@@ -72,7 +74,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         ProjectFlashConfig = new ProjectFlashConfigViewModel(Workspace, OpenProjectFirmwareFlashCommand, confirmLeave);
         Workspace.RegisterEditor(ProjectFlashConfig);
 
-        ProjectNavigationView = new ListCollectionView(ProjectNavigationItems);
+        _projectNavigation = new ProjectNavigationList(Workspace, CreateProjectNavigationGroup);
         foreach (var page in _pages.Where(page => page.Area != PageArea.Project))
         {
             UdsNavigationItems.Add(CreateNavigationItem(page));
@@ -104,18 +106,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
     public string WindowTitle => WorkspaceViewModel.IsFlashProjectsBuild ? "刷写项目工具" : "BOOT刷写工具";
 
-    public string StatusBarDeviceText => Workspace.IsConnected
-        ? $"设备：{_session.ConnectedDeviceText} / {_session.ActiveProtocolText} / {Workspace.SelectedBaudRate} / 通道 {Workspace.SelectedCanChannel}"
-        : "设备：未连接";
-
-    public string StatusBarProjectText => !Workspace.IsProjectWorkspace
-        ? $"{Workspace.WorkspaceDescription} / BOOT：{FilePathDisplayFormatter.GetFileName(Workspace.SelectedBootConfig)}"
-        : Workspace.SelectedProject is null ? "项目：未选择"
-        : string.IsNullOrWhiteSpace(Workspace.SelectedBootConfig) ? $"项目：{Workspace.SelectedProject.ProjectName}"
-        : $"项目：{Workspace.SelectedProject.ProjectName} / BOOT：{FilePathDisplayFormatter.GetFileName(Workspace.SelectedBootConfig)}";
-
-    public string StatusBarStateText => Workspace.IsClosing ? "状态：正在退出"
-        : $"状态：{(Workspace.IsLoadingConfiguration ? "正在加载配置" : _session.DownloadStatusText)}";
+    public string StatusBarDeviceText => _statusBar.DeviceText;
+    public string StatusBarProjectText => _statusBar.ProjectText;
+    public string StatusBarStateText => _statusBar.StateText;
 
     public Task InitializeAsync(CancellationToken cancellationToken = default) => Workspace.InitializeAsync(cancellationToken);
 
@@ -190,8 +183,8 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         }
     }
 
-    public ObservableCollection<ProjectNavigationGroupViewModel> ProjectNavigationItems { get; } = [];
-    public ICollectionView ProjectNavigationView { get; }
+    public ObservableCollection<ProjectNavigationGroupViewModel> ProjectNavigationItems => _projectNavigation.Items;
+    public ICollectionView ProjectNavigationView => _projectNavigation.View;
     public ObservableCollection<ShellNavigationItemViewModel> UdsNavigationItems { get; } = [];
     public ObservableCollection<ShellNavigationGroupViewModel> ToolNavigationGroups { get; } = [];
     public int VisibleToolCount => UdsNavigationItems.Count(page => page.IsVisible);
@@ -210,11 +203,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         {
             if (SetProperty(ref _projectNavigationFilter, value))
             {
-                var filter = value.Trim();
-                ProjectNavigationView.Filter = filter.Length == 0
-                    ? null
-                    : item => item is ProjectNavigationGroupViewModel group
-                        && group.Project.ProjectName?.Contains(filter, StringComparison.OrdinalIgnoreCase) == true;
+                _projectNavigation.ApplyFilter(value);
             }
         }
     }
@@ -267,7 +256,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         var projectChanged = projectPage && !ReferenceEquals(project, previous.Project);
         if (!modeChanged && !projectChanged && previous.Page == page.Id)
         {
-            ExpandActiveProjectNavigation();
+            _projectNavigation.ExpandActiveProjectNavigation();
             SyncNavigationSelection();
             return true;
         }
@@ -329,27 +318,13 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private ShellNavigationGroupViewModel CreateToolNavigationGroup(string title, params ShellPage[] pages) =>
         new(title, pages.Select(page => UdsNavigationItems.Single(item => item.Page == page)).ToArray());
 
+    private ProjectNavigationGroupViewModel CreateProjectNavigationGroup(ProjectConfigEntry project) =>
+        new(project, _pages.Where(page => page.Area == PageArea.Project)
+            .Select(page => CreateNavigationItem(page, project)).ToArray());
+
     private void OnProjectsChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
-        foreach (var removed in ProjectNavigationItems.Where(item => !Workspace.Projects.Contains(item.Project)).ToList())
-        {
-            ProjectNavigationItems.Remove(removed);
-        }
-        for (var index = 0; index < Workspace.Projects.Count; index++)
-        {
-            var project = Workspace.Projects[index];
-            var group = ProjectNavigationItems.FirstOrDefault(item => ReferenceEquals(item.Project, project));
-            if (group is null)
-            {
-                group = new(project, _pages.Where(page => page.Area == PageArea.Project)
-                    .Select(page => CreateNavigationItem(page, project)).ToArray());
-                ProjectNavigationItems.Insert(index, group);
-            }
-            else if (ProjectNavigationItems.IndexOf(group) != index)
-            {
-                ProjectNavigationItems.Move(ProjectNavigationItems.IndexOf(group), index);
-            }
-        }
+        _projectNavigation.SyncProjects();
         SyncNavigationSelection();
     }
 
@@ -363,7 +338,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             OnPropertyChanged(nameof(SelectedShellIndex));
         }
         OnPropertyChanged(nameof(StatusBarProjectText));
-        ExpandActiveProjectNavigation();
+        _projectNavigation.ExpandActiveProjectNavigation();
         SyncNavigationSelection();
     }
 
@@ -371,53 +346,15 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void OnWorkspaceChanged(object? sender, PropertyChangedEventArgs args)
     {
-        switch (args.PropertyName)
+        if (args.PropertyName is nameof(Workspace.IsSystemAdministrator) or "")
         {
-            case nameof(Workspace.IsSystemAdministrator):
-                SyncNavigationSelection();
-                break;
-            case nameof(Workspace.SelectedBootConfig):
-                OnPropertyChanged(nameof(StatusBarProjectText));
-                break;
-            case nameof(Workspace.IsConnected):
-            case nameof(Workspace.SelectedDeviceType):
-            case nameof(Workspace.SelectedBaudRate):
-            case nameof(Workspace.SelectedCanChannel):
-                OnPropertyChanged(nameof(StatusBarDeviceText));
-                break;
-            case nameof(Workspace.IsLoadingConfiguration):
-            case nameof(Workspace.IsClosing):
-                OnPropertyChanged(nameof(StatusBarStateText));
-                break;
-            case "":
-                SyncNavigationSelection();
-                OnPropertyChanged(nameof(StatusBarDeviceText));
-                break;
+            SyncNavigationSelection();
         }
+        _statusBar.OnWorkspaceChanged(args.PropertyName);
     }
 
-    private void OnSessionChanged(object? sender, PropertyChangedEventArgs args)
-    {
-        switch (args.PropertyName)
-        {
-            case nameof(_session.DownloadStatusText):
-                OnPropertyChanged(nameof(StatusBarStateText));
-                break;
-            case nameof(_session.ConnectedDeviceText):
-            case nameof(_session.ActiveProtocolText):
-                OnPropertyChanged(nameof(StatusBarDeviceText));
-                break;
-        }
-    }
-
-    private void ExpandActiveProjectNavigation()
-    {
-        if (Workspace.IsProjectWorkspace && ProjectNavigationItems.FirstOrDefault(
-                group => ReferenceEquals(group.Project, Workspace.SelectedProject)) is { } activeGroup)
-        {
-            activeGroup.IsExpanded = true;
-        }
-    }
+    private void OnSessionChanged(object? sender, PropertyChangedEventArgs args) =>
+        _statusBar.OnSessionChanged(args.PropertyName);
 
     private void RestoreNavigationSelection()
     {
@@ -428,14 +365,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void SyncNavigationSelection()
     {
-        foreach (var group in ProjectNavigationItems)
-        {
-            var selected = Workspace.IsProjectWorkspace && ReferenceEquals(group.Project, Workspace.SelectedProject);
-            foreach (var page in group.Pages)
-            {
-                page.IsSelected = selected && page.Page == SelectedShellPage;
-            }
-        }
+        _projectNavigation.SyncSelection();
         foreach (var page in UdsNavigationItems)
         {
             page.IsVisible = IsAvailableToRole(_pages.First(definition => definition.Id == page.Page));

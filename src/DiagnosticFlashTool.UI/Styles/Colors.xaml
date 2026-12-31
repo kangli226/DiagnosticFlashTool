@@ -123,6 +123,7 @@
     <!-- 标题栏和状态栏上的文字与图标需要在深色背景上保持可读。 -->
     <Color x:Key="Color.Chrome.Text">#E8ECEF</Color>
     <Color x:Key="Color.Chrome.TextMuted">#B2CAEE</Color>
+    <Color x:Key="Color.Chrome.TextDisabled">#6B747D</Color>
     <Color x:Key="Color.Chrome.Accent">#6FB3EE</Color>
     <Color x:Key="Color.Chrome.Hover">#333B44</Color>
     <Color x:Key="Color.Chrome.Pressed">#3E4750</Color>

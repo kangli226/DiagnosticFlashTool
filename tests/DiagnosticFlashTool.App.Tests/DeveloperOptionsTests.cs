@@ -2,9 +2,11 @@ using System.IO;
 using System.Text;
 using System.Windows.Threading;
 using DiagnosticFlashTool.App.ViewModels;
+using DiagnosticFlashTool.Application;
 using DiagnosticFlashTool.Core.Can;
 using DiagnosticFlashTool.Core.Configuration;
 using DiagnosticFlashTool.Core.Flashing;
+using DiagnosticFlashTool.Infrastructure.Can;
 using DiagnosticFlashTool.Infrastructure.Configuration;
 using Xunit;
 
@@ -86,6 +88,149 @@ public sealed class DeveloperOptionsTests : IDisposable
     }
 
     [Fact]
+    public void AdapterDetection_ClampsChannelsAndResetsSelectionWhenDeviceChanges()
+    {
+        var channels = Workspace.CanChannels;
+        Workspace.SelectedCanChannel = "20";
+        var info = new CanDeviceInfo("Mock", "001", 32, true);
+        Workspace.ApplyDetectedDeviceInfo(info);
+        Assert.Equal(16, channels.Count);
+        Assert.Equal("15", Workspace.SelectedCanChannel);
+        Workspace.ApplyDetectedDeviceInfo(null);
+        Assert.Same(info, Workspace.DetectedCanDeviceInfo);
+
+        List<string?> changes = [];
+        Workspace.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+        Workspace.SelectedDeviceType = "ZLGCAN";
+        Assert.Equal(new[] { "SelectedDeviceType", "DetectedCanDeviceInfo", "DetectedDeviceText",
+            "CanFdCapabilityText", "SelectedCanChannel" }, changes);
+        Assert.Null(Workspace.DetectedCanDeviceInfo);
+        Assert.Equal(new[] { "0", "1" }, channels);
+        Assert.Equal("1", Workspace.SelectedCanChannel);
+        Assert.Equal("1", new JsonAppSettingsRepository(Workspace.Paths).Load(false).Settings?.SelectedCanChannel);
+
+        Workspace.ApplyDetectedDeviceInfo(info with { ChannelCount = 0 });
+        Assert.Equal("0", Assert.Single(channels));
+        Assert.Equal("0", Workspace.SelectedCanChannel);
+    }
+
+    [Fact]
+    public void AdapterBaudRate_NotifiesBeforeSavingAndKeepsCustomRateOutOfAutoSearch()
+    {
+        var settings = new JsonAppSettingsRepository(Workspace.Paths);
+        Assert.Equal(BaudRateSelectionMode.Project, Workspace.GetBaudRateSelectionMode());
+        Workspace.SelectedBaudRateMode = "指定波特率";
+        Workspace.SelectedBaudRate = "125K";
+        Assert.True(Workspace.IsFixedBaudRate);
+        Assert.Contains("125K", Workspace.SettingsBaudRates);
+        Assert.DoesNotContain("125K", Workspace.BaudRates);
+
+        List<string?> changes = [];
+        Workspace.PropertyChanged += (_, args) =>
+        {
+            changes.Add(args.PropertyName);
+            if (args.PropertyName == nameof(Workspace.SettingsBaudRates))
+                Assert.Equal("125K", settings.Load(false).Settings?.SelectedBaudRate);
+        };
+        Workspace.SelectedBaudRateMode = "跟随项目";
+        Assert.Equal(new[] { "SelectedBaudRateMode", "IsFixedBaudRate", "SelectedBaudRate", "SettingsBaudRates" }, changes);
+        Assert.Equal(Workspace.SelectedProject!.BaudRate, settings.Load(false).Settings?.SelectedBaudRate);
+        Workspace.SelectedBaudRateMode = "未知";
+        Assert.Equal(BaudRateSelectionMode.Auto, Workspace.GetBaudRateSelectionMode());
+        Assert.True(settings.Load(false).Settings?.AutoSearchBaudRate);
+    }
+
+    [Fact]
+    public void StatusBar_DeviceFollowsMockConnectionChannelAndBaudRate()
+    {
+        List<string> updates = [];
+        _main.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainViewModel.StatusBarDeviceText))
+                updates.Add(_main.StatusBarDeviceText);
+        };
+
+        Assert.Equal("设备：未连接", _main.StatusBarDeviceText);
+        Connect();
+        Assert.Equal("设备：Mock CAN/CANFD / CAN / 500K / 通道 1", updates.Last());
+        updates.Clear();
+        Workspace.SelectedCanChannel = "0";
+        Assert.Equal("设备：Mock CAN/CANFD / CAN / 500K / 通道 0", Assert.Single(updates));
+
+        updates.Clear();
+        Workspace.SelectedBaudRate = "250K";
+        // 会话先通知设备和协议，工作区再通知波特率，三次刷新都读取新值。
+        Assert.Equal(Enumerable.Repeat("设备：Mock CAN/CANFD / CAN / 250K / 通道 0", 3), updates);
+        Execute(Session.ToggleConnectionCommand);
+        Assert.Equal("设备：未连接", updates.Last());
+    }
+
+    [Fact]
+    public void StatusBar_ProjectFollowsNavigationAndBootSelection()
+    {
+        List<string> updates = [];
+        _main.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainViewModel.StatusBarProjectText))
+                updates.Add(_main.StatusBarProjectText);
+        };
+
+        Assert.Equal("工具与设置 / 项目：CAN / BOOT：mock.json", _main.StatusBarProjectText);
+        _main.SelectedShellPage = ShellPage.ProjectFirmwareFlash;
+        Assert.Equal("项目：CAN / BOOT：mock.json", Assert.Single(updates));
+
+        updates.Clear();
+        Workspace.SelectedProject = null;
+        // 清空 BOOT 文件和提交导航各刷新一次，此时都应读取新的项目上下文。
+        Assert.Equal(new[] { "项目：未选择", "项目：未选择" }, updates);
+        var project = Workspace.Projects.Single(p => p.CanProtocol == "CANFD");
+        project.BootConfigFile = string.Empty;
+        Workspace.SelectedProject = project;
+        Assert.Equal("项目：CANFD", updates.Last());
+    }
+
+    [Fact]
+    public void StatusBar_LoadingAndClosingTakePriorityAndSettingsRefreshNavigationFirst()
+    {
+        var previous = AppConfigurationPaths.TestRootDirectory;
+        AppConfigurationPaths.TestRootDirectory = _directory;
+        MainViewModel main;
+        try
+        {
+            main = new MainViewModel();
+        }
+        finally
+        {
+            AppConfigurationPaths.TestRootDirectory = previous;
+        }
+
+        List<string?> changes = [];
+        List<string> states = [];
+        main.PropertyChanged += (_, args) =>
+        {
+            changes.Add(args.PropertyName);
+            if (args.PropertyName == nameof(MainViewModel.StatusBarStateText))
+                states.Add(main.StatusBarStateText);
+        };
+        RunOnDispatcher(async () =>
+        {
+            await using (main)
+            {
+                main.ProjectFirmwareFlash.Session.Progress = 100;
+                Assert.Equal("状态：正在加载配置", Assert.Single(states));
+                await main.InitializeAsync();
+                var navigation = changes.IndexOf(nameof(MainViewModel.VisibleToolCount));
+                Assert.True(navigation >= 0);
+                Assert.Equal(nameof(MainViewModel.StatusBarDeviceText), changes[navigation + 1]);
+                Assert.Equal("状态：未开始", states.Last());
+                main.ProjectFirmwareFlash.Session.Progress = 100;
+                Assert.Equal("状态：已完成", states.Last());
+            }
+        });
+        Assert.Equal("状态：正在退出", states.Last());
+    }
+
+    [Fact]
     public void Connection_RequiresIdleWorkspaceAndDisconnectDisablesSend()
     {
         Assert.False(Page.SendManualFrameCommand.CanExecute(null));
@@ -104,6 +249,121 @@ public sealed class DeveloperOptionsTests : IDisposable
     }
 
     [Fact]
+    public void Connection_CloseFailurePublishesDisconnectedAndKeepsDeviceError()
+    {
+        var factory = new CanDeviceFactory { CreateMock = () => new FailingCanDevice() };
+        var service = new FlashSessionService(factory);
+        var session = new FlashSessionViewModel(Workspace, new BootFlowValidator(Workspace), service);
+        Execute(session.ToggleConnectionCommand);
+        Assert.True(Workspace.IsConnected);
+
+        Execute(session.ToggleConnectionCommand);
+
+        Assert.False(service.IsConnected);
+        Assert.False(Workspace.IsConnected);
+        Assert.False(Workspace.IsBusy);
+        Assert.Null(session.ConnectedProtocol);
+        Assert.Equal("连接设备", session.ConnectionActionText);
+        Assert.False(Page.SendManualFrameCommand.CanExecute(null));
+        Assert.Equal(DiagnosticStatusKind.Error, Workspace.StatusKind);
+        Assert.Contains("模拟关闭失败", Page.Log.LogEntries.Last().Message);
+        RunOnDispatcher(() => session.DisposeAsync().AsTask());
+    }
+
+    [Fact]
+    public void Connection_CancelWhileWaitingForGateKeepsActiveConnection()
+    {
+        RunOnDispatcher(async () =>
+        {
+            var service = new FlashSessionService();
+            await using var session = new FlashSessionViewModel(Workspace, new BootFlowValidator(Workspace), service);
+            session.ToggleConnectionCommand.Execute(null);
+            await WaitUntilAsync(() => !session.ToggleConnectionCommand.IsRunning);
+            Assert.True(Workspace.IsConnected);
+            using var wait = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var traffic = service.WaitForBusTrafficAsync(TimeSpan.FromSeconds(15), wait.Token);
+
+            session.ToggleConnectionCommand.Execute(null);
+            Assert.True(Workspace.IsBusy);
+            await session.ToggleConnectionCommand.CancelAndWaitAsync();
+
+            Assert.True(service.IsConnected);
+            Assert.True(Workspace.IsConnected);
+            Assert.False(Workspace.IsBusy);
+            Assert.Equal("断开设备", session.ConnectionActionText);
+            wait.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => traffic);
+        });
+    }
+
+    private sealed class FailingCanDevice : ICanDevice
+    {
+        public event EventHandler<CanFrame>? FrameReceived { add { } remove { } }
+        public event EventHandler<CanFrame>? FrameSent { add { } remove { } }
+        public bool IsOpen { get; private set; }
+
+        public Task OpenAsync(CanDeviceOptions options, CancellationToken cancellationToken)
+        {
+            IsOpen = true;
+            return Task.CompletedTask;
+        }
+
+        public Task CloseAsync(CancellationToken cancellationToken) => throw new IOException("模拟关闭失败");
+        public Task SendAsync(CanFrame frame, CancellationToken cancellationToken) => throw new IOException("模拟发送失败");
+
+        public ValueTask DisposeAsync()
+        {
+            IsOpen = false;
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public void Send_CancelWhileWaitingForGateDoesNotReportFailure()
+    {
+        RunOnDispatcher(async () =>
+        {
+            var service = new FlashSessionService();
+            await using var session = new FlashSessionViewModel(Workspace, new BootFlowValidator(Workspace), service);
+            var page = new DeveloperOptionsViewModel(Workspace, session);
+            session.ToggleConnectionCommand.Execute(null);
+            await WaitUntilAsync(() => !session.ToggleConnectionCommand.IsRunning);
+            Assert.True(Workspace.IsConnected);
+            var status = Workspace.StatusText;
+            using var wait = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var traffic = service.WaitForBusTrafficAsync(TimeSpan.FromSeconds(15), wait.Token);
+
+            page.SendManualFrameCommand.Execute(null);
+            Assert.True(page.SendManualFrameCommand.IsRunning);
+            await page.SendManualFrameCommand.CancelAndWaitAsync();
+            wait.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => traffic);
+
+            Assert.Equal(status, Workspace.StatusText);
+            Assert.Empty(page.Frames);
+            Assert.DoesNotContain(page.Log.LogEntries, entry => entry.Message.StartsWith("Manual TX"));
+            Assert.True(page.SendManualFrameCommand.CanExecute(null));
+        });
+    }
+
+    [Fact]
+    public void Send_DeviceFailureStillReportsError()
+    {
+        var factory = new CanDeviceFactory { CreateMock = () => new FailingCanDevice() };
+        var session = new FlashSessionViewModel(Workspace, new BootFlowValidator(Workspace), new FlashSessionService(factory));
+        var page = new DeveloperOptionsViewModel(Workspace, session);
+        Execute(session.ToggleConnectionCommand);
+
+        Execute(page.SendManualFrameCommand);
+
+        Assert.Equal(DiagnosticStatusKind.Error, Workspace.StatusKind);
+        Assert.Contains("模拟发送失败", Workspace.StatusText);
+        Assert.Contains("Manual TX failed", page.Log.LogEntries.Last().Message);
+        Execute(session.ToggleConnectionCommand);
+        RunOnDispatcher(() => session.DisposeAsync().AsTask());
+    }
+
+    [Fact]
     public void Send_StaleConnectionFlagCannotProduceFalseSuccess()
     {
         // 单独模拟连接标记尚未更新的窗口，真实会话没有活动协议。
@@ -113,6 +373,60 @@ public sealed class DeveloperOptionsTests : IDisposable
         Assert.Empty(Page.Frames);
         Assert.Equal(status, Workspace.StatusText);
         Assert.DoesNotContain(Page.Log.LogEntries, e => e.Message.StartsWith("Manual TX"));
+    }
+
+    [Fact]
+    public void Firmware_SelectionShowsRequiredAndInvalidFilesUntilValid()
+    {
+        Connect();
+        var missing = Assert.Single(Session.ProjectFirmwareFiles);
+        Assert.Equal(DiagnosticStatusKind.Warning, missing.StatusKind);
+        Assert.Equal("必选", missing.StatusText);
+        Assert.Equal("请选择固件文件。", missing.StatusDetail);
+        Assert.False(Session.StartFlashCommand.CanExecute(null));
+
+        var path = Path.Combine(_directory, "empty.bin");
+        CheckInvalid("文件不存在，请重新选择。");
+        File.WriteAllBytes(path, []);
+        CheckInvalid("文件没有可刷写的数据。");
+
+        PrepareFirmware(4);
+        var valid = Assert.Single(Session.ProjectFirmwareFiles);
+        Assert.Equal(DiagnosticStatusKind.Success, valid.StatusKind);
+        Assert.Equal("已校验", valid.StatusText);
+        Assert.Equal("0x00000000 · 4 字节", valid.ImageSummary);
+
+        void CheckInvalid(string expectedDetail)
+        {
+            RunOnDispatcher(async () =>
+            {
+                Session.ApplicationFilePath = path;
+                await WaitUntilAsync(() => Session.ProjectFirmwareFiles.All(f => f.StatusKind != DiagnosticStatusKind.Running));
+            });
+            var file = Assert.Single(Session.ProjectFirmwareFiles);
+            Assert.Equal(DiagnosticStatusKind.Error, file.StatusKind);
+            Assert.Equal("文件无效", file.StatusText);
+            Assert.Equal(expectedDetail, file.StatusDetail);
+            Assert.Empty(file.ImageSummary);
+            Assert.False(Session.StartFlashCommand.CanExecute(null));
+        }
+    }
+
+    [Fact]
+    public void Firmware_EmptyFileAfterPreviewStopsFlashingBeforeAnyRequest()
+    {
+        Connect();
+        PrepareFirmware(4);
+        File.WriteAllBytes(Session.ApplicationFilePath, []);
+        Execute(Session.StartFlashCommand);
+
+        var file = Assert.Single(Session.ProjectFirmwareFiles);
+        Assert.Equal(DiagnosticStatusKind.Error, file.StatusKind);
+        Assert.Equal("文件没有可刷写的数据。", file.StatusDetail);
+        Assert.Equal(DiagnosticStatusKind.Error, Session.DownloadStatusKind);
+        Assert.False(Session.StartFlashCommand.CanExecute(null));
+        Assert.Empty(Page.Frames);
+        Assert.Empty(Uds.Communications);
     }
 
     [Fact]
@@ -126,6 +440,7 @@ public sealed class DeveloperOptionsTests : IDisposable
 
         Assert.Equal(DiagnosticStatusKind.Success, _main.ProjectFirmwareFlash.Session.DownloadStatusKind);
         Assert.Equal(100, Session.Progress);
+        Assert.Equal("状态：已完成", _main.StatusBarStateText);
         Assert.Same(Session.ProjectFlowSteps[^1], Session.LastProjectFlashStep);
         Assert.All(Session.ProjectFlowSteps, step => Assert.Equal(DiagnosticStatusKind.Success, step.StatusKind));
         Assert.Equal("1 / 1", Session.ProjectFlashPackageProgressText);
@@ -158,10 +473,12 @@ public sealed class DeveloperOptionsTests : IDisposable
             Workspace.SelectedProject = Workspace.Projects.Single(p => p != project);
             Assert.Same(project, Workspace.SelectedProject);
             Assert.True(Session.CancelFlashCommand.CanExecute(null));
+            Assert.Equal("状态：下载中", _main.StatusBarStateText);
             Session.CancelFlashCommand.Execute(null);
             await WaitUntilAsync(() => !Session.StartFlashCommand.IsRunning);
         });
         Assert.Equal(DiagnosticStatusKind.Warning, Session.DownloadStatusKind);
+        Assert.Equal("状态：已取消", _main.StatusBarStateText);
         Assert.True(Session.Progress < 100);
         Assert.Contains(Uds.Communications, row => row.Direction == "TX" && row.FullDataText == "37");
         Assert.Contains(Uds.Communications, row => row.Direction == "TX" && row.FullDataText == "10 01");
@@ -177,6 +494,7 @@ public sealed class DeveloperOptionsTests : IDisposable
         Workspace.BootRepository.Save("mock.json", new BootConfig { Name = "变更", Flow = [] });
         Execute(Session.StartFlashCommand);
         Assert.Equal(DiagnosticStatusKind.Error, Session.DownloadStatusKind);
+        Assert.Equal("状态：刷写失败", _main.StatusBarStateText);
         Assert.Contains("流程文件已更新", Workspace.StatusText);
         Assert.Empty(Page.Frames);
         Assert.Empty(Uds.Communications);

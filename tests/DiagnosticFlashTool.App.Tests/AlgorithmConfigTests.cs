@@ -21,7 +21,8 @@ public sealed class AlgorithmConfigTests : IAsyncLifetime
             var paths = new AppConfigurationPaths();
             File.WriteAllText(paths.SettingsFilePath, """{"UserRole":"系统管理员","LogFileEnabled":false}""");
             new JsonProjectConfigRepository(paths).SaveAll([new() { ProjectName = "测试项目" }]);
-            _workspace = new WorkspaceViewModel();
+            var configurationLoader = new ConfigurationSnapshotLoader(WorkspaceViewModel.IsFlashProjectsBuild);
+            _workspace = new WorkspaceViewModel(configurationLoader);
             _flow = new FlowConfigViewModel(_workspace, new BootFlowValidator(_workspace), (_, _) => UnsavedChangesChoice.Cancel);
             _page = new ScriptCatalogViewModel(_workspace);
         }

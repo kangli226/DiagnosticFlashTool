@@ -11,6 +11,7 @@
     <system:Double x:Key="ControlHeight.StatusBarAction">20</system:Double>
     <system:Double x:Key="ControlHeight.Toolbar">32</system:Double>
     <system:Double x:Key="ControlHeight.WindowButton">32</system:Double>
+    <system:Double x:Key="ControlWidth.WindowButton">40</system:Double>
     <system:Double x:Key="CardContentRowHeight">32</system:Double>
     <system:Double x:Key="ControlHeight.ComboItem">24</system:Double>
     <system:Double x:Key="ControlHeight.TableEditor">24</system:Double>
@@ -26,4 +27,8 @@
     <system:Double x:Key="ControlWidth.ToolbarPrimaryMin">120</system:Double>
     <system:Double x:Key="ControlWidth.ToolbarDangerMin">88</system:Double>
     <system:Double x:Key="ControlSize.ToolbarIcon">15</system:Double>
+    <system:Double x:Key="ControlSize.DialogTitleIcon">24</system:Double>
+    <system:Double x:Key="ControlSize.DialogTitleGlyph">22</system:Double>
+    <system:Double x:Key="ControlWidth.DialogCancel">88</system:Double>
+    <system:Double x:Key="ControlWidth.DialogConfirm">104</system:Double>
 </ResourceDictionary>

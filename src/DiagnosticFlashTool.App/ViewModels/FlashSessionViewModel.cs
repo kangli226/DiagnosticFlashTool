@@ -554,7 +554,7 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
 
         SetProjectFlashFirmware(files.Select(file => file.HasFile
             ? file with { StatusKind = DiagnosticStatusKind.Running, StatusText = "校验中", StatusDetail = "正在校验文件。" }
-            : MissingProjectFirmware(file)).ToArray());
+            : ProjectFirmwareValidator.MissingProjectFirmware(file)).ToArray());
         if (!files.Any(file => file.HasFile))
         {
             return;
@@ -565,7 +565,8 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         _projectFirmwareCheck = check;
         try
         {
-            var validated = await Task.Run(() => CheckProjectFirmware(files, check.Token), check.Token);
+            var validated = await Task.Run(() => ProjectFirmwareValidator.CheckProjectFirmware(
+                files, Workspace.FirmwareLoader, check.Token), check.Token);
             if (ReferenceEquals(_projectFirmwareCheck, check) && !check.IsCancellationRequested)
             {
                 SetProjectFlashFirmware(validated.Select(result => result.Row).ToArray());
@@ -582,55 +583,6 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
             }
         }
     }
-
-    private (ProjectFlashFirmware Row, FirmwareImage? Image)[] CheckProjectFirmware(
-        IReadOnlyList<ProjectFlashFirmware> files, CancellationToken cancellationToken)
-    {
-        return files.Select(file =>
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!file.HasFile)
-            {
-                return (MissingProjectFirmware(file), (FirmwareImage?)null);
-            }
-
-            try
-            {
-                if (!File.Exists(file.FilePath))
-                {
-                    throw new FileNotFoundException("文件不存在，请重新选择。", file.FilePath);
-                }
-                var image = Workspace.FirmwareLoader.Load(file.FilePath, file.Kind);
-                if (image.Length == 0)
-                {
-                    throw new InvalidDataException("文件没有可刷写的数据。");
-                }
-                return (file with
-                {
-                    StatusKind = DiagnosticStatusKind.Success,
-                    StatusText = "已校验",
-                    StatusDetail = $"0x{image.StartAddress:X8} · {image.Length:N0} 字节"
-                }, image);
-            }
-            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException
-                or ArgumentException or FormatException or OverflowException or NotSupportedException)
-            {
-                return (file with
-                {
-                    StatusKind = DiagnosticStatusKind.Error,
-                    StatusText = "文件无效",
-                    StatusDetail = ex.Message
-                }, (FirmwareImage?)null);
-            }
-        }).ToArray();
-    }
-
-    private static ProjectFlashFirmware MissingProjectFirmware(ProjectFlashFirmware file) => file with
-    {
-        StatusKind = DiagnosticStatusKind.Warning,
-        StatusText = "必选",
-        StatusDetail = "请选择固件文件。"
-    };
 
     private void SetProjectFlashFirmware(IReadOnlyList<ProjectFlashFirmware> files)
     {
@@ -796,7 +748,8 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
             }
 
             // 文件可能在首次校验后被替换。发送任何诊断请求前，从磁盘重新解析本次实际使用的内容。
-            var firmware = await Task.Run(() => CheckProjectFirmware(firmwareFiles, cancellationToken), cancellationToken);
+            var firmware = await Task.Run(() => ProjectFirmwareValidator.CheckProjectFirmware(
+                firmwareFiles, Workspace.FirmwareLoader, cancellationToken), cancellationToken);
             SetProjectFlashFirmware(firmware.Select(item => item.Row).ToArray());
             foreach (var (row, image) in firmware)
             {
@@ -981,10 +934,17 @@ public sealed class FlashSessionViewModel : ObservableObject, IAsyncDisposable
         try
         {
             Workspace.IsBusy = true;
-            await _session.DisconnectAsync(cancellationToken);
+            try
+            {
+                await _session.DisconnectAsync(cancellationToken);
+            }
+            finally
+            {
+                // 等待操作锁时取消仍有连接，关闭设备报错时会话可能已释放。
+                Workspace.IsConnected = _session.IsConnected;
+            }
 
-            Workspace.IsConnected = false;
-            if (WorkspaceViewModel.IsFlashProjectsBuild && Workspace.SelectedProject is { } project)
+            if (!Workspace.IsConnected && WorkspaceViewModel.IsFlashProjectsBuild && Workspace.SelectedProject is { } project)
             {
                 Workspace.SelectedBaudRate = project.BaudRate;
             }

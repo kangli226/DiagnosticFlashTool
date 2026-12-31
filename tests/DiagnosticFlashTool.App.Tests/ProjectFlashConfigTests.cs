@@ -61,6 +61,76 @@ public sealed class ProjectFlashConfigTests : IDisposable
         _main.NavigateToProjectPage(Workspace.Projects[index], (int)ShellPage.ProjectFlashConfig);
 
     [Fact]
+    public void ProjectNavigation_FilterOnlyChangesVisibleGroupsAfterNotification()
+    {
+        var groups = _main.ProjectNavigationItems;
+        var view = _main.ProjectNavigationView;
+        var active = groups[0];
+        var visibleAtNotification = 0;
+        _main.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainViewModel.ProjectNavigationFilter))
+            {
+                visibleAtNotification = view.Cast<ProjectNavigationGroupViewModel>().Count();
+            }
+        };
+
+        _main.ProjectNavigationFilter = "  b  ";
+        Assert.Equal(2, visibleAtNotification);
+        Assert.Same(groups[1], Assert.Single(view.Cast<ProjectNavigationGroupViewModel>()));
+        Assert.Same(active.Project, Active);
+        Assert.True(active.IsExpanded);
+        Assert.Equal(ShellPage.ProjectFlashConfig, Assert.Single(active.Pages, page => page.IsSelected).Page);
+
+        _main.ProjectNavigationFilter = "missing";
+        Assert.Empty(view);
+        _main.ProjectNavigationFilter = "  ";
+        Assert.Null(view.Filter);
+        Assert.Equal(groups, view.Cast<ProjectNavigationGroupViewModel>());
+    }
+
+    [Fact]
+    public void ProjectNavigation_MoveAndRemoveKeepExistingGroupsAndSelection()
+    {
+        var groups = _main.ProjectNavigationItems;
+        var first = groups[0];
+        var second = groups[1];
+        Workspace.Projects.Move(1, 0);
+        Assert.Same(second, groups[0]);
+        Assert.Same(first, groups[1]);
+        Assert.True(first.IsExpanded);
+        Assert.Equal(ShellPage.ProjectFlashConfig, Assert.Single(first.Pages, page => page.IsSelected).Page);
+
+        Assert.True(Open(0));
+        Assert.True(second.IsExpanded);
+        Assert.DoesNotContain(first.Pages, page => page.IsSelected);
+        Workspace.Projects.RemoveAt(1);
+        Assert.Same(second, Assert.Single(groups));
+        Assert.Equal(ShellPage.ProjectFlashConfig, Assert.Single(second.Pages, page => page.IsSelected).Page);
+    }
+
+    [Fact]
+    public void ProjectNavigation_SaveReplacesOnlyTheEditedGroupAndUpdatesItsCommands()
+    {
+        var original = _main.ProjectNavigationItems[0];
+        var other = _main.ProjectNavigationItems[1];
+        _main.ProjectNavigationFilter = "a";
+        Page.P2ClientMs = "1800";
+        Page.SaveCommand.Execute(null);
+        Assert.False(Page.HasChanges, Page.StatusText);
+
+        var current = Assert.Single(_main.ProjectNavigationView.Cast<ProjectNavigationGroupViewModel>());
+        Assert.NotSame(original, current);
+        Assert.Same(Active, current.Project);
+        Assert.Same(other, _main.ProjectNavigationItems[1]);
+        Assert.True(current.IsExpanded);
+        Assert.Equal(ShellPage.ProjectFlashConfig, Assert.Single(current.Pages, page => page.IsSelected).Page);
+        current.OpenCommand.Execute(null);
+        Assert.Same(current.Project, Active);
+        Assert.Equal(ShellPage.ProjectFirmwareFlash, Assert.Single(current.Pages, page => page.IsSelected).Page);
+    }
+
+    [Fact]
     public void Navigation_PreservesPermissionsAndDisablesEditingDuringOperation()
     {
         Assert.Equal(["固件刷写", "刷写配置"], _main.ProjectNavigationItems[0].Pages.Select(p => p.Title));
